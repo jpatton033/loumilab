@@ -6,7 +6,7 @@ import { useResearcher } from "@/lib/senti/studio";
 
 const tabs = [["/senti/studio", "Explore"], ["/senti/studio/library", "Library"], ["/senti/studio/research", "Research"]] as const;
 export const researchTabs = [
-  ["/senti/studio/research", "Overview"], ["/senti/studio/research/experiments", "Experiments"], ["/senti/studio/research/models", "Models"],
+  ["/senti/studio/research", "Overview"], ["/senti/studio/research/experiments", "Experiments"], ["/senti/studio/research/models", "Models"], ["/senti/studio/research/learning", "Learning"],
   ["/senti/studio/research/evaluations", "Evaluations"], ["/senti/studio/research/diagnostics/observations", "Observations"],
   ["/senti/studio/research/diagnostics/memory", "Memory"], ["/senti/studio/research/journal", "Journal"],
 ] as const;

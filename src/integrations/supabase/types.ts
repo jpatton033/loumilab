@@ -4846,6 +4846,140 @@ export type Database = {
           },
         ]
       }
+      senti_feedback: {
+        Row: {
+          created_at: string
+          created_by: string
+          evidence: Json
+          id: string
+          kind: string
+          rationale: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          target_id: string
+          target_type: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          evidence?: Json
+          id?: string
+          kind: string
+          rationale: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          target_id: string
+          target_type: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          evidence?: Json
+          id?: string
+          kind?: string
+          rationale?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          target_id?: string
+          target_type?: string
+        }
+        Relationships: []
+      }
+      senti_hypotheses: {
+        Row: {
+          alternatives: Json
+          created_at: string
+          created_by: string | null
+          exploration_id: string | null
+          id: string
+          method: string
+          missing_evidence: string | null
+          rationale: string
+          source_ids: string[]
+          statement: string
+          status: string
+          supporting: Json
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          alternatives?: Json
+          created_at?: string
+          created_by?: string | null
+          exploration_id?: string | null
+          id?: string
+          method?: string
+          missing_evidence?: string | null
+          rationale: string
+          source_ids?: string[]
+          statement: string
+          status?: string
+          supporting?: Json
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          alternatives?: Json
+          created_at?: string
+          created_by?: string | null
+          exploration_id?: string | null
+          id?: string
+          method?: string
+          missing_evidence?: string | null
+          rationale?: string
+          source_ids?: string[]
+          statement?: string
+          status?: string
+          supporting?: Json
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      senti_hypothesis_versions: {
+        Row: {
+          created_at: string
+          decided_by: string | null
+          decision: string
+          hypothesis_id: string
+          id: string
+          note: string | null
+          snapshot: Json
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          decided_by?: string | null
+          decision: string
+          hypothesis_id: string
+          id?: string
+          note?: string | null
+          snapshot: Json
+          version: number
+        }
+        Update: {
+          created_at?: string
+          decided_by?: string | null
+          decision?: string
+          hypothesis_id?: string
+          id?: string
+          note?: string | null
+          snapshot?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "senti_hypothesis_versions_hypothesis_id_fkey"
+            columns: ["hypothesis_id"]
+            isOneToOne: false
+            referencedRelation: "senti_hypotheses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       senti_journal: {
         Row: {
           author_id: string | null
@@ -4968,6 +5102,60 @@ export type Database = {
         }
         Relationships: []
       }
+      senti_model_versions: {
+        Row: {
+          algorithm: string
+          created_at: string
+          created_by: string | null
+          engine_version: string
+          example_ids: Json
+          features: string[]
+          id: string
+          limitations: string | null
+          metrics: Json
+          size_bytes: number | null
+          status: string
+          train_ms: number | null
+          training_config: Json
+          version: number
+          weights: Json
+        }
+        Insert: {
+          algorithm: string
+          created_at?: string
+          created_by?: string | null
+          engine_version: string
+          example_ids: Json
+          features: string[]
+          id?: string
+          limitations?: string | null
+          metrics?: Json
+          size_bytes?: number | null
+          status?: string
+          train_ms?: number | null
+          training_config?: Json
+          version: number
+          weights: Json
+        }
+        Update: {
+          algorithm?: string
+          created_at?: string
+          created_by?: string | null
+          engine_version?: string
+          example_ids?: Json
+          features?: string[]
+          id?: string
+          limitations?: string | null
+          metrics?: Json
+          size_bytes?: number | null
+          status?: string
+          train_ms?: number | null
+          training_config?: Json
+          version?: number
+          weights?: Json
+        }
+        Relationships: []
+      }
       senti_models: {
         Row: {
           checkpoint: string | null
@@ -5014,6 +5202,106 @@ export type Database = {
             columns: ["engine_version"]
             isOneToOne: false
             referencedRelation: "senti_engine_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      senti_pair_examples: {
+        Row: {
+          a_ref: Json
+          a_text: string
+          b_ref: Json
+          b_text: string
+          created_at: string
+          created_by: string | null
+          evidence: string | null
+          feedback_id: string | null
+          id: string
+          label: string | null
+          origin: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          split: string | null
+        }
+        Insert: {
+          a_ref?: Json
+          a_text: string
+          b_ref?: Json
+          b_text: string
+          created_at?: string
+          created_by?: string | null
+          evidence?: string | null
+          feedback_id?: string | null
+          id?: string
+          label?: string | null
+          origin?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          split?: string | null
+        }
+        Update: {
+          a_ref?: Json
+          a_text?: string
+          b_ref?: Json
+          b_text?: string
+          created_at?: string
+          created_by?: string | null
+          evidence?: string | null
+          feedback_id?: string | null
+          id?: string
+          label?: string | null
+          origin?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          split?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "senti_pair_examples_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: false
+            referencedRelation: "senti_feedback"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      senti_predictions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          input: Json
+          method: string
+          model_version_id: string | null
+          ms: number | null
+          output: Json
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          input: Json
+          method: string
+          model_version_id?: string | null
+          ms?: number | null
+          output: Json
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          input?: Json
+          method?: string
+          model_version_id?: string | null
+          ms?: number | null
+          output?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "senti_predictions_model_version_id_fkey"
+            columns: ["model_version_id"]
+            isOneToOne: false
+            referencedRelation: "senti_model_versions"
             referencedColumns: ["id"]
           },
         ]
@@ -5072,10 +5360,12 @@ export type Database = {
           superseded_by: string | null
           support: number
           target_key: string
+          temporal_scope: Json | null
           updated_at: string
           valid_at: string | null
           version: number
           weight: number
+          world_kind: string
         }
         Insert: {
           contradict?: number
@@ -5092,10 +5382,12 @@ export type Database = {
           superseded_by?: string | null
           support?: number
           target_key: string
+          temporal_scope?: Json | null
           updated_at?: string
           valid_at?: string | null
           version?: number
           weight?: number
+          world_kind?: string
         }
         Update: {
           contradict?: number
@@ -5112,10 +5404,12 @@ export type Database = {
           superseded_by?: string | null
           support?: number
           target_key?: string
+          temporal_scope?: Json | null
           updated_at?: string
           valid_at?: string | null
           version?: number
           weight?: number
+          world_kind?: string
         }
         Relationships: [
           {

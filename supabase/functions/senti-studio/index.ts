@@ -5,6 +5,7 @@ import { admin, requireUser } from "../_shared/auth.ts";
 import { entityKey, isContradicted, parseObservation, relationWeight } from "../_shared/sentiEngine.ts";
 import { MAX_PASSAGES, MAX_SOURCE_CHARS, splitPassages } from "../_shared/sentiExplore.ts";
 import { TEMPORAL_OPS, TemporalBody, handleTemporal, evaluateTemporal } from "./temporal.ts";
+import { LEARN_OPS, LearnBody, handleLearn, runSenti004 } from "./learn.ts";
 import type { TemporalRecord } from "../_shared/sentiTime.ts";
 import { CATEGORIES, CORE_VERSION, RULES_VERSION, SYNTHETIC, assignSplits, evaluate, type Category, type EvalRecord, type RelKind } from "../_shared/sentiCore.ts";
 
@@ -42,6 +43,12 @@ Deno.serve(async (req) => {
     if (!t.success) return json({ error: "Invalid request", details: t.error.flatten().fieldErrors }, 400);
     try { return await handleTemporal(t.data, user.id, corsHeaders); }
     catch (e) { console.error(e); await admin.from("senti_audit").insert({ op: `studio:${t.data.op}`, ok: false, detail: (e instanceof Error ? e.message : String(e)).slice(0, 300) }); return json({ error: "The research engine hit an error." }, 500); }
+  }
+  if (raw && typeof raw === "object" && LEARN_OPS.has((raw as { op?: string }).op ?? "")) {
+    const l = LearnBody.safeParse(raw);
+    if (!l.success) return json({ error: "Invalid request", details: l.error.flatten().fieldErrors }, 400);
+    try { return await handleLearn(l.data, user.id, corsHeaders); }
+    catch (e) { console.error(e); await admin.from("senti_audit").insert({ op: `studio:${l.data.op}`, ok: false, detail: (e instanceof Error ? e.message : String(e)).slice(0, 300) }); return json({ error: "The research engine hit an error." }, 500); }
   }
   const p = Body.safeParse(raw);
   if (!p.success) return json({ error: "Invalid request", details: p.error.flatten().fieldErrors }, 400);
@@ -238,6 +245,15 @@ Deno.serve(async (req) => {
         await admin.from("senti_experiments").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", ex.id);
         return json({ run_id: run!.id, status: "failed", error: msg });
       };
+      if (ex.config?.suite === "senti-004") {
+        const r = await runSenti004(run!.id);
+        if (r.error) return fail(r.error);
+        await admin.from("senti_eval_results").insert(r.rows.map((x) => ({ ...x, engine_version: engine, dataset_version_id: ex.dataset_version_id })));
+        const metrics = Object.fromEntries(r.rows.filter((x) => x.status === "measured").map((x) => [`${x.baseline}.${x.metric}`, x.value]));
+        await admin.from("senti_runs").update({ status: "completed", metrics, finished_at: new Date().toISOString() }).eq("id", run!.id);
+        await admin.from("senti_experiments").update({ status: "completed", updated_at: new Date().toISOString() }).eq("id", ex.id);
+        return json({ run_id: run!.id, status: "completed", results: r.rows });
+      }
       if (!ev || ev.status !== "operational" || ev.kind === "model") return fail(`Engine ${engine} is not operational, so it can't run. No result was recorded.`);
       if (!ex.dataset_version_id) return fail("Choose a dataset version before running.");
       const { data: dv } = await admin.from("senti_dataset_versions").select("records").eq("id", ex.dataset_version_id).maybeSingle();
