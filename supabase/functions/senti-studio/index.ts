@@ -4,6 +4,8 @@ import { z } from "npm:zod@3";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { entityKey, isContradicted, parseObservation, relationWeight } from "../_shared/sentiEngine.ts";
 import { MAX_PASSAGES, MAX_SOURCE_CHARS, splitPassages } from "../_shared/sentiExplore.ts";
+import { TEMPORAL_OPS, TemporalBody, handleTemporal, evaluateTemporal } from "./temporal.ts";
+import type { TemporalRecord } from "../_shared/sentiTime.ts";
 import { CATEGORIES, CORE_VERSION, RULES_VERSION, SYNTHETIC, assignSplits, evaluate, type Category, type EvalRecord, type RelKind } from "../_shared/sentiCore.ts";
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -13,7 +15,8 @@ const Body = z.discriminatedUnion("op", [
   z.object({ op: z.literal("create_exploration"), title: z.string().trim().min(1).max(120), collection_id: id.nullable().optional() }),
   z.object({ op: z.literal("ingest_source"), exploration_id: id, title: z.string().trim().min(1).max(160), kind: z.enum(["text", "pdf", "docx", "txt", "markdown"]),
     original_text: z.string().max(MAX_SOURCE_CHARS * 2), text: z.string().trim().min(3).max(MAX_SOURCE_CHARS), file_path: z.string().max(300).nullable().optional(), sha256: z.string().max(64).nullable().optional(),
-    metadata: z.object({ author: z.string().max(120).optional(), date: z.string().max(60).optional(), place: z.string().max(120).optional(), note: z.string().max(300).optional() }).optional(), research_consent: z.boolean().optional() }),
+    metadata: z.object({ author: z.string().max(120).optional(), date: z.string().max(60).optional(), place: z.string().max(120).optional(), note: z.string().max(300).optional() }).optional(), research_consent: z.boolean().optional(),
+    dates: z.array(z.object({ kind: z.enum(["created", "published", "recorded", "broadcast", "described"]), text: z.string().trim().max(80) })).max(5).optional(), perspective_note: z.string().max(1000).optional() }),
   z.object({ op: z.literal("workspace"), exploration_id: id }),
   z.object({ op: z.literal("create_session"), title: z.string().min(1).max(120) }),
   z.object({ op: z.literal("ingest"), session_id: id, text: z.string().min(3).max(400).optional(),
@@ -34,6 +37,12 @@ Deno.serve(async (req) => {
   const { data: ok } = await admin.rpc("senti_is_researcher", { _uid: user.id });
   if (!ok) return json({ error: "Senti researcher access required" }, 403);
   let raw: unknown; try { raw = await req.json(); } catch { return json({ error: "Invalid request" }, 400); }
+  if (raw && typeof raw === "object" && TEMPORAL_OPS.has((raw as { op?: string }).op ?? "")) {
+    const t = TemporalBody.safeParse(raw);
+    if (!t.success) return json({ error: "Invalid request", details: t.error.flatten().fieldErrors }, 400);
+    try { return await handleTemporal(t.data, user.id, corsHeaders); }
+    catch (e) { console.error(e); await admin.from("senti_audit").insert({ op: `studio:${t.data.op}`, ok: false, detail: (e instanceof Error ? e.message : String(e)).slice(0, 300) }); return json({ error: "The research engine hit an error." }, 500); }
+  }
   const p = Body.safeParse(raw);
   if (!p.success) return json({ error: "Invalid request", details: p.error.flatten().fieldErrors }, 400);
   const b = p.data;
@@ -105,8 +114,9 @@ Deno.serve(async (req) => {
       const passages = splitPassages(b.text);
       if (!passages.length) return json({ error: "Senti couldn't find readable sentences in this source." }, 400);
       if (passages.length > MAX_PASSAGES) return json({ error: `This source has ${passages.length} passages. Senti can read up to ${MAX_PASSAGES} at a time, so please split it.` }, 400);
-      const { data: src, error } = await admin.from("senti_sources").insert({ exploration_id: x.id, owner_id: x.owner_id, title: b.title, kind: b.kind, original_text: b.original_text || b.text, text: b.text, metadata: b.metadata ?? {}, file_path: b.file_path ?? null, sha256: b.sha256 ?? null, passages: passages.length, engine_version: `${RULES_VERSION}+${CORE_VERSION}`, research_consent: !!b.research_consent }).select("*").single();
+      const { data: src, error } = await admin.from("senti_sources").insert({ exploration_id: x.id, owner_id: x.owner_id, title: b.title, kind: b.kind, original_text: b.original_text || b.text, text: b.text, metadata: b.metadata ?? {}, file_path: b.file_path ?? null, sha256: b.sha256 ?? null, passages: passages.length, engine_version: `${RULES_VERSION}+${CORE_VERSION}`, research_consent: !!b.research_consent, perspective_note: b.perspective_note || null }).select("*").single();
       if (error) throw error;
+      for (const d of b.dates ?? []) await handleTemporal({ op: "set_date", source_id: src.id, kind: d.kind, text: d.text }, user.id, corsHeaders);
       const sid = x.session_id;
       const { count } = await admin.from("senti_events").select("id", { count: "exact", head: true }).eq("session_id", sid);
       let seq = count ?? 0, rels = 0;
@@ -125,16 +135,24 @@ Deno.serve(async (req) => {
       if (!x) return json({ error: "Exploration not found" }, 404);
       const sid = x.session_id;
       const [src, ev, en, rel, ver, cor] = await Promise.all([
-        admin.from("senti_sources").select("id, title, kind, text, metadata, passages, engine_version, created_at").eq("exploration_id", x.id).order("created_at"),
-        admin.from("senti_events").select("id, seq, text, time_hint, polarity, source_id, passage_index, created_at").eq("session_id", sid).order("seq"),
+        admin.from("senti_sources").select("id, title, kind, text, metadata, passages, engine_version, created_at, media_type, processing_status, duration_ms, file_path, perspective_note, mime, bytes").eq("exploration_id", x.id).order("created_at"),
+        admin.from("senti_events").select("id, seq, text, time_hint, polarity, source_id, passage_index, created_at, attributes").eq("session_id", sid).order("seq"),
         admin.from("senti_entities").select("key, label, kind, mentions").eq("session_id", sid).order("mentions", { ascending: false }),
         admin.from("senti_relations").select("*").eq("session_id", sid),
         Promise.resolve({ data: [] as Record<string, unknown>[] }),
         admin.from("senti_corrections").select("action, before, after, created_at").eq("session_id", sid).order("created_at"),
       ]);
+      const srcIds = (src.data ?? []).map((s) => s.id);
+      const [dates, links, segs] = srcIds.length ? await Promise.all([
+        admin.from("senti_source_dates").select("*").in("source_id", srcIds).order("created_at"),
+        admin.from("senti_event_links").select("*, senti_world_events(id, title, earliest, latest, precision, date_text, categories, scope, place)").in("source_id", srcIds).is("superseded_by", null),
+        admin.from("senti_transcript_segments").select("source_id, transcript_version, idx, start_ms, end_ms, speaker, text, event_id").in("source_id", srcIds).order("idx"),
+      ]) : [{ data: [] }, { data: [] }, { data: [] }];
+      const media: Record<string, string> = {};
+      for (const s of src.data ?? []) if (s.file_path && s.media_type !== "document") { const { data: u } = await admin.storage.from("senti-media").createSignedUrl(s.file_path, 3600); if (u) media[s.id] = u.signedUrl; }
       const relIds = (rel.data ?? []).map((r) => r.id);
       const versions = relIds.length ? (await admin.from("senti_relation_versions").select("relation_id, version, reason, created_at, snapshot").in("relation_id", relIds.slice(0, 500)).order("created_at")).data ?? [] : ver.data;
-      return json({ exploration: x, sources: src.data ?? [], events: ev.data ?? [], entities: en.data ?? [], relations: rel.data ?? [], versions, corrections: cor.data ?? [], reader: RULES_VERSION, core: CORE_VERSION });
+      return json({ exploration: x, sources: src.data ?? [], events: ev.data ?? [], entities: en.data ?? [], relations: rel.data ?? [], versions, corrections: cor.data ?? [], dates: dates.data ?? [], links: links.data ?? [], segments: segs.data ?? [], media, reader: RULES_VERSION, core: CORE_VERSION });
     }
     if (b.op === "ingest") {
       if (!(await studioSession(b.session_id))) return json({ error: "Research session not found" }, 404);
@@ -223,6 +241,14 @@ Deno.serve(async (req) => {
       if (!ev || ev.status !== "operational" || ev.kind === "model") return fail(`Engine ${engine} is not operational, so it can't run. No result was recorded.`);
       if (!ex.dataset_version_id) return fail("Choose a dataset version before running.");
       const { data: dv } = await admin.from("senti_dataset_versions").select("records").eq("id", ex.dataset_version_id).maybeSingle();
+      if (ex.config?.suite === "senti-003") {
+        const rows = evaluateTemporal((dv?.records ?? []) as TemporalRecord[]);
+        await admin.from("senti_eval_results").insert(rows.map((r) => ({ ...r, run_id: run!.id, engine_version: engine, dataset_version_id: ex.dataset_version_id })));
+        const metrics = Object.fromEntries(rows.filter((r) => r.status === "measured").map((r) => [`${r.category}.${r.baseline}.${r.metric}`, r.value]));
+        await admin.from("senti_runs").update({ status: "completed", metrics, finished_at: new Date().toISOString() }).eq("id", run!.id);
+        await admin.from("senti_experiments").update({ status: "completed", updated_at: new Date().toISOString() }).eq("id", ex.id);
+        return json({ run_id: run!.id, status: "completed", results: rows });
+      }
       const records = (dv?.records ?? []) as EvalRecord[];
       const cats = (Array.isArray(ex.config?.categories) ? ex.config.categories : [ex.category]).filter((c: string) => (CATEGORIES as readonly string[]).includes(c)) as Category[];
       if (!cats.length) return fail(`Category "${ex.category}" has no evaluation yet.`);

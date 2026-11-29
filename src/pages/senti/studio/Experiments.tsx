@@ -66,6 +66,8 @@ export default function StudioExperiments() {
           </div>
         </Card>
         <div className="space-y-3 lg:col-span-3">
+          {!rows.some((x) => x.config?.suite === "senti-003") && <Card><p className="text-sm text-atmo-ivory/70">SENTI-003 — Temporal & Historical Context Relationships isn't set up yet. This creates its synthetic dataset and a draft experiment; nothing runs until you press Run.</p>
+            <button className={`${ghost} mt-3`} onClick={async () => { try { await studio("seed_senti003"); toast.success("SENTI-003 created"); load(); } catch (e) { toast.error((e as Error).message); } }}>Set up SENTI-003</button></Card>}
           {!rows.length && <Empty>No experiments yet.</Empty>}
           {rows.map((x) => (
             <Card key={x.id}>

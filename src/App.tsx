@@ -57,6 +57,7 @@ const StudioMemory = lazy(() => import("./pages/senti/studio/Memory"));
 const StudioLearning = lazy(() => import("./pages/senti/studio/Learning"));
 const StudioEvaluations = lazy(() => import("./pages/senti/studio/Evaluations"));
 const StudioDatasets = lazy(() => import("./pages/senti/studio/Datasets"));
+const StudioWorldEvents = lazy(() => import("./pages/senti/studio/WorldEvents"));
 const StudioJournal = lazy(() => import("./pages/senti/studio/Journal"));
 const StudioExplore = lazy(() => import("./pages/senti/studio/Explore"));
 const StudioWorkspace = lazy(() => import("./pages/senti/studio/Workspace"));
@@ -201,6 +202,7 @@ const routes = (<>
           <Route path="/senti/studio/x/:id" element={<StudioWorkspace />} />
           <Route path="/senti/studio/library" element={<StudioLibrary />} />
           <Route path="/senti/studio/library/datasets" element={<StudioDatasets />} />
+          <Route path="/senti/studio/library/events" element={<StudioWorldEvents />} />
           <Route path="/senti/studio/research" element={<StudioDashboard />} />
           <Route path="/senti/studio/research/experiments" element={<StudioExperiments />} />
           <Route path="/senti/studio/research/models" element={<StudioLearning />} />

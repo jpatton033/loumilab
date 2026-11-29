@@ -4577,6 +4577,89 @@ export type Database = {
           },
         ]
       }
+      senti_event_links: {
+        Row: {
+          after_creation: boolean
+          created_at: string
+          created_by: string | null
+          decision: string
+          evidence: string[]
+          exploration_id: string
+          id: string
+          link_type: string
+          note: string | null
+          owner_id: string
+          reasons: string[]
+          source_id: string
+          superseded_by: string | null
+          version: number
+          world_event_id: string
+        }
+        Insert: {
+          after_creation?: boolean
+          created_at?: string
+          created_by?: string | null
+          decision: string
+          evidence?: string[]
+          exploration_id: string
+          id?: string
+          link_type: string
+          note?: string | null
+          owner_id: string
+          reasons?: string[]
+          source_id: string
+          superseded_by?: string | null
+          version?: number
+          world_event_id: string
+        }
+        Update: {
+          after_creation?: boolean
+          created_at?: string
+          created_by?: string | null
+          decision?: string
+          evidence?: string[]
+          exploration_id?: string
+          id?: string
+          link_type?: string
+          note?: string | null
+          owner_id?: string
+          reasons?: string[]
+          source_id?: string
+          superseded_by?: string | null
+          version?: number
+          world_event_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "senti_event_links_exploration_id_fkey"
+            columns: ["exploration_id"]
+            isOneToOne: false
+            referencedRelation: "senti_explorations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "senti_event_links_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "senti_sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "senti_event_links_superseded_by_fkey"
+            columns: ["superseded_by"]
+            isOneToOne: false
+            referencedRelation: "senti_event_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "senti_event_links_world_event_id_fkey"
+            columns: ["world_event_id"]
+            isOneToOne: false
+            referencedRelation: "senti_world_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       senti_events: {
         Row: {
           action: string | null
@@ -4976,9 +5059,11 @@ export type Database = {
       senti_relations: {
         Row: {
           contradict: number
+          cross_source: boolean
           evidence: string[]
           id: string
           kind: string
+          link_type: string | null
           predicate: string
           revised_from: string | null
           session_id: string
@@ -4994,9 +5079,11 @@ export type Database = {
         }
         Insert: {
           contradict?: number
+          cross_source?: boolean
           evidence?: string[]
           id?: string
           kind?: string
+          link_type?: string | null
           predicate: string
           revised_from?: string | null
           session_id: string
@@ -5012,9 +5099,11 @@ export type Database = {
         }
         Update: {
           contradict?: number
+          cross_source?: boolean
           evidence?: string[]
           id?: string
           kind?: string
+          link_type?: string | null
           predicate?: string
           revised_from?: string | null
           session_id?: string
@@ -5163,50 +5252,137 @@ export type Database = {
         }
         Relationships: []
       }
-      senti_sources: {
+      senti_source_dates: {
         Row: {
           created_at: string
+          created_by: string | null
+          earliest: string | null
+          id: string
+          kind: string
+          latest: string | null
+          note: string | null
+          original_text: string
+          owner_id: string
+          precision: string
+          provenance: string
+          source_id: string
+          superseded_by: string | null
+          verification: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          earliest?: string | null
+          id?: string
+          kind: string
+          latest?: string | null
+          note?: string | null
+          original_text?: string
+          owner_id: string
+          precision: string
+          provenance?: string
+          source_id: string
+          superseded_by?: string | null
+          verification?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          earliest?: string | null
+          id?: string
+          kind?: string
+          latest?: string | null
+          note?: string | null
+          original_text?: string
+          owner_id?: string
+          precision?: string
+          provenance?: string
+          source_id?: string
+          superseded_by?: string | null
+          verification?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "senti_source_dates_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "senti_sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "senti_source_dates_superseded_by_fkey"
+            columns: ["superseded_by"]
+            isOneToOne: false
+            referencedRelation: "senti_source_dates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      senti_sources: {
+        Row: {
+          bytes: number | null
+          created_at: string
+          duration_ms: number | null
           engine_version: string
           exploration_id: string
           file_path: string | null
           id: string
           kind: string
+          media_type: string
           metadata: Json
+          mime: string | null
           original_text: string
           owner_id: string
           passages: number
+          perspective_note: string | null
+          processing_status: string
           research_consent: boolean
           sha256: string | null
           text: string
           title: string
         }
         Insert: {
+          bytes?: number | null
           created_at?: string
+          duration_ms?: number | null
           engine_version: string
           exploration_id: string
           file_path?: string | null
           id?: string
           kind: string
+          media_type?: string
           metadata?: Json
+          mime?: string | null
           original_text: string
           owner_id: string
           passages?: number
+          perspective_note?: string | null
+          processing_status?: string
           research_consent?: boolean
           sha256?: string | null
           text: string
           title: string
         }
         Update: {
+          bytes?: number | null
           created_at?: string
+          duration_ms?: number | null
           engine_version?: string
           exploration_id?: string
           file_path?: string | null
           id?: string
           kind?: string
+          media_type?: string
           metadata?: Json
+          mime?: string | null
           original_text?: string
           owner_id?: string
           passages?: number
+          perspective_note?: string | null
+          processing_status?: string
           research_consent?: boolean
           sha256?: string | null
           text?: string
@@ -5218,6 +5394,69 @@ export type Database = {
             columns: ["exploration_id"]
             isOneToOne: false
             referencedRelation: "senti_explorations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      senti_transcript_segments: {
+        Row: {
+          created_at: string
+          end_ms: number | null
+          event_id: string | null
+          id: string
+          idx: number
+          language: string | null
+          method: string
+          owner_id: string
+          source_id: string
+          speaker: string | null
+          start_ms: number | null
+          text: string
+          transcript_version: number
+        }
+        Insert: {
+          created_at?: string
+          end_ms?: number | null
+          event_id?: string | null
+          id?: string
+          idx: number
+          language?: string | null
+          method?: string
+          owner_id: string
+          source_id: string
+          speaker?: string | null
+          start_ms?: number | null
+          text: string
+          transcript_version?: number
+        }
+        Update: {
+          created_at?: string
+          end_ms?: number | null
+          event_id?: string | null
+          id?: string
+          idx?: number
+          language?: string | null
+          method?: string
+          owner_id?: string
+          source_id?: string
+          speaker?: string | null
+          start_ms?: number | null
+          text?: string
+          transcript_version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "senti_transcript_segments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "senti_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "senti_transcript_segments_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "senti_sources"
             referencedColumns: ["id"]
           },
         ]
@@ -5252,6 +5491,148 @@ export type Database = {
           published_at?: string | null
           title?: string
           version?: string | null
+        }
+        Relationships: []
+      }
+      senti_world_event_refs: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          institution: string | null
+          rights: string | null
+          title: string
+          url: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          institution?: string | null
+          rights?: string | null
+          title: string
+          url?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          institution?: string | null
+          rights?: string | null
+          title?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "senti_world_event_refs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "senti_world_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      senti_world_event_versions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          event_id: string
+          id: string
+          reason: string
+          snapshot: Json
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          event_id: string
+          id?: string
+          reason?: string
+          snapshot: Json
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          event_id?: string
+          id?: string
+          reason?: string
+          snapshot?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "senti_world_event_versions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "senti_world_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      senti_world_events: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          categories: string[]
+          claim_type: string
+          created_at: string
+          created_by: string | null
+          date_text: string
+          description: string
+          earliest: string | null
+          entities: string[]
+          id: string
+          latest: string | null
+          place: string | null
+          precision: string
+          scope: string
+          title: string
+          updated_at: string
+          verification: string
+          version: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          categories?: string[]
+          claim_type?: string
+          created_at?: string
+          created_by?: string | null
+          date_text?: string
+          description?: string
+          earliest?: string | null
+          entities?: string[]
+          id?: string
+          latest?: string | null
+          place?: string | null
+          precision?: string
+          scope?: string
+          title: string
+          updated_at?: string
+          verification?: string
+          version?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          categories?: string[]
+          claim_type?: string
+          created_at?: string
+          created_by?: string | null
+          date_text?: string
+          description?: string
+          earliest?: string | null
+          entities?: string[]
+          id?: string
+          latest?: string | null
+          place?: string | null
+          precision?: string
+          scope?: string
+          title?: string
+          updated_at?: string
+          verification?: string
+          version?: number
         }
         Relationships: []
       }

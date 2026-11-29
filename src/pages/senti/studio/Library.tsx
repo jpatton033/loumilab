@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 type Coll = { id: string; name: string };
 type Expl = { id: string; title: string; collection_id: string | null; updated_at: string; created_at: string };
-type Src = { id: string; exploration_id: string; title: string; kind: string; passages: number; created_at: string; file_path: string | null; metadata: Record<string, string> };
+type Src = { id: string; exploration_id: string; title: string; kind: string; passages: number; created_at: string; file_path: string | null; metadata: Record<string, string>; processing_status?: string };
 
 const download = (name: string, body: string, type: string) => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
@@ -24,7 +24,7 @@ export default function Library() {
     const [c, e, s] = await Promise.all([
       supabase.from("senti_collections").select("id, name").order("name"),
       supabase.from("senti_explorations").select("id, title, collection_id, updated_at, created_at").order("updated_at", { ascending: false }),
-      supabase.from("senti_sources").select("id, exploration_id, title, kind, passages, created_at, file_path, metadata").order("created_at", { ascending: false }),
+      supabase.from("senti_sources").select("id, exploration_id, title, kind, passages, created_at, file_path, metadata, processing_status, media_type").order("created_at", { ascending: false }),
     ]);
     setColls(c.data ?? []); setExpl(e.data ?? []); setSrcs((s.data ?? []) as Src[]);
   }, []);
@@ -50,7 +50,10 @@ export default function Library() {
   const remove = async (e: Expl) => {
     if (!confirm(`Delete “${e.title}” and all of its sources and analysis? This can't be undone.`)) return;
     const files = srcs.filter((s) => s.exploration_id === e.id && s.file_path).map((s) => s.file_path!);
-    if (files.length) await supabase.storage.from("senti-sources").remove(files);
+    const docs = srcs.filter((s) => s.exploration_id === e.id && s.file_path && ["text", "pdf", "docx", "txt", "markdown"].includes(s.kind)).map((s) => s.file_path!);
+    const media = files.filter((f) => !docs.includes(f));
+    if (docs.length) await supabase.storage.from("senti-sources").remove(docs);
+    if (media.length) await supabase.storage.from("senti-media").remove(media);
     const { error } = await supabase.from("senti_explorations").delete().eq("id", e.id);
     error ? fail("That couldn't be deleted.") : (saved("Deleted"), load());
   };
@@ -82,6 +85,7 @@ export default function Library() {
             <div className="flex gap-2 pt-2"><input className={inp} placeholder="New collection" value={newColl} maxLength={80} onChange={(e) => setNewColl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addColl()} aria-label="New collection name" /><button className={ghost} onClick={addColl} aria-label="Create collection"><FolderPlus className="h-4 w-4" /></button></div>
           </nav>
           <Card title="Research datasets"><p className="text-sm text-atmo-ivory/60">Versioned datasets used by experiments.</p><Link to="/senti/studio/library/datasets" className={cn(ghost, "mt-3")}>Open datasets</Link></Card>
+          <Card title="World Events Index"><p className="text-sm text-atmo-ivory/60">Researcher-approved historical records used by Context Lens.</p><Link to="/senti/studio/library/events" className={cn(ghost, "mt-3")}>Open World Events</Link></Card>
         </aside>
 
         <div className="space-y-8">
@@ -109,7 +113,7 @@ export default function Library() {
             <h2 className="mb-3 font-hero text-xl font-semibold">Sources</h2>
             {!shownSrcs.length ? <Empty>No sources yet.</Empty> : <ul className="divide-y divide-atmo-ivory/10 rounded-2xl border border-atmo-ivory/10">
               {shownSrcs.slice(0, 50).map((s) => <li key={s.id}><Link to={`/senti/studio/x/${s.exploration_id}`} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 hover:bg-atmo-ivory/5">
-                <span className="text-sm">{s.title}</span><span className="text-xs text-atmo-ivory/45">{s.kind.toUpperCase()} · {s.passages} passages · {fmtDate(s.created_at)}</span></Link></li>)}
+                <span className="text-sm">{s.title}</span><span className="text-xs text-atmo-ivory/45">{s.kind.toUpperCase()} · {s.passages} passages{s.processing_status && s.processing_status !== "completed" ? ` · ${s.processing_status.replace("_", " ")}` : ""} · {fmtDate(s.created_at)}</span></Link></li>)}
             </ul>}
           </section>
         </div>

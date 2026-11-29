@@ -71,6 +71,11 @@ export const CAPABILITIES: Capability[] = [
   { id: "tone", label: "Tone and emotional expression", area: "meaning", status: "not_configured", engine: null },
   { id: "symbolism", label: "Possible symbolism", area: "meaning", status: "not_configured", engine: null },
   { id: "alternatives", label: "Alternative interpretations", area: "meaning", status: "not_configured", engine: null },
-  { id: "external_context", label: "Historical and cultural context from other sources", area: "context", status: "not_configured", engine: null },
+  { id: "external_context", label: "Context Lens: approved World Events Index records near a source's date", area: "context", status: "operational", engine: "senti-time-0.1" },
+  { id: "source_dates", label: "Created, published, recorded and broadcast dates", area: "context", status: "operational", engine: "senti-time-0.1" },
+  { id: "manual_transcripts", label: "Timed transcripts you provide for audio and video", area: "context", status: "operational", engine: "senti-time-0.1" },
+  { id: "auto_transcription", label: "Automatic transcription of audio and video", area: "context", status: "not_configured", engine: null },
+  { id: "image_reading", label: "Reading images automatically", area: "context", status: "not_configured", engine: null },
+  { id: "world_import", label: "Importing records from Library of Congress or Wikidata", area: "context", status: "not_configured", engine: null },
   { id: "links", label: "Reading web links", area: "context", status: "not_configured", engine: null },
 ];
