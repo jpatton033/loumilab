@@ -5,8 +5,8 @@ import { Eyebrow } from "./SentiShell";
 type Status = { engines: { id: string; kind: string; description: string; status: string; released_at: string | null }[]; milestones: { title: string; description: string; status: string }[]; evaluations: { category: string; baseline: string; metric: string; value: number; n: number; engine_version: string; created_at: string }[]; models_operational: number; last_verified: string | null };
 
 const OBJECTIVE = "Determine whether software can build, retain and revise useful relationships among language, observations, behavior and experience while reducing dependence on repeated generative AI inference.";
-const LIMITS = ["Reads simple English sentences with rules, not a language model.", "No trained model exists yet.", "Evaluations so far use small synthetic datasets written by Loumilab.", "Runs on Loumilab's current backend; the independent Python service is not deployed."];
-const INVESTIGATING = ["Reproducible rules-only vs. structured-memory baselines", "Contradiction handling across observations", "Temporal reasoning over event order"];
+const LIMITS = ["Reads simple English sentences with rules, not a language model.", "No trained model exists yet.", "Evaluations so far use small synthetic datasets written by Loumilab.", "Runs on Loumilab's current backend; the independent Python service is not deployed.", "The World Events Index is a small reviewed starter set, not a comprehensive history.", "No automatic transcription or image analysis yet."];
+const INVESTIGATING = ["Reproducible rules-only vs. structured-memory baselines", "Contradiction handling across observations", "Temporal reasoning over event order", "Date Intelligence, World Events Index and Context Lens (SENTI-003)"];
 
 /** Public research status: reads only published/public items through the senti_public_status RPC. */
 export default function SentiStatus() {

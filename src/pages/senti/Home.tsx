@@ -26,10 +26,18 @@ const uses: [string, string, string][] = [
   ["Observational systems", "Applications that identify patterns in recorded events or operational activities.", "Experimental"],
   ["Efficient AI infrastructure", "Reducing repeated inference by reusing structured knowledge.", "Demonstrated in the Lab"],
 ];
-const method = [["Introduce", "Add a poem, a letter, an essay, a conversation or an observation."], ["Explore", "See the key passages, people, things and ideas, and the wording behind them."], ["Connect", "See how items relate, with the sentences that support or challenge each link."], ["Expand", "Add more material, such as a letter from the same writer or notes about the period."], ["Revise", "Watch interpretations change as evidence accumulates. Earlier versions are kept, not erased."]];
+const method = [["Introduce", "Add a document, passage or observation with what you know about it, including when it was created. \"Unknown\" is allowed."], ["Explore", "See what the current research engine can identify: key passages, people, places, things and wording."], ["Connect", "Investigate relationships among ideas, people, dates, places, historical events and other sources, each with its evidence."], ["Evolve", "Add more evidence and see how relationships change. Earlier versions are kept; nothing trains a neural network behind the scenes."]];
+type St = "Operational" | "Experimental" | "In Development" | "Planned" | "Not Yet Evaluated";
+const context: [string, string, St][] = [
+  ["Date Intelligence", "A source can carry several dates: when it was written, published, delivered, recorded or broadcast, plus the dates of events it describes. Exact dates, approximate periods such as \"circa 1920\" or \"late 1960s\", ranges and unknowns are kept as written, and events after a source's creation are marked so they are never read as its cause.", "Experimental"],
+  ["Senti World Events Index", "A structured, researcher-reviewed record of documented events across politics, government, race and civil rights, culture, social movements, economics, labor, science, technology and international affairs. Each record keeps its sources, rights and edit history. It is a small starter collection today, not a comprehensive historical database.", "Experimental"],
+  ["Context Lens", "Shows what was happening around a source's date, filtered by topic, place and time window, on a timeline next to the relationship graph. Every suggestion says why it appeared — time overlap, a shared name or place, or a direct reference — so overlap is never mistaken for influence.", "Experimental"],
+];
+const media: [string, St][] = [["Written documents and pasted text", "Operational"], ["Audio, video and images with researcher-provided transcripts and descriptions", "Experimental"], ["Automatic transcription", "Planned"], ["Automatic image and multimodal analysis", "Planned"]];
+const Badge = ({ s }: { s: St }) => <span className="shrink-0 rounded-full border border-atmo-ivory/20 px-2.5 py-0.5 text-[11px] text-atmo-ivory/65">{s}</span>;
 const layers = [
-  ["Input", "Working today: text and written observations. Images, audio and other information are a research goal."],
-  ["Context & relationships", "Working today: people and things, links, time order, evidence and conflicts. Deeper interpretation is a research goal."],
+  ["Input", "Working today: text and written observations; audio, video and images in private research with provided transcripts. Automatic media analysis is a research goal."],
+  ["Context & relationships", "Working today: people and things, links, source dates, evidence and conflicts; reviewed world events in private research. Deeper interpretation is a research goal."],
   ["Persistent memory", "Working today: observations, relationships, corrections and full history are kept."],
   ["Learning & adaptation", "Working today: evidence-counting scores. Trained learning algorithms are a research goal."],
   ["Inference", "Working today: evidence lookup and relationship questions. Independent pattern discovery is a research goal."],
@@ -70,13 +78,13 @@ function InquiryForm() {
 export default function SentiHome() {
   return (
     <SentiShell nav={false}>
-      <SEOHead title="Senti by Loumilab | Experimental Research Initiative" description="Senti is a Loumilab research initiative investigating meaning, sentiment, contextual relationships, relational memory and adaptive computational learning." path="/senti" />
+      <SEOHead title="Senti by Loumilab | Experimental Research Initiative" description="Senti is a Loumilab research initiative exploring how language, history, culture and world events connect across time, with Date Intelligence, a World Events Index and Context Lens." path="/senti" />
       <section data-page-hero className="relative isolate -mt-16 overflow-hidden lg:-mt-20" aria-label="Introduction">
         <SentiHeroFilm />
         <div className="section-container flex min-h-[100svh] flex-col justify-end pb-16 pt-32 text-center items-center sm:pb-20 [@media(min-aspect-ratio:4/5)]:items-start [@media(min-aspect-ratio:4/5)]:justify-center [@media(min-aspect-ratio:4/5)]:text-left">
           <Eyebrow>Experimental Research Initiative — Loumilab</Eyebrow>
-          <h1 className="mt-6 max-w-2xl animate-fade-in font-hero text-5xl font-semibold leading-[1.0] tracking-tight text-atmo-ivory sm:text-6xl lg:text-7xl">Intelligence begins with understanding.</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-atmo-ivory/75 sm:text-xl">A Loumilab research initiative studying how software can connect meaning, sentiment, history and human experience.</p>
+          <h1 className="mt-6 max-w-2xl animate-fade-in font-hero text-5xl font-semibold leading-[1.0] tracking-tight text-atmo-ivory sm:text-6xl lg:text-7xl">Understanding begins with connection.</h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-atmo-ivory/75 sm:text-xl">Exploring how language, history, culture, human expression, and world events connect across time—and how computational systems can learn from those relationships.</p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link to="/senti/lab" className={`${btn} bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/85`}>Explore Senti Lab</Link>
             <Link to="/senti/research" className={`${btn} border border-atmo-ivory/30 text-atmo-ivory hover:bg-atmo-ivory/10`}>Discover the Research</Link>
@@ -88,9 +96,9 @@ export default function SentiHome() {
         <Reveal className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5"><Eyebrow>Introducing Senti</Eyebrow><h2 className="mt-4 font-hero text-4xl font-semibold leading-tight lg:text-5xl">Not another chatbot.</h2></div>
           <div className="space-y-5 text-lg leading-relaxed text-atmo-ivory/70 lg:col-span-6 lg:col-start-7">
-            <p>Most software treats every request as a separate event: a question goes in, an answer comes out, and nothing is learned about how ideas, people and events relate.</p>
-            <p>Senti is a computational learning research initiative by Loumilab. It investigates how software can identify, interpret, connect and retain relationships among language, sentiment, history, behavior and experience, and refine those interpretations as new evidence arrives.</p>
-            <p>The long-term goal is technology with deeper contextual understanding, built on relational learning, persistent memory and evidence-based adaptation. It is not a chatbot, a document summarizer or a conventional sentiment tool.</p>
+            <p>Senti is an experimental computational learning system from Loumilab. It doesn't summarize documents or generate text. It investigates how pieces of information connect: the language, ideas, people, places, emotions and circumstances around a poem, essay, speech, historical document, conversation or observation.</p>
+            <p>Meaning depends on context: when something was created, where it came from, who was involved and what was happening in the world. You can start with one source and add more, and Senti looks at how they relate instead of treating each as an isolated observation.</p>
+            <p>The research also asks whether structured knowledge, relational memory and plain, rule-based processing, with carefully chosen machine learning, can reduce reliance on repeated generative AI. It makes no claim of autonomous learning or human-like understanding.</p>
           </div>
         </Reveal>
       </section>
@@ -117,11 +125,36 @@ export default function SentiHome() {
 
       <section className="section-container pb-24 lg:pb-32" aria-labelledby="method">
         <Eyebrow>How exploring works</Eyebrow>
-        <h2 id="method" className="mt-4 font-hero text-4xl font-semibold lg:text-5xl">Observe. Connect. Revise.</h2>
-        <p className="mt-4 max-w-2xl text-atmo-ivory/65">Start with a poem, then add a letter by the same writer, then notes about the period. Senti is designed to link the three, mark what the sources document separately from what is only interpretation, and say plainly when the evidence isn't there.</p>
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-atmo-ivory/10 bg-atmo-ivory/10 sm:grid-cols-2 lg:grid-cols-5">
+        <h2 id="method" className="mt-4 font-hero text-4xl font-semibold lg:text-5xl">Introduce. Explore. Connect. Evolve.</h2>
+        <p className="mt-4 max-w-2xl text-atmo-ivory/65">Start with a poem, then add a letter by the same writer and a broadcast from the same month. Senti keeps what the sources document apart from what is only interpretation, and says plainly when the evidence isn't there. No knowledge of the research systems is needed.</p>
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-atmo-ivory/10 bg-atmo-ivory/10 sm:grid-cols-2 lg:grid-cols-4">
           {method.map(([t, d], i) => <li key={t} className="bg-atmo-obsidian p-6"><span className="font-mono text-xs text-atmo-ivory/45">0{i + 1}</span><p className="mt-2 font-semibold">{t}</p><p className="mt-1 text-sm text-atmo-ivory/60">{d}</p></li>)}
         </ol>
+      </section>
+
+      <section className="border-y border-atmo-ivory/10 py-24 lg:py-32" aria-labelledby="time">
+        <div className="section-container">
+          <Eyebrow>Time and the world around a source</Eyebrow>
+          <h2 id="time" className="mt-4 max-w-3xl font-hero text-4xl font-semibold lg:text-5xl">When something was made changes what it can mean.</h2>
+          <p className="mt-4 max-w-2xl text-atmo-ivory/65">A poem written in 1968 sits among the political, cultural, racial, social and economic events of that year. Senti is building ways to place a source in its time and ask which connections the evidence supports — and which are only coincidence. Being written in the same year as an event does not mean the event shaped the work.</p>
+          <ul className="mt-12 grid gap-4 lg:grid-cols-3">{context.map(([t, d, st]) => <li key={t} className="rounded-3xl border border-atmo-ivory/10 p-6"><div className="flex items-start justify-between gap-3"><p className="font-hero text-xl font-semibold">{t}.</p><Badge s={st} /></div><p className="mt-3 text-sm leading-relaxed text-atmo-ivory/65">{d}</p></li>)}</ul>
+          <p className="mt-6 max-w-3xl text-sm text-atmo-ivory/50">Experimental means built and tested in Loumilab's private Research Studio on small sets of examples. These features are not yet in the public Lab, and they haven't been evaluated on real historical archives.</p>
+        </div>
+      </section>
+
+      <section className="section-container py-24 lg:py-32" aria-labelledby="media">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5"><Eyebrow>Beyond the written word</Eyebrow><h2 id="media" className="mt-4 font-hero text-4xl font-semibold lg:text-5xl">Many forms of expression.</h2>
+            <p className="mt-4 text-atmo-ivory/65">A single investigation might connect a poem with a radio broadcast, a political speech, newspaper coverage and archival photographs from the same period. The long-term research looks at how these forms of expression relate to each other and to their time.</p></div>
+          <ul className="space-y-2 lg:col-span-6 lg:col-start-7">{media.map(([t, st]) => <li key={t} className="flex items-center justify-between gap-4 rounded-2xl border border-atmo-ivory/10 px-5 py-4 text-sm"><span className="text-atmo-ivory/80">{t}</span><Badge s={st} /></li>)}</ul>
+        </div>
+        <Reveal className="mt-20 grid gap-12 border-t border-atmo-ivory/10 pt-16 lg:grid-cols-12">
+          <div className="lg:col-span-5"><Eyebrow>Efficiency by design</Eyebrow><h2 className="mt-4 font-hero text-3xl font-semibold lg:text-4xl">Ordinary computation first.</h2></div>
+          <div className="space-y-4 text-atmo-ivory/70 lg:col-span-6 lg:col-start-7">
+            <p>Comparing dates, retrieving stored relationships and filtering documented events don't need a generative AI response. Senti uses structured data, transparent rules, relational memory and indexed lookup wherever they do the job reliably.</p>
+            <p>More advanced models may be added for tasks that genuinely need them, such as symbolism, ambiguity, sentiment and complex cross-source relationships. Efficiency is a research and engineering goal, not a proven advantage over existing AI systems.</p>
+          </div>
+        </Reveal>
       </section>
 
       <section className="section-container pb-24 lg:pb-32" aria-labelledby="how">
@@ -163,7 +196,7 @@ export default function SentiHome() {
 
       <section id="inquiries" className="section-container scroll-mt-24 border-t border-atmo-ivory/10 py-24 lg:py-32" aria-labelledby="inq">
         <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-4"><Eyebrow>Research & investment</Eyebrow><h2 id="inq" className="mt-4 font-hero text-4xl font-semibold">Talk with us.</h2><p className="mt-4 text-atmo-ivory/65">For investors, technical collaborators and research partners.</p><p className="mt-4 text-sm text-atmo-ivory/45">Senti studies how emotion is expressed. It does not feel emotions and is not conscious, and it makes no claim of human-level understanding or general intelligence.</p></div>
+          <div className="lg:col-span-4"><Eyebrow>Research & investment</Eyebrow><h2 id="inq" className="mt-4 font-hero text-4xl font-semibold">Talk with us.</h2><p className="mt-4 text-atmo-ivory/65">For investors, technical collaborators and research partners.</p><p className="mt-4 text-sm text-atmo-ivory/45">Senti investigates relationships; it doesn't establish causes, determine an author's intent, assign identities or motives, or decide historical truth. Senti studies how emotion is expressed. It does not feel emotions and is not conscious, and it makes no claim of human-level understanding or general intelligence.</p></div>
           <div className="lg:col-span-7 lg:col-start-6"><InquiryForm /></div>
         </div>
       </section>
