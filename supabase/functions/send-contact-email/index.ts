@@ -71,7 +71,7 @@ serve(async (req) => {
     const { data: submission, error: fetchError } = await supabaseAdmin
       .from('contact_submissions')
       .select('id, name, email, company, message, created_at')
-      .ilike('email', emailInput)
+      .ilike('email', emailInput.replace(/[\\%_]/g, (c) => `\\${c}`))
       .gte('created_at', cutoff)
       .order('created_at', { ascending: false })
       .limit(1)

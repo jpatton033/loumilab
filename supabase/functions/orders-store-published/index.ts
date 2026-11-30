@@ -88,7 +88,9 @@ Deno.serve(async (req) => {
 
     if (alreadySent) return json({ sent: false, reason: "already_sent" });
 
-    const to = merchant.contact_email || user.email || "";
+    // Only send to the signed-in account's own address, never a user-entered contact email.
+    const to = user.email ?? "";
+    if (!to) return json({ sent: false, reason: "no_account_email" });
     await sendEmail(
       to,
       "Your Loumilab Orders store is live",

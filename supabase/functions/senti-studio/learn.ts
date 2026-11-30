@@ -33,6 +33,12 @@ export async function handleLearn(b: B, uid: string, cors: Record<string, string
 
   if (b.op === "set_world_kind") {
     const { data: r } = await admin.from("senti_relations").select("*").eq("id", b.relation_id).maybeSingle(); if (!r) return out({ error: "Relationship not found" }, 404);
+    const { data: sess } = await admin.from("senti_sessions").select("owner_id").eq("id", r.session_id).eq("scope", "studio").maybeSingle();
+    if (!sess) return out({ error: "Relationship not found" }, 404);
+    if (sess.owner_id !== uid) {
+      const { data: staff } = await admin.rpc("is_staff", { _user_id: uid });
+      if (!staff) return out({ error: "Relationship not found" }, 404);
+    }
     const { data: n, error } = await admin.from("senti_relations").update({ world_kind: b.world_kind, temporal_scope: b.from || b.to ? { from: b.from ?? null, to: b.to ?? null } : r.temporal_scope, version: r.version + 1, updated_at: now() }).eq("id", r.id).select("*").single();
     if (error) throw error;
     await admin.from("senti_relation_versions").insert({ relation_id: r.id, version: n.version, snapshot: n, reason: `world_kind:${b.world_kind}${b.note ? ` — ${b.note}` : ""}`, created_by: uid });
