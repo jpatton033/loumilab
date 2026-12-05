@@ -174,6 +174,7 @@ export interface OnboardingInput {
   slug: string;
   industrySlug: string;
   purchaseModels: string[];
+  siteType?: string | null;
   planSlug: string | null;
   category?: string;
   location?: string;
@@ -253,6 +254,7 @@ export const useSaveStoreSetup = () => {
         industry_slug: input.industrySlug,
         purchase_models: input.purchaseModels,
         business_type: input.category?.trim() || null,
+        ...(input.siteType ? { site_type: input.siteType } : {}),
       };
 
       let merchantId = existingMerchant?.id as string | undefined;
@@ -402,6 +404,7 @@ export const useSaveStoreSetup = () => {
 
 export interface OnboardingPrefill {
   industrySlug: string;
+  siteType: string | null;
   purchaseModels: string[];
   planSlug: string | null;
   businessName: string;
@@ -431,7 +434,7 @@ export const useOnboardingPrefill = () =>
 
       const { data: merchant } = await supabase
         .from("merchants")
-        .select("id, business_name, business_type, industry_slug, purchase_models, plan_slug")
+        .select("id, business_name, business_type, industry_slug, purchase_models, plan_slug, site_type")
         .eq("owner_id", auth.user.id)
         .maybeSingle();
       if (!merchant) return null;
@@ -464,6 +467,7 @@ export const useOnboardingPrefill = () =>
 
       return {
         industrySlug: (merchant.industry_slug as string) ?? "food-catering",
+        siteType: (merchant.site_type as string | null) ?? null,
         purchaseModels: ((merchant.purchase_models as string[]) ?? []).filter(Boolean),
         planSlug: (merchant.plan_slug as string) ?? null,
         businessName: (store?.name as string) ?? (merchant.business_name as string) ?? "",

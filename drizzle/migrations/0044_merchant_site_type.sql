@@ -1,0 +1,2 @@
+ALTER TABLE public.merchants ADD COLUMN IF NOT EXISTS site_type text CHECK (site_type IS NULL OR site_type IN ('store','food','business','creative'));
+COMMENT ON COLUMN public.merchants.site_type IS 'Website experience chosen at setup; shapes starting template and suggestions only, never restricts features.';

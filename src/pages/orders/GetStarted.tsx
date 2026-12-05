@@ -39,6 +39,8 @@ import { initialSetupDesign, setPendingDesign, setupProducts, withSetupDetails }
 import { getPendingTemplate } from "@/lib/orders/builder/queries";
 import type { Design } from "@/lib/orders/builder/schema";
 import { Monitor, Smartphone, Eye } from "lucide-react";
+import { SITE_TYPES, findSiteType, orderGroupsForType, siteTypeForIndustry, type SiteTypeId } from "@/lib/orders/siteTypes";
+import { findTemplate } from "@/lib/orders/builder/templates";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { subscribeToPlan } from "@/lib/orders/billing";
 
@@ -54,6 +56,7 @@ const slugify = (value: string) =>
 
 interface OnboardingDraft {
   step: number;
+  siteType?: SiteTypeId | null;
   industrySlug: string;
   purchaseModels: string[];
   name: string;
@@ -103,6 +106,8 @@ const GetStarted = () => {
     const s = new URLSearchParams(window.location.search).get("industry");
     return s && /^[a-z-]{2,40}$/.test(s) ? s : "food-catering";
   });
+  const [siteType, setSiteType] = useState<SiteTypeId | null>(saved?.siteType ?? null);
+  const [showAllGroups, setShowAllGroups] = useState(false);
   const [purchaseModels, setPurchaseModels] = useState<string[]>(saved?.purchaseModels ?? ["products"]);
   // A name typed on the Orders homepage ("Try it here") carries in via ?name=,
   // but only for fresh visitors — a draft or a saved store always wins.
@@ -138,6 +143,8 @@ const GetStarted = () => {
   const terms = resolveTerms(industry);
   const workflow = resolveWorkflow(industry);
   const groups = useMemo(() => groupIndustries(industries ?? []), [industries]);
+  const currentType = findSiteType(siteType);
+  const groupSplit = useMemo(() => orderGroupsForType(groups, currentType), [groups, currentType]);
   const { data: setup } = useMerchantSetup(terms.catalog);
 
   const signedIn = !!email;
@@ -188,6 +195,7 @@ const GetStarted = () => {
     hydrated.current = true;
     keepRestoredModels.current = true;
     setIndustrySlug(prefill.industrySlug);
+    if (prefill.businessName) setSiteType((findSiteType(prefill.siteType)?.id ?? siteTypeForIndustry(prefill.industrySlug, findIndustry(industries, prefill.industrySlug)?.group_label)));
     if (prefill.purchaseModels.length) setPurchaseModels(prefill.purchaseModels);
     if (prefill.planSlug) setPlanSlug(prefill.planSlug);
     if (prefill.businessName) setName(prefill.businessName);
@@ -205,7 +213,7 @@ const GetStarted = () => {
 
 
   const stepTitles = [
-    "Your industry",
+    "Your website",
     "How customers buy",
     "Business information",
     "Store details & branding",
@@ -260,7 +268,7 @@ const GetStarted = () => {
 
   const canContinue =
     (step === 6 && signedIn && agreed) ||
-    (step === 0 && !!industrySlug) ||
+    (step === 0 && !!siteType && !!industrySlug) ||
     (step === 1 && purchaseModels.length > 0) ||
     (step === 2 && name.trim().length > 1) ||
     (step === 3 && description.trim().length > 4) ||
@@ -292,6 +300,20 @@ const GetStarted = () => {
   // Live preview: the real website renderer, with the merchant's own look and details.
   const [design, setDesignState] = useState<Design>(() => initialSetupDesign(getPendingTemplate(), industrySlug));
   const setDesign = (d: Design) => { setDesignState(d); setPendingDesign(d); };
+  /** Picks a website type: starting category, purchase options and design follow, all changeable later. */
+  const chooseSiteType = (id: SiteTypeId) => {
+    if (id === siteType) return;
+    const t = findSiteType(id)!;
+    setSiteType(id);
+    setShowAllGroups(false);
+    const current = findIndustry(industries, industrySlug);
+    if (!current || !t.groups.includes(current.group_label)) {
+      if (t.defaultIndustry !== industrySlug) keepRestoredModels.current = true;
+      setIndustrySlug(t.defaultIndustry);
+    }
+    setPurchaseModels(t.purchaseModels);
+    setDesign(findTemplate(t.template).build());
+  };
   const [previewViewport, setPreviewViewport] = useState<"mobile" | "desktop">("mobile");
   const [previewOpen, setPreviewOpen] = useState(false);
   const previewDesign = useMemo(() => withSetupDetails(design, { name, description }), [design, name, description]);
@@ -319,6 +341,7 @@ const GetStarted = () => {
 
   const snapshot = (): OnboardingDraft => ({
     step,
+    siteType,
     industrySlug,
     purchaseModels,
     name,
@@ -349,6 +372,7 @@ const GetStarted = () => {
     slug,
     industrySlug,
     purchaseModels,
+    siteType,
     planSlug,
     category,
     location,
@@ -546,38 +570,75 @@ const GetStarted = () => {
                 )}
 
                 {step === 0 && (
-                  <div className="space-y-6">
-                    <p className="text-sm text-muted-foreground">
-                      Pick what you do. Loumilab Sites adjusts the wording, the workflow and the tools you see.
-                    </p>
-                    {groups.map((group) => (
-                      <div key={group.label}>
-                        <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                          {group.label}
-                        </p>
-                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                          {group.items.map((option) => (
+                  <div className="space-y-8">
+                    <div>
+                      <p className="text-sm text-muted-foreground">
+                        What are you creating? This sets your starting design and suggestions — you can add selling, services or bookings any time.
+                      </p>
+                      <div role="radiogroup" aria-label="Website type" className="mt-4 grid gap-3 sm:grid-cols-2">
+                        {SITE_TYPES.map((t) => {
+                          const active = siteType === t.id;
+                          return (
                             <button
-                              key={option.slug}
+                              key={t.id}
                               type="button"
-                              onClick={() => setIndustrySlug(option.slug)}
-                              className={`rounded-2xl border p-4 text-left transition-colors ${
-                                industrySlug === option.slug
-                                  ? "border-accent bg-accent/5"
-                                  : "border-border hover:border-foreground/20"
-                              }`}
+                              role="radio"
+                              aria-checked={active}
+                              onClick={() => chooseSiteType(t.id)}
+                              className={`overflow-hidden rounded-2xl border text-left transition-colors ${active ? "border-accent bg-accent/5" : "border-border hover:border-foreground/20"}`}
                             >
-                              <span className="font-display text-sm font-semibold">{option.name}</span>
-                              {option.description && (
-                                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                  {option.description}
-                                </p>
-                              )}
+                              <img src={findTemplate(t.template).image} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" />
+                              <div className="p-4">
+                                <span className="font-display text-sm font-semibold">{t.name}</span>
+                                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t.tagline}</p>
+                                <p className="mt-2 text-[11px] text-muted-foreground/80">{t.examples}</p>
+                              </div>
                             </button>
-                          ))}
-                        </div>
+                          );
+                        })}
                       </div>
-                    ))}
+                    </div>
+                    {currentType && (
+                      <div className="rounded-2xl border border-border bg-secondary p-4 text-xs text-muted-foreground">
+                        <span className="font-semibold text-foreground">Starting sections: </span>
+                        {currentType.sections.join(" · ")}
+                      </div>
+                    )}
+                    {siteType && (
+                      <div className="space-y-6">
+                        <p className="text-sm text-muted-foreground">Which fits your business best? We adjust the wording and tools you see.</p>
+                        {[...groupSplit.primary, ...(showAllGroups || !groupSplit.primary.length ? groupSplit.others : [])].map((group) => (
+                          <div key={group.label}>
+                            <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                              {group.label}
+                            </p>
+                            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                              {group.items.map((option) => (
+                                <button
+                                  key={option.slug}
+                                  type="button"
+                                  aria-pressed={industrySlug === option.slug}
+                                  onClick={() => setIndustrySlug(option.slug)}
+                                  className={`rounded-2xl border p-4 text-left transition-colors ${
+                                    industrySlug === option.slug ? "border-accent bg-accent/5" : "border-border hover:border-foreground/20"
+                                  }`}
+                                >
+                                  <span className="font-display text-sm font-semibold">{option.name}</span>
+                                  {option.description && (
+                                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{option.description}</p>
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                        {groupSplit.primary.length > 0 && groupSplit.others.length > 0 && (
+                          <Button type="button" variant="ghost" size="sm" onClick={() => setShowAllGroups((v) => !v)}>
+                            {showAllGroups ? "Show fewer categories" : "Show all categories"}
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 
