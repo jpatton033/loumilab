@@ -1,0 +1,1 @@
+- Site pages: design `sections` stay Home (owns shared header/footer); extra pages in optional `design.pages`, rules in pageTemplates.ts, re-checked by validate_storefront_design — old designs load unchanged.

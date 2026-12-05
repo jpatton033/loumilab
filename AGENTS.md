@@ -39,4 +39,3 @@
 - Orders designs: storefront_designs + immutable versions, validated client+server; publish/restore via RPCs — script-free
 - Orders showcase, public preview and builder share builder/schema.ts + SiteRenderer; presets/sample sites only in builder/presets.ts — visitors' designs stay publishable.
 - Sites (ex-Orders) pages live under /sites; old /orders paths forward via LegacyOrdersRedirect; store/receipt/quote/invoice/sign-in/legal stay on /orders — keeps old links and payment returns working.
-- Site pages: top-level design `sections` remain Home (owning the site-wide header/announcement/footer); extra pages live in optional `design.pages`, with rules in src/lib/sites/pageTemplates.ts and re-checked by validate_storefront_design — old designs load unchanged and one renderer serves every page.
