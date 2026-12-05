@@ -253,3 +253,16 @@ export const trackBuilderStarted = () => {
   window.dataLayer?.push({ event: "builder_started" });
   reportAdsConversion("setupStarted");
 };
+
+/** Sites homepage exploration events (GTM only, never identifiers). */
+export type SitesEvent =
+  | "sites_homepage_viewed"
+  | "website_experience_selected"
+  | "theme_explored"
+  | "module_explored"
+  | "plan_selected"
+  | "pricing_viewed";
+export const trackSites = (event: SitesEvent, params: Record<string, string | number> = {}) => {
+  if (!allowed() || !googleLoaded) return;
+  window.dataLayer?.push({ event, ...params });
+};

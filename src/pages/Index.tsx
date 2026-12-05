@@ -41,10 +41,11 @@ const homeJsonLd = {
   name: "Loumilab",
   url: "https://loumilab.com",
   email: "hello@loumilab.com",
-  description: "Loumilab designs, builds, and manages digital products and technology solutions that help businesses launch, operate, and grow.",
+  description: "Loumilab develops software, digital infrastructure and technology designed to help people and businesses build, operate and grow.",
   owns: [
     { "@type": "Product", name: "Loumilab Sites", url: "https://loumilab.com/sites" },
     { "@type": "Product", name: "Loumilab Local", url: "https://loumilab.com/sites/local" },
+    { "@type": "Product", name: "Loumilab Spaces", url: "https://loumilab.com/spaces" },
   ],
 };
 
@@ -101,12 +102,25 @@ const studio = [
   { name: "Workflow optimization", to: "/services/workflow-optimization", line: "Simpler processes and better use of the tools you have." },
 ];
 
-const family: { name: string; kind: string; line: string; tone: string; to?: string; href?: string }[] = [
-  { name: "Orders", kind: "Product", line: "Custom websites + online selling.", tone: "burgundy", to: "/sites" },
-  { name: "Local", kind: "Product", line: "Free discovery for neighborhood businesses.", tone: "forest", to: "/sites/local" },
-  { name: "Spaces", kind: "Product · Beta", line: "Publish and share the apps you create.", tone: "teal", to: "/spaces" },
-  { name: "Vurtti", kind: "Company", line: "Compliance, documented and under control.", tone: "copper", href: "https://www.vurttidocs.com" },
+const family: { name: string; kind: string; title: string; line: string; tone: string; to: string }[] = [
+  { name: "Loumilab Sites", kind: "Product", title: "Build your presence.", line: "Website creation, commerce and connected business tools.", tone: "burgundy", to: "/sites" },
+  { name: "Loumilab Spaces", kind: "Product · Beta", title: "Build something useful.", line: "Simplifying the deployment, publishing and sharing of independent software.", tone: "teal", to: "/spaces" },
+  { name: "Senti", kind: "Research", title: "Explore how we understand.", line: "Research into language, information, historical context and human understanding.", tone: "copper", to: "/senti" },
 ];
+
+const siteExperiences = [
+  { name: "Online Store", src: siteFashion }, { name: "Food & Ordering", src: floristOrder },
+  { name: "Business Website", src: siteLaw }, { name: "Creative Website", src: siteArch },
+];
+
+const workflow = ["Find workflows that waste time", "Cut software you don't need", "Improve the systems you have", "Automate repetitive steps", "Use AI only where it pays off", "Reduce AI and API spend"];
+
+const managed = [
+  { name: "Business Domains", line: "Establish and manage your online identity.", to: "/services/domains" },
+  { name: "Business Email", line: "Professional email set up and managed on supported providers.", to: "/services/business-email" },
+  { name: "Connected infrastructure", line: "Help keeping the digital systems behind your business in order.", to: "/services" },
+];
+
 
 
 const Index = () => {
@@ -123,8 +137,8 @@ const Index = () => {
   return (
     <Layout>
       <SEOHead
-        title="Loumilab | Technology Studio for Digital Products"
-        description="Loumilab designs, builds, and manages digital products and technology solutions — websites, custom software, AI automation, cybersecurity and business email — that help businesses grow."
+        title="Loumilab — Software, Digital Infrastructure & Business Technology"
+        description="Loumilab develops software, digital infrastructure and technology designed to help people and businesses build, operate and grow."
         path="/"
         jsonLd={homeJsonLd}
       />
@@ -144,9 +158,9 @@ const Index = () => {
             We build what's next.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-inverse/90 lg:text-xl">
-            Software, digital infrastructure, and intelligent technologies built to move people and businesses forward.
+            Software, digital infrastructure and technology designed to help people and businesses build, operate and grow.
           </p>
-          <Button size="lg" asChild className="mt-10 bg-background text-foreground hover:bg-background/90"><Link to="/services">Explore Our Solutions</Link></Button>
+          <Button size="lg" asChild className="mt-10 bg-background text-foreground hover:bg-background/90"><a href="#sites-feature">Explore Loumilab</a></Button>
           <nav aria-label="Ways in" className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-2">
             {[["Studio", "/services"], ["Products", "/products"], ["Managed Services", "/services/business-email"]].map(([l, h]) => (
               <Link key={h + l} to={h} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-inverse/80 underline-offset-4 transition-colors hover:text-inverse hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{l}</Link>
@@ -165,13 +179,41 @@ const Index = () => {
         <Glow tone="midnight" className="-top-40 left-[-10%] h-[38rem] w-[38rem]" />
         <Glow tone="teal" className="top-[22rem] right-[-12%] h-[30rem] w-[30rem] opacity-40" />
 
+        {/* 00 Featured product — Loumilab Sites */}
+        <section id="sites-feature" className="section-container relative scroll-mt-24 pb-8 pt-24 lg:pt-32" aria-labelledby="sites-title">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-atmo-ivory-muted">Loumilab Sites</p>
+          <Statement id="sites-title">Start with a website. Build a business.</Statement>
+          <Lede>Create your website, sell your products, showcase your work and connect the business tools you need — all within one evolving platform.</Lede>
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {siteExperiences.map((e) => (
+              <li key={e.name}>
+                <Link to="/sites#create" className="group block">
+                  <div className="overflow-hidden rounded-xl border border-atmo-ivory/12"><img src={e.src} alt={`Example ${e.name.toLowerCase()} made with Loumilab Sites`} loading="lazy" className="aspect-[4/5] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" /></div>
+                  <p className="mt-3 font-semibold text-atmo-ivory">{e.name}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-12 grid gap-8 border-t border-atmo-ivory/12 pt-8 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div>
+              <p className="font-hero text-3xl font-bold tracking-tight text-atmo-ivory lg:text-5xl">Free. $15. $29.</p>
+              <p className="mt-2 text-atmo-ivory-muted">Start where you are. Grow when you're ready. 0% Loumilab platform transaction fees; standard card processing applies.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button size="lg" asChild className="bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90"><Link to="/sites">Explore Sites</Link></Button>
+              <Link to="/sites/get-started" className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-semibold text-atmo-ivory hover:underline">Create your site <ArrowRight size={14} aria-hidden /></Link>
+            </div>
+          </div>
+        </section>
+
         {/* 01 Technology Studio — editorial list */}
         <section className="section-container relative pb-24 pt-24 lg:pb-36 lg:pt-32" aria-labelledby="build-title">
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
-              <Kicker n="01">Technology Studio</Kicker>
-              <Statement id="build-title">What we build.</Statement>
-              <Lede>Websites, software, automation and security, designed and built by one studio and handed over in your name.</Lede>
+              <Kicker n="01">Loumilab Studio</Kicker>
+              <Statement id="build-title">Technology with a purpose.</Statement>
+              <Lede>We help businesses identify unnecessary complexity, improve how their systems work and build technology around what they actually need.</Lede>
+              <Link to="/services" className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-atmo-ivory hover:underline">Explore Studio <ArrowRight size={14} aria-hidden /></Link>
               <EditorialImage src={stairLight} alt="Light falling across a concrete stairwell" w={1600} h={1008} className="mt-10 hidden aspect-[4/3] rounded-3xl lg:block" fade="bottom" />
             </div>
             <ol className="lg:col-span-7">
@@ -190,23 +232,55 @@ const Index = () => {
             </ol>
           </div>
         </section>
-        {/* 02 Products & companies */}
+        {/* 02 Products */}
         <section className="relative py-24 lg:py-32" aria-labelledby="family-title">
           <div className="section-container relative">
-            <Kicker n="02">Products & Companies</Kicker>
-            <Statement id="family-title">Built by Loumilab.</Statement>
-            <div className="mt-14 grid gap-px overflow-hidden rounded-3xl border border-atmo-ivory/12 sm:grid-cols-2 lg:grid-cols-4">
-              {family.map((f) => {
-                const inner = (<>
-                  <span className="h-1 w-10 rounded-full" style={{ background: `hsl(var(--atmo-${f.tone}))` }} />
-                  <span className="mt-8 block text-xs uppercase tracking-[0.16em] text-atmo-ivory-muted">{f.kind}</span>
-                  <span className="mt-2 block font-hero text-3xl font-bold text-atmo-ivory">{f.name}</span>
+            <Kicker n="02">Products</Kicker>
+            <Statement id="family-title">Different ideas. One direction.</Statement>
+            <Lede>Building technology that makes complex things more accessible.</Lede>
+            <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-atmo-ivory/12 md:grid-cols-3">
+              {family.map((f) => (
+                <Link key={f.name} to={f.to} className="group block min-h-64 bg-atmo-charcoal/60 p-7 transition-colors hover:bg-atmo-charcoal">
+                  <span className="block h-1 w-10 rounded-full" style={{ background: `hsl(var(--atmo-${f.tone}))` }} />
+                  <span className="mt-8 block text-xs uppercase tracking-[0.16em] text-atmo-ivory-muted">{f.name} · {f.kind}</span>
+                  <span className="mt-2 block font-hero text-3xl font-bold text-atmo-ivory">{f.title}</span>
                   <span className="mt-3 block text-sm text-atmo-ivory-muted">{f.line}</span>
-                </>);
-                const cls = "group block min-h-60 bg-atmo-charcoal/60 p-7 transition-colors hover:bg-atmo-charcoal";
-                return f.href ? <a key={f.name} href={f.href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a> : <Link key={f.name} to={f.to!} className={cls}>{inner}</Link>;
-              })}
+                </Link>
+              ))}
             </div>
+          </div>
+        </section>
+
+        {/* 03 Workflow Optimization */}
+        <section className="section-container relative py-20 lg:py-28" aria-labelledby="wf-title">
+          <div className="grid gap-12 border-t border-atmo-ivory/12 pt-16 lg:grid-cols-2">
+            <div>
+              <Kicker n="03">Workflow Optimization</Kicker>
+              <Statement id="wf-title">Better technology. Better business.</Statement>
+              <Lede>Technology should improve how a business operates — not simply introduce another system to manage.</Lede>
+              <Link to="/services/workflow-optimization" className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-atmo-ivory hover:underline">Explore Workflow Optimization <ArrowRight size={14} aria-hidden /></Link>
+            </div>
+            <ul className="self-end">
+              {workflow.map((w) => <li key={w} className="border-b border-atmo-ivory/12 py-4 text-lg text-atmo-ivory">{w}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        {/* 04 Managed Services */}
+        <section className="section-container relative py-20 lg:py-28" aria-labelledby="ms-title">
+          <div className="border-t border-atmo-ivory/12 pt-16">
+            <Kicker n="04">Managed Services</Kicker>
+            <Statement id="ms-title">The infrastructure behind your business.</Statement>
+            <div className="mt-12 grid gap-8 md:grid-cols-3">
+              {managed.map((m) => (
+                <Link key={m.name} to={m.to} className="group block border-t border-atmo-ivory/25 pt-5">
+                  <span className="block font-hero text-2xl font-bold text-atmo-ivory">{m.name}</span>
+                  <span className="mt-2 block text-sm text-atmo-ivory-muted">{m.line}</span>
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-atmo-ivory group-hover:underline">Learn more <ArrowRight size={14} aria-hidden /></span>
+                </Link>
+              ))}
+            </div>
+            <p className="mt-8 text-sm text-atmo-ivory-muted">Works with or without Loumilab Sites. Domains and managed email are separate services, not part of free hosting.</p>
           </div>
         </section>
 
@@ -225,7 +299,8 @@ const Index = () => {
         <section className="relative bg-atmo-obsidian py-24 text-atmo-ivory lg:py-32" aria-labelledby="reading-title">
           <div className="section-container">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="reading-title" className="font-hero text-4xl font-semibold tracking-tight text-inverse lg:text-6xl">Ideas worth reading.</h2>
+              <div><h2 id="reading-title" className="font-hero text-4xl font-semibold tracking-tight text-inverse lg:text-6xl">Technology deserves a closer look.</h2>
+              <p className="mt-4 max-w-2xl text-inverse-muted"><strong className="text-inverse">The Dot.</strong> — perspectives on technology, business and culture. <strong className="text-inverse">Knowledge Center</strong> — practical explanations that help you make better technology decisions.</p></div>
               <div className="flex gap-6 text-sm font-semibold">
                 <Link to="/resources" className="text-inverse/75 underline-offset-4 hover:text-inverse hover:underline">Knowledge Center</Link>
                 <Link to="/the-dot" className="text-inverse/75 underline-offset-4 hover:text-inverse hover:underline">The Dot.</Link>
@@ -256,8 +331,13 @@ const Index = () => {
         <Glow tone="midnight" className="left-[10%] top-0 h-[28rem] w-[40rem]" />
         <LoopVideo src={heroArchitect.url} poster={archLight} className="absolute inset-0 h-full w-full object-cover opacity-40" />
         <CineScene variant="overlap" className="section-container relative py-28 text-center lg:py-40">
-          <h2 id="close-title" className="mx-auto max-w-3xl font-hero text-4xl font-semibold tracking-tight text-inverse sm:text-5xl lg:text-7xl">Have something in mind? Let's build it.</h2>
-          <Button size="lg" asChild className="mt-10 bg-background text-foreground hover:bg-background/90"><Link to="/contact">Start a Project</Link></Button>
+          <h2 id="close-title" className="mx-auto max-w-3xl font-hero text-4xl font-semibold tracking-tight text-inverse sm:text-5xl lg:text-7xl">Technology should move us forward.</h2>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-inverse/85">We're building software, infrastructure and ideas around a simple belief: technology should make more possible, not make things unnecessarily complicated.</p>
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button size="lg" asChild className="bg-background text-foreground hover:bg-background/90"><Link to="/products">Explore what we're building</Link></Button>
+            <Link to="/contact" className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-semibold text-inverse hover:underline">Work with Loumilab <ArrowRight size={14} aria-hidden /></Link>
+          </div>
+          <p className="mt-14 font-hero text-lg font-semibold text-inverse">We build what's next.</p>
         </CineScene>
       </section>
     </Layout>

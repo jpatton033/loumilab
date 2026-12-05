@@ -106,7 +106,12 @@ const GetStarted = () => {
     const s = new URLSearchParams(window.location.search).get("industry");
     return s && /^[a-z-]{2,40}$/.test(s) ? s : "food-catering";
   });
-  const [siteType, setSiteType] = useState<SiteTypeId | null>(saved?.siteType ?? null);
+  // ?type= (from the Sites homepage experiences) applies only to fresh visitors.
+  const [siteType, setSiteType] = useState<SiteTypeId | null>(() => {
+    if (saved?.siteType) return saved.siteType;
+    if (typeof window === "undefined") return null;
+    return findSiteType(new URLSearchParams(window.location.search).get("type") as SiteTypeId)?.id ?? null;
+  });
   const [showAllGroups, setShowAllGroups] = useState(false);
   const [purchaseModels, setPurchaseModels] = useState<string[]>(saved?.purchaseModels ?? ["products"]);
   // A name typed on the Orders homepage ("Try it here") carries in via ?name=,
