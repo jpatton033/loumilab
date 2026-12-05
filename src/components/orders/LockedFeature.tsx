@@ -35,7 +35,7 @@ const LockedFeature = ({ entitlement, label, description, className = "" }: Lock
       </p>
       {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
       <Link
-        to="/orders#pricing"
+        to="/sites#pricing"
         className="mt-4 inline-block text-sm font-semibold text-accent hover:underline"
       >
         Compare plans

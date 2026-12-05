@@ -4,7 +4,7 @@ import { clampBps, effectiveFeeBps, isPromoLive } from "./promoFee.ts";
 import { type FeeSlice, type FeeTiers, progressiveFee } from "./progressiveFee.ts";
 
 /**
- * Server-side money authority for Loumilab Orders.
+ * Server-side money authority for Loumilab Sites.
  *
  * The platform fee is always derived here from the merchant's effective plan.
  * Nothing the browser sends about prices, fees or plans is trusted.

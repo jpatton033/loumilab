@@ -39,7 +39,7 @@ export const COMPETITORS: Competitor[] = [
   {
     slug: "square",
     name: "Square",
-    summary: "Square is a full point-of-sale system. Loumilab Orders is a simpler online storefront made for small sellers who mostly take orders online.",
+    summary: "Square is a full point-of-sale system. Loumilab Sites is a simpler online storefront made for small sellers who mostly take orders online.",
     source: "https://squareup.com/us/en/pricing",
     values: {
       "Monthly price": "Free plan with limits; Plus and Premium plans priced per location.",
@@ -56,7 +56,7 @@ export const COMPETITORS: Competitor[] = [
   {
     slug: "shopify",
     name: "Shopify",
-    summary: "Shopify is built for product brands that ship. Loumilab Orders is built for local pickup, delivery and bookings with a $0 starting plan.",
+    summary: "Shopify is built for product brands that ship. Loumilab Sites is built for local pickup, delivery and bookings with a $0 starting plan.",
     source: "https://www.shopify.com/pricing",
     values: {
       "Monthly price": "Basic from $29/month; higher plans from $79 and $299/month.",
@@ -73,7 +73,7 @@ export const COMPETITORS: Competitor[] = [
   {
     slug: "toast",
     name: "Toast",
-    summary: "Toast is a restaurant point-of-sale system with hardware. Loumilab Orders needs no hardware, so home chefs, caterers and pop-ups can start free.",
+    summary: "Toast is a restaurant point-of-sale system with hardware. Loumilab Sites needs no hardware, so home chefs, caterers and pop-ups can start free.",
     source: "https://pos.toasttab.com/pricing",
     values: {
       "Monthly price": "Restaurant software from $0 depending on setup; retail from $90/month.",

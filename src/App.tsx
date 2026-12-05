@@ -1,3 +1,4 @@
+import LegacyOrdersRedirect from "@/components/orders/LegacyOrdersRedirect";
 import ConsentAndTracking from "./components/tracking/ConsentAndTracking";
 import CalendarOAuthReturn from "./pages/orders/CalendarOAuthReturn";
 import { lazy, Suspense } from "react";
@@ -138,29 +139,31 @@ const routes = (<>
           <Route path="/services/business-email/status/:token" element={<EmailSetupStatus />} />
           <Route path="/how-we-work" element={<HowWeWork />} />
           <Route path="/products" element={<Products />} />
-          <Route path="/orders" element={<Orders />} />
+          <Route path="/sites" element={<Orders />} />
           <Route path="/spaces" element={<SpacesHome />} />
           <Route path="/spaces/specification" element={<SpacesSpec />} />
           <Route path="/spaces/pricing" element={<SpacesPricing />} />
           <Route path="/spaces/app/*" element={<SpacesDashboard />} />
           <Route path="/spaces/a/:slug" element={<SpacesRun />} />
           <Route path="/spaces/invite/:token" element={<SpacesInvite />} />
-          <Route path="/orders/get-started" element={<OrdersGetStarted />} />
-          <Route path="/orders/dashboard" element={<RequireMerchant><OrdersDashboard /></RequireMerchant>} />
-          <Route path="/orders/dashboard/website" element={<RequireMerchant><OrdersWebsiteBuilder /></RequireMerchant>} />
+          <Route path="/sites/get-started" element={<OrdersGetStarted />} />
+          <Route path="/sites/dashboard" element={<RequireMerchant><OrdersDashboard /></RequireMerchant>} />
+          <Route path="/sites/dashboard/website" element={<RequireMerchant><OrdersWebsiteBuilder /></RequireMerchant>} />
           <Route path="/orders/store/:slug" element={<OrdersStorefront />} />
           <Route path="/orders/receipt/:token" element={<OrdersReceipt />} />
           <Route path="/orders/quote/:token" element={<OrdersQuoteView />} />
           <Route path="/orders/invoice/:token" element={<OrdersInvoiceView />} />
-          <Route path="/orders/custom" element={<OrdersCustomProject />} />
-          <Route path="/orders/pricing" element={<OrdersPricing />} />
-          <Route path="/orders/compare/:slug" element={<OrdersCompare />} />
-          <Route path="/orders/tools" element={<BusinessTools />} />
-          <Route path="/orders/tools/food-pricing-calculator" element={<FoodPricingCalculator />} />
-          <Route path="/orders/local" element={<LocalIndex />} />
-          <Route path="/orders/local/join" element={<LocalJoin />} />
-          <Route path="/orders/local/:slug" element={<LocalBusinessPage />} />
-          <Route path="/local" element={<Navigate to="/orders/local" replace />} />
+          <Route path="/sites/custom" element={<OrdersCustomProject />} />
+          <Route path="/sites/pricing" element={<OrdersPricing />} />
+          <Route path="/sites/compare/:slug" element={<OrdersCompare />} />
+          <Route path="/sites/tools" element={<BusinessTools />} />
+          <Route path="/sites/tools/food-pricing-calculator" element={<FoodPricingCalculator />} />
+          <Route path="/sites/local" element={<LocalIndex />} />
+          <Route path="/sites/local/join" element={<LocalJoin />} />
+          <Route path="/sites/local/:slug" element={<LocalBusinessPage />} />
+          <Route path="/local" element={<Navigate to="/sites/local" replace />} />
+          <Route path="/sites/themes" element={<Navigate to="/sites#site-showcase" replace />} />
+          {["/orders", "/orders/get-started", "/orders/dashboard", "/orders/dashboard/*", "/orders/custom", "/orders/pricing", "/orders/compare/*", "/orders/tools", "/orders/tools/*", "/orders/local", "/orders/local/*"].map((p) => <Route key={p} path={p} element={<LegacyOrdersRedirect />} />)}
           <Route path="/orders/terms" element={<OrdersTerms />} />
           <Route path="/orders/privacy" element={<OrdersPrivacy />} />
           <Route path="/oauth/google-calendar/return" element={<CalendarOAuthReturn provider="google" />} />

@@ -2,7 +2,7 @@ import { admin } from "./auth.ts";
 import { stripe, stripeMode } from "./stripe.ts";
 
 /**
- * Stripe product/price provisioning for Loumilab Orders plans.
+ * Stripe product/price provisioning for Loumilab Sites plans.
  *
  * `orders_plans` is the source of truth: Super Admins edit prices in the
  * dashboard and the Stripe product/price objects are created (or re-created
@@ -44,7 +44,7 @@ export async function ensurePrice(plan: PlanRow, interval: Interval): Promise<st
   }
   if (!productId) {
     const product = await stripe.products.create({
-      name: `Loumilab Orders — ${plan.name}`,
+      name: `Loumilab Sites — ${plan.name}`,
       description: plan.description?.slice(0, 300) || undefined,
       metadata: { plan_slug: plan.slug },
     });

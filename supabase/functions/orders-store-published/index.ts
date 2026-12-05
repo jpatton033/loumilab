@@ -20,7 +20,7 @@ const body = (businessName: string, slug: string) => {
   const url = `${SITE}/orders/store/${slug}`;
   return `
   <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3f3f46">
-    <strong>${escapeHtml(businessName)}</strong> is live on Loumilab Orders. Customers can now open your store
+    <strong>${escapeHtml(businessName)}</strong> is live on Loumilab Sites. Customers can now open your store
     and place orders.
   </p>
   <div style="margin:0 0 22px;padding:16px 18px;border:1px solid #e4e4e7;border-radius:16px;background:#fafafa">
@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
     if (!to) return json({ sent: false, reason: "no_account_email" });
     await sendEmail(
       to,
-      "Your Loumilab Orders store is live",
+      "Your Loumilab Sites store is live",
       shell("You're live", body(merchant.business_name, storefront.slug)),
     );
 

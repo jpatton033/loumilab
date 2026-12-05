@@ -1,8 +1,6 @@
-# Spaces Phase 2 + 3
-- [x] Backend detection + secret-safety rules (tested)
-- [ ] Fly.io build workers (waiting on FLY_API_TOKEN + spending cap)
-- [ ] Settings/connection tables, encrypted storage, spaces-api actions
-- [ ] Application → Configuration tab, readiness, Passport fields
-- [ ] Draft legal changes for approval
-- [ ] Real build/deploy/rollback test
-- [ ] Supabase connection/sign-in/database tests (blocked: no test Supabase project)
+# Roadmap — Loumilab Sites
+- [x] Phase 1: rename, /sites addresses, old-link forwarding, Site Studio name
+- [ ] Phase 2: four website types + new setup flow (next)
+- [ ] Phase 3: six themes, more sections/pages in Site Studio
+- [ ] Phase 4: retail selling (needs its own plan)
+- [ ] Phase 5: domains (needs its own plan)

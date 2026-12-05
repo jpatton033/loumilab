@@ -68,7 +68,7 @@ export const paymentsCollector: Collector = {
         severity: "critical",
         title: `${failed.length} Stripe webhook event${failed.length === 1 ? "" : "s"} failed to process`,
         detail: failed[0]?.error?.slice(0, 200),
-        system: "Loumilab Orders — Stripe webhooks",
+        system: "Loumilab Sites — Stripe webhooks",
         detectedAt: failed[0]?.created_at,
         recommendedAction: "Inspect the failing events and replay them once the cause is fixed; merchant payout status may be stale.",
         linkPath: "/admin/overview",

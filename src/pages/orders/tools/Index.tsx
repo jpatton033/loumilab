@@ -13,16 +13,16 @@ const BusinessTools = () => {
   return (
     <Layout>
       <SEOHead
-        title="Free Business Tools for Food Sellers | Loumilab Orders"
-        description="Free business tools from Loumilab Orders to help you price, plan and grow — starting with a food pricing calculator for home chefs, caterers, bakers and food trucks."
-        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Orders", path: "/orders" }, { name: "Business Tools", path: "/orders/tools" }]}
-        path="/orders/tools"
+        title="Free Business Tools for Food Sellers | Loumilab Sites"
+        description="Free business tools from Loumilab Sites to help you price, plan and grow — starting with a food pricing calculator for home chefs, caterers, bakers and food trucks."
+        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Sites", path: "/sites" }, { name: "Business Tools", path: "/sites/tools" }]}
+        path="/sites/tools"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Loumilab Orders", item: "https://loumilab.com/orders" },
-            { "@type": "ListItem", position: 2, name: "Business Tools", item: "https://loumilab.com/orders/tools" },
+            { "@type": "ListItem", position: 1, name: "Loumilab Sites", item: "https://loumilab.com/sites" },
+            { "@type": "ListItem", position: 2, name: "Business Tools", item: "https://loumilab.com/sites/tools" },
           ],
         }}
       />
@@ -30,7 +30,7 @@ const BusinessTools = () => {
       <section className="section-container pt-4 pb-16 lg:pb-24">
 
         <Link
-          to={`/orders/tools/${featured.slug}`}
+          to={`/sites/tools/${featured.slug}`}
           className="group mt-12 block rounded-3xl border border-border bg-card p-8 shadow-[var(--shadow-soft)] transition-shadow hover:shadow-[var(--shadow-lift)] sm:p-10"
         >
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent">
@@ -54,9 +54,9 @@ const BusinessTools = () => {
         </div>
 
         <div className="mt-16 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-          <Button asChild size="lg"><Link to="/orders/get-started">Create Your Store</Link></Button>
-          <Link to="/orders" className="text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground">
-            Learn about Loumilab Orders
+          <Button asChild size="lg"><Link to="/sites/get-started">Create Your Store</Link></Button>
+          <Link to="/sites" className="text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            Learn about Loumilab Sites
           </Link>
         </div>
       </section>

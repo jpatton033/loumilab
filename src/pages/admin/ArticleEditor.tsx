@@ -396,7 +396,7 @@ const ArticleEditor = () => {
                 <Input
                   value={form.related_link_href}
                   onChange={(e) => setForm({ ...form, related_link_href: e.target.value })}
-                  placeholder="/orders"
+                  placeholder="/sites"
                   className="mt-2"
                 />
               </div>

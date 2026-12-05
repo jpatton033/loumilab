@@ -29,7 +29,7 @@ const SetupChecklist = ({ snapshot, catalogLabel, onJump }: Props) => {
           Register your business, add what you sell, connect payments and publish when you're ready.
         </p>
         <Button asChild className="mt-5 w-full rounded-full sm:w-auto">
-          <Link to="/orders/get-started">
+          <Link to="/sites/get-started">
             Start setup <ChevronRight size={15} />
           </Link>
         </Button>

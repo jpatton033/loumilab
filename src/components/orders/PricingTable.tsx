@@ -124,7 +124,7 @@ const PlanCard = ({ plan, annual, delay }: { plan: OrdersPlan; annual: boolean; 
         variant={featured ? "default" : "outline"}
         className="mt-7 w-full rounded-full"
       >
-        <Link to={plan.cta_href ?? "/orders/get-started"}>{plan.cta_label}</Link>
+        <Link to={plan.cta_href ?? "/sites/get-started"}>{plan.cta_label}</Link>
       </Button>
       {plan.cta_secondary_label && (
         <Link

@@ -84,7 +84,7 @@ export const subscriptionsCollector: Collector = {
         severity: "important",
         title: `${nameById.get(s.merchant_id) ?? "A merchant"}'s plan payment failed`,
         detail: `Subscription status is ${s.status} on the ${s.plan_slug} plan.`,
-        system: "Loumilab Orders — Subscriptions",
+        system: "Loumilab Sites — Subscriptions",
         detectedAt: s.updated_at,
         recommendedAction: "Contact the merchant to update their card before the plan lapses.",
         linkPath: "/admin/plans",

@@ -288,16 +288,16 @@ const AdminOrders = () => {
   return (
     <AdminShell
       title="Orders"
-      description={`Live Loumilab Orders activity — last ${ORDERS_WINDOW_DAYS} days.`}
+      description={`Live Loumilab Sites activity — last ${ORDERS_WINDOW_DAYS} days.`}
       actions={
         <Button variant="outline" size="sm" asChild>
-          <Link to="/orders">
+          <Link to="/sites">
             <ExternalLink size={14} /> Product page
           </Link>
         </Button>
       }
     >
-      <SEOHead title="Orders | Loumilab Admin" description="Loumilab Orders admin." path="/admin/orders" noindex />
+      <SEOHead title="Orders | Loumilab Admin" description="Loumilab Sites admin." path="/admin/orders" noindex />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Metric

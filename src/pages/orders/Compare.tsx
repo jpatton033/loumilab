@@ -10,29 +10,29 @@ import heroImg from "@/assets/people/baker-orders.jpg";
 const OrdersCompare = () => {
   const { slug } = useParams();
   const c = findCompetitor(slug);
-  if (!c) return <Navigate to="/orders" replace />;
+  if (!c) return <Navigate to="/sites" replace />;
   const cta = { label: ORDERS_CTA.label, to: ORDERS_CTA.href, onClick: () => trackCtaClick(`compare-${c.slug}`, ORDERS_CTA.variant) };
   const faq = [
-    [`Is Loumilab Orders cheaper than ${c.name}?`, "The Starter plan is $0/month forever, and you only pay a platform fee on merchandise sales. Stripe card fees are separate."],
+    [`Is Loumilab Sites cheaper than ${c.name}?`, "The Starter plan is $0/month forever, and you only pay a platform fee on merchandise sales. Stripe card fees are separate."],
     [`Can I switch from ${c.name}?`, "Yes. Build and preview your new store before signing up, then publish when you're ready."],
     ["Is this comparison official?", `No. It's an independent comparison based on public information checked on ${CHECKED_ON}. Prices and features can change.`],
   ];
   return (
     <Layout>
       <SEOHead
-        title={`Loumilab Orders vs. ${c.name} | Compare Online Ordering`}
-        description={`Compare Loumilab Orders and ${c.name}: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses.`}
-        path={`/orders/compare/${c.slug}`}
-        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Orders", path: "/orders" }, { name: `vs. ${c.name}`, path: `/orders/compare/${c.slug}` }]}
+        title={`Loumilab Sites vs. ${c.name} | Compare Online Ordering`}
+        description={`Compare Loumilab Sites and ${c.name}: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses.`}
+        path={`/sites/compare/${c.slug}`}
+        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Sites", path: "/sites" }, { name: `vs. ${c.name}`, path: `/sites/compare/${c.slug}` }]}
         jsonLd={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }}
       />
       <FlowHero
-        title={<>Loumilab Orders vs. {c.name}</>}
+        title={<>Loumilab Sites vs. {c.name}</>}
         lede={c.summary}
         cta={cta}
-        secondary={{ label: "See pricing", to: "/orders/pricing" }}
+        secondary={{ label: "See pricing", to: "/sites/pricing" }}
         image={heroImg}
-        imageAlt="A baker packing an order placed through her Loumilab Orders store"
+        imageAlt="A baker packing an order placed through her Loumilab Sites store"
       />
       <BenefitTrio items={[
         { title: "Free to start", body: "A $0 plan with no monthly fee, ever. Upgrade only when you need more." },
@@ -40,13 +40,13 @@ const OrdersCompare = () => {
         { title: "Built for local", body: "Pickup, delivery, bookings and calendar sync in one simple dashboard." },
       ]} />
       <section className="section-container py-12">
-        <h2 className="text-center font-display text-3xl font-semibold tracking-tight sm:text-4xl">Comparing Loumilab Orders and {c.name}</h2>
+        <h2 className="text-center font-display text-3xl font-semibold tracking-tight sm:text-4xl">Comparing Loumilab Sites and {c.name}</h2>
         <div className="mt-10 overflow-x-auto rounded-3xl border border-border bg-card">
           <table className="w-full min-w-[640px] text-left text-sm sm:text-base">
             <thead>
               <tr className="border-b border-border">
                 <th className="w-1/5 p-5 font-semibold text-muted-foreground">Feature</th>
-                <th className="p-5 font-display font-semibold text-accent">Loumilab Orders</th>
+                <th className="p-5 font-display font-semibold text-accent">Loumilab Sites</th>
                 <th className="p-5 font-display font-semibold">{c.name}</th>
               </tr>
             </thead>
@@ -75,7 +75,7 @@ const OrdersCompare = () => {
         <p className="mt-8 text-sm text-muted-foreground">
           Also compare:{" "}
           {COMPETITORS.filter((o) => o.slug !== c.slug).map((o, i) => (
-            <span key={o.slug}>{i > 0 && " · "}<Link to={`/orders/compare/${o.slug}`} className="font-semibold text-foreground hover:text-accent">vs. {o.name}</Link></span>
+            <span key={o.slug}>{i > 0 && " · "}<Link to={`/sites/compare/${o.slug}`} className="font-semibold text-foreground hover:text-accent">vs. {o.name}</Link></span>
           ))}
         </p>
       </section>

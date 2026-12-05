@@ -65,7 +65,7 @@ const storeJsonLd = (
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Loumilab Orders", item: "https://loumilab.com/orders" },
+        { "@type": "ListItem", position: 1, name: "Loumilab Sites", item: "https://loumilab.com/sites" },
         { "@type": "ListItem", position: 2, name: store.name, item: url },
       ],
     },
@@ -128,7 +128,7 @@ const Storefront = () => {
   if (isLoading && !demo) {
     return (
       <Layout>
-        <SEOHead title="Loumilab Orders Storefront" description="Order online from a local business on Loumilab Orders." path={`/orders/store/${slug ?? ""}`} />
+        <SEOHead title="Loumilab Sites Storefront" description="Order online from a local business on Loumilab Sites." path={`/orders/store/${slug ?? ""}`} />
         <section className="section-padding pt-16 text-center">
           <div className="section-container">
             <p className="text-muted-foreground">Loading store…</p>
@@ -143,9 +143,9 @@ const Storefront = () => {
       <Layout>
         {/* A failed load (e.g. a crawler timeout) must not tell search engines the store is gone. */}
         <SEOHead
-          title="Store Unavailable — Loumilab Orders"
+          title="Store Unavailable — Loumilab Sites"
           description="This storefront is not available right now."
-          path={isError ? `/orders/store/${slug ?? ""}` : "/orders"}
+          path={isError ? `/orders/store/${slug ?? ""}` : "/sites"}
           noindex={!isError}
         />
         <section className="section-padding pt-16 text-center">
@@ -155,7 +155,7 @@ const Storefront = () => {
               It may be paused for a short while, or the link may have changed. Please check back soon.
             </p>
             <Button asChild className="mt-8 rounded-full">
-              <Link to="/orders">Explore Loumilab Orders</Link>
+              <Link to="/sites">Explore Loumilab Sites</Link>
             </Button>
           </div>
         </section>
@@ -186,8 +186,8 @@ const Storefront = () => {
   return (
     <Layout>
       <SEOHead
-        title={`${store.name} — Order Online | Loumilab Orders`}
-        description={(store.description || `Order online from ${store.name} on Loumilab Orders.`).slice(0, 160)}
+        title={`${store.name} — Order Online | Loumilab Sites`}
+        description={(store.description || `Order online from ${store.name} on Loumilab Sites.`).slice(0, 160)}
         path={`/orders/store/${store.slug}`}
         noindex={isLive && !isPublic}
         jsonLd={isLive && isPublic ? storeJsonLd(store, !!industry?.is_food) : undefined}
@@ -196,15 +196,15 @@ const Storefront = () => {
       <section className={isLive && design ? "pt-6" : "pb-32 pt-14 lg:pt-16"}>
         <div className="section-container max-w-3xl">
           {params.get("from") === "local" && (
-            <Link to="/orders/local" className="mb-6 inline-block text-sm font-medium text-muted-foreground hover:text-foreground">
+            <Link to="/sites/local" className="mb-6 inline-block text-sm font-medium text-muted-foreground hover:text-foreground">
               ← Found on Loumilab Local
             </Link>
           )}
           <Link
-            to="/orders"
+            to="/sites"
             className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft size={15} /> Powered by Loumilab Orders
+            <ArrowLeft size={15} /> Powered by Loumilab Sites
           </Link>
 
           {isLive && !isPublic && (
@@ -221,7 +221,7 @@ const Storefront = () => {
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
                   <PublishStoreButton snapshot={setup} catalogLabel={terms.catalog} size="sm" />
                   <Button asChild size="sm" variant="ghost" className="rounded-full">
-                    <Link to="/orders/dashboard">Back to dashboard</Link>
+                    <Link to="/sites/dashboard">Back to dashboard</Link>
                   </Button>
                 </div>
               )}
@@ -234,7 +234,7 @@ const Storefront = () => {
                 This is your live store, exactly as customers see it.
               </p>
               <Button asChild size="sm" variant="outline" className="rounded-full">
-                <Link to="/orders/dashboard">Manage store</Link>
+                <Link to="/sites/dashboard">Manage store</Link>
               </Button>
             </div>
           )}

@@ -112,7 +112,7 @@ function ContactPicker({
     <DialogContent className="max-w-lg">
       <DialogHeader>
         <DialogTitle>Choose recipients</DialogTitle>
-        <DialogDescription>Search inquiries, Loumilab Orders merchants and newsletter subscribers.</DialogDescription>
+        <DialogDescription>Search inquiries, Loumilab Sites merchants and newsletter subscribers.</DialogDescription>
       </DialogHeader>
 
       <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search name or email" />

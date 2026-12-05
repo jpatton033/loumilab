@@ -37,7 +37,7 @@ const InvoiceView = () => {
   return (
     <Layout>
       <SEOHead
-        title="Your Invoice — Loumilab Orders"
+        title="Your Invoice — Loumilab Sites"
         description="Review and pay your invoice securely."
         path={`/orders/invoice/${token ?? ""}`}
         noindex

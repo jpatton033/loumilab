@@ -29,7 +29,7 @@ export const customerShareUrl = (kind: CustomerKind, slug: string, path = "") =>
 
 /** Old in-app path for a customer site. */
 export const legacyPath = (kind: CustomerKind, slug: string) =>
-  kind === "store" ? `/orders/store/${slug}` : kind === "space" ? `/spaces/a/${slug}` : `/orders/local/${slug}`;
+  kind === "store" ? `/orders/store/${slug}` : kind === "space" ? `/spaces/a/${slug}` : `/sites/local/${slug}`;
 
 /** Link target: subdomain once live, otherwise the old path. */
 export const customerHref = (kind: CustomerKind, slug: string, path = "") =>

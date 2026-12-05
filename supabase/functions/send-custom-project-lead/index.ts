@@ -157,7 +157,7 @@ serve(async (req) => {
       body: `
         <p style="${p}">Your custom project request reached the Loumilab team. We review every request and will reach out to schedule a discovery conversation.</p>
         ${panel("What you asked for", lead.build_goal as string | null)}
-        ${button("https://loumilab.com/orders", "Explore Loumilab Orders")}
+        ${button("https://loumilab.com/orders", "Explore Loumilab Sites")}
         <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:${t.muted};">
           Need to add anything? Reply to this email or write to
           <a href="mailto:hello@loumilab.com" style="color:${t.accent};text-decoration:none;">hello@loumilab.com</a>.

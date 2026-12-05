@@ -271,10 +271,10 @@ const FoodPricingCalculator = () => {
   return (
     <Layout>
       <SEOHead
-        title="Free Food Pricing Calculator for Small Food Businesses | Loumilab Orders"
+        title="Free Food Pricing Calculator for Small Food Businesses | Loumilab Sites"
         description="Price plates, trays, baked goods and meal prep with confidence. Free food cost calculator with unit conversion, packaging, buffers and profit margin. No sign-up."
-        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Orders", path: "/orders" }, { name: "Business Tools", path: "/orders/tools" }, { name: "Food Pricing Calculator", path: "/orders/tools/food-pricing-calculator" }]}
-        path="/orders/tools/food-pricing-calculator"
+        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Sites", path: "/sites" }, { name: "Business Tools", path: "/sites/tools" }, { name: "Food Pricing Calculator", path: "/sites/tools/food-pricing-calculator" }]}
+        path="/sites/tools/food-pricing-calculator"
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -282,7 +282,7 @@ const FoodPricingCalculator = () => {
             name: "Food Pricing Calculator",
             applicationCategory: "BusinessApplication",
             operatingSystem: "Any",
-            url: "https://loumilab.com/orders/tools/food-pricing-calculator",
+            url: "https://loumilab.com/sites/tools/food-pricing-calculator",
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
             publisher: { "@type": "Organization", name: "Loumilab" },
           },
@@ -290,16 +290,16 @@ const FoodPricingCalculator = () => {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Loumilab Orders", item: "https://loumilab.com/orders" },
-              { "@type": "ListItem", position: 2, name: "Business Tools", item: "https://loumilab.com/orders/tools" },
-              { "@type": "ListItem", position: 3, name: "Food Pricing Calculator", item: "https://loumilab.com/orders/tools/food-pricing-calculator" },
+              { "@type": "ListItem", position: 1, name: "Loumilab Sites", item: "https://loumilab.com/sites" },
+              { "@type": "ListItem", position: 2, name: "Business Tools", item: "https://loumilab.com/sites/tools" },
+              { "@type": "ListItem", position: 3, name: "Food Pricing Calculator", item: "https://loumilab.com/sites/tools/food-pricing-calculator" },
             ],
           },
         ]}
       />
 
       <div className="section-container pb-32 pt-6 lg:pb-24 lg:pt-8">
-        <Link to="/orders/tools" className="text-sm font-medium text-muted-foreground hover:text-foreground">Business Tools</Link>
+        <Link to="/sites/tools" className="text-sm font-medium text-muted-foreground hover:text-foreground">Business Tools</Link>
         <Eyebrow className="mt-8 block">Free tool</Eyebrow>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -412,10 +412,10 @@ const FoodPricingCalculator = () => {
 
             <section className="rounded-3xl border border-border bg-secondary p-6 sm:p-8">
               <h2 className="font-display text-2xl font-semibold">Know what to charge. Now start taking orders.</h2>
-              <p className="mt-2 text-muted-foreground">Turn your products into an online ordering experience with Loumilab Orders.</p>
+              <p className="mt-2 text-muted-foreground">Turn your products into an online ordering experience with Loumilab Sites.</p>
               <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                <Button asChild size="lg"><Link to="/orders/get-started">Create Your Store</Link></Button>
-                <Link to="/orders" className="text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground">Learn about Loumilab Orders</Link>
+                <Button asChild size="lg"><Link to="/sites/get-started">Create Your Store</Link></Button>
+                <Link to="/sites" className="text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground">Learn about Loumilab Sites</Link>
               </div>
             </section>
           </div>

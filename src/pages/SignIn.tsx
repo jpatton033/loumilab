@@ -230,7 +230,7 @@ const SignIn = ({ portal: portalProp }: { portal?: Portal } = {}) => {
         <div className="section-container mx-auto w-full max-w-md">
           <h1 className="mb-2 text-center text-3xl font-semibold">{info?.name ?? "Loumilab account"}</h1>
           <p className="mb-2 text-center text-muted-foreground">
-            {info ? `${tab === "signup" ? "Create your account" : "Sign in"} to reach ${info.blurb.toLowerCase()}` : "One account for Loumilab Orders and Loumilab Spaces."}
+            {info ? `${tab === "signup" ? "Create your account" : "Sign in"} to reach ${info.blurb.toLowerCase()}` : "One account for Loumilab Sites and Loumilab Spaces."}
           </p>
           <p className="mb-8 text-center text-xs text-muted-foreground">
             {info ? <>One Loumilab account works across products. <Link className="underline underline-offset-4 hover:text-foreground" to={info.publicPage}>About {info.name}</Link></> : null}

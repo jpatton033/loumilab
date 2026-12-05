@@ -246,7 +246,7 @@ export const TIMEZONES = [
 /** Section toggles shown in settings, grouped the way the brief reads. */
 export const SECTION_GROUPS: { label: string; items: { key: string; label: string; note?: string }[] }[] = [
   {
-    label: "Loumilab Orders",
+    label: "Loumilab Sites",
     items: [
       { key: "orders", label: "Orders activity", note: "Live once customer checkout ships" },
       { key: "merchants", label: "Merchants & onboarding" },
@@ -282,7 +282,7 @@ export const SECTION_GROUPS: { label: string; items: { key: string; label: strin
 ];
 
 export const MODULES = [
-  { key: "orders", label: "Loumilab Orders" },
+  { key: "orders", label: "Loumilab Sites" },
   { key: "website", label: "Website & marketing" },
   { key: "knowledge", label: "Knowledge Center" },
   { key: "consulting", label: "Consulting & projects" },

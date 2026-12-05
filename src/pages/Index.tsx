@@ -43,8 +43,8 @@ const homeJsonLd = {
   email: "hello@loumilab.com",
   description: "Loumilab designs, builds, and manages digital products and technology solutions that help businesses launch, operate, and grow.",
   owns: [
-    { "@type": "Product", name: "Loumilab Orders", url: "https://loumilab.com/orders" },
-    { "@type": "Product", name: "Loumilab Local", url: "https://loumilab.com/orders/local" },
+    { "@type": "Product", name: "Loumilab Sites", url: "https://loumilab.com/sites" },
+    { "@type": "Product", name: "Loumilab Local", url: "https://loumilab.com/sites/local" },
   ],
 };
 
@@ -57,13 +57,13 @@ const Pic = ({ src, alt, aspect = "aspect-[16/10]" }: { src: string; alt: string
 const floatItems: FloatItem[] = [
   { src: siteArch, label: "Architecture studio", to: "/services/website-development", pos: "left-[4%] top-[4%]", w: "w-[46%] sm:w-[30%]", depth: 0 },
   { src: siteFlorist, label: "Florist shop", to: "/services/website-development", pos: "left-[40%] top-[2%]", w: "w-[22%] sm:w-[14%]", depth: 2, aspect: "aspect-[4/5]" },
-  { src: merchantDash, label: "Loumilab Orders", to: "/orders", pos: "right-[4%] top-[8%]", w: "w-[40%] sm:w-[26%]", depth: 1 },
+  { src: merchantDash, label: "Loumilab Sites", to: "/sites", pos: "right-[4%] top-[8%]", w: "w-[40%] sm:w-[26%]", depth: 1 },
   { node: <MockDashboard />, label: "Custom software", to: "/services/custom-software", pos: "left-[28%] top-[30%]", w: "w-[58%] sm:w-[36%]", depth: 0 },
   { src: siteFashion, label: "Fashion retail", to: "/services/website-development", pos: "left-[2%] top-[38%]", w: "w-[24%] sm:w-[15%]", depth: 1, aspect: "aspect-[4/5]" },
   { src: siteMagazine, label: "Editorial magazine", to: "/services/website-development", pos: "right-[2%] top-[42%]", w: "w-[38%] sm:w-[24%]", depth: 2 },
   { node: <MockSecurity />, label: "Cybersecurity", to: "/services/cybersecurity", pos: "left-[6%] top-[66%]", w: "w-[54%] sm:w-[30%]", depth: 1 },
   { src: siteHotel, label: "Hospitality website", to: "/services/website-development", pos: "left-[42%] top-[70%]", w: "w-[44%] sm:w-[28%]", depth: 0 },
-  { src: scLocal, label: "Loumilab Local", to: "/orders/local", pos: "right-[3%] top-[72%]", w: "w-[22%] sm:w-[14%]", depth: 2, aspect: "aspect-[4/5]" },
+  { src: scLocal, label: "Loumilab Local", to: "/sites/local", pos: "right-[3%] top-[72%]", w: "w-[22%] sm:w-[14%]", depth: 2, aspect: "aspect-[4/5]" },
   { src: siteLaw, label: "Law firm", to: "/services/website-development", pos: "left-[60%] top-[22%]", w: "w-[30%] sm:w-[18%]", depth: 2 },
 ];
 
@@ -71,14 +71,14 @@ const floatItems: FloatItem[] = [
 const statement = [
   { word: "Design", line: "Clear, considered experiences — shaped with people, not just pixels.", media: <LoopVideo src={sketchVideo.url} poster={layoutsHands} className="h-full w-full object-cover" /> },
   { word: "Build", line: "Fast, dependable websites and software, handed over in your name.", media: <img src={facadeGrid} alt="" loading="lazy" className="h-full w-full object-cover" /> },
-  { word: "Innovate", line: "Products like Loumilab Orders help small businesses sell directly.", media: <img src={floristOrder} alt="" loading="lazy" className="h-full w-full object-cover" /> },
+  { word: "Innovate", line: "Products like Loumilab Sites help small businesses sell directly.", media: <img src={floristOrder} alt="" loading="lazy" className="h-full w-full object-cover" /> },
   { word: "Secure", line: "Security is part of every build, not an add-on at the end.", media: <LoopVideo src={archVideo.url} poster={archLight} className="h-full w-full object-cover" /> },
 ];
 
 const productStack: Frame[] = [
-  { src: storeBuilder, alt: "The Loumilab Orders store builder", caption: "Website builder — templates, colors, sections.", fit: "contain" },
+  { src: storeBuilder, alt: "The Loumilab Sites store builder", caption: "Website builder — templates, colors, sections.", fit: "contain" },
   { src: scLocal, alt: "Loumilab Local business discovery", caption: "Local — free discovery for neighborhood businesses.", fit: "contain" },
-  { src: merchantDash, alt: "The Loumilab Orders merchant dashboard", caption: "One dashboard for every order and payout.", fit: "contain" },
+  { src: merchantDash, alt: "The Loumilab Sites merchant dashboard", caption: "One dashboard for every order and payout.", fit: "contain" },
   { src: market, alt: "Neighbors shopping at an outdoor market", caption: "Built for the businesses on your street." },
 ];
 
@@ -102,8 +102,8 @@ const studio = [
 ];
 
 const family: { name: string; kind: string; line: string; tone: string; to?: string; href?: string }[] = [
-  { name: "Orders", kind: "Product", line: "Custom websites + online selling.", tone: "burgundy", to: "/orders" },
-  { name: "Local", kind: "Product", line: "Free discovery for neighborhood businesses.", tone: "forest", to: "/orders/local" },
+  { name: "Orders", kind: "Product", line: "Custom websites + online selling.", tone: "burgundy", to: "/sites" },
+  { name: "Local", kind: "Product", line: "Free discovery for neighborhood businesses.", tone: "forest", to: "/sites/local" },
   { name: "Spaces", kind: "Product · Beta", line: "Publish and share the apps you create.", tone: "teal", to: "/spaces" },
   { name: "Vurtti", kind: "Company", line: "Compliance, documented and under control.", tone: "copper", href: "https://www.vurttidocs.com" },
 ];

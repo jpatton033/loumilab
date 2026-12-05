@@ -70,7 +70,7 @@ export default function CustomizeShowcase() {
   const ctl = "rounded-full border-atmo-ivory/25 bg-transparent text-atmo-ivory hover:bg-atmo-ivory/10";
 
   return (
-    <div role="region" aria-roledescription="carousel" aria-label="Sample websites made with Loumilab Orders"
+    <div role="region" aria-roledescription="carousel" aria-label="Sample websites made with Loumilab Sites"
       onKeyDown={(e) => { if (e.target instanceof HTMLElement && e.target.closest("[data-preview]")) { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); } }}
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); touch.current = null; }}>
@@ -120,7 +120,7 @@ export default function CustomizeShowcase() {
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button size="lg" onClick={start} className="rounded-full bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90">Start With This Design</Button>
         <button type="button" onClick={reset} className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-atmo-ivory/75 hover:text-atmo-ivory"><RotateCcw size={14} /> Reset this design</button>
-        <p className="text-xs text-atmo-ivory/55 sm:ml-auto sm:max-w-xs">Free, no account needed. Your design opens in the website builder after you sign up.</p>
+        <p className="text-xs text-atmo-ivory/55 sm:ml-auto sm:max-w-xs">Free, no account needed. Your design opens in Site Studio after you sign up.</p>
       </div>
     </div>
   );

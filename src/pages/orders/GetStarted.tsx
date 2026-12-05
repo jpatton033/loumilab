@@ -381,7 +381,7 @@ const GetStarted = () => {
   };
 
   const goToSignIn = (mode: "signup" | "signin") =>
-    navigate(`/orders/sign-in?${mode === "signup" ? "mode=signup&" : ""}next=${encodeURIComponent("/orders/get-started?step=6")}`);
+    navigate(`/orders/sign-in?${mode === "signup" ? "mode=signup&" : ""}next=${encodeURIComponent("/sites/get-started?step=6")}`);
 
   const advance = async () => {
     if (step === 6 && agreed && !agreementStatus?.accepted) {
@@ -414,16 +414,16 @@ const GetStarted = () => {
   return (
     <Layout>
       <SEOHead
-        title="Get Started with Loumilab Orders | Create Your Storefront"
-        description="Set up your Loumilab Orders storefront in a few guided steps: create your account, add business details and your menu, connect payments, and publish your store."
-        path="/orders/get-started"
+        title="Get Started with Loumilab Sites | Create Your Storefront"
+        description="Set up your Loumilab Sites storefront in a few guided steps: create your account, add business details and your menu, connect payments, and publish your store."
+        path="/sites/get-started"
         jsonLd={GET_STARTED_JSONLD}
       />
 
       <section className="section-padding pt-14 lg:pt-20">
         <div className="section-container">
           <Link
-            to="/orders"
+            to="/sites"
             className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft size={15} /> Back to Orders
@@ -548,7 +548,7 @@ const GetStarted = () => {
                 {step === 0 && (
                   <div className="space-y-6">
                     <p className="text-sm text-muted-foreground">
-                      Pick what you do. Loumilab Orders adjusts the wording, the workflow and the tools you see.
+                      Pick what you do. Loumilab Sites adjusts the wording, the workflow and the tools you see.
                     </p>
                     {groups.map((group) => (
                       <div key={group.label}>
@@ -778,13 +778,13 @@ const GetStarted = () => {
                     <div className="flex items-start gap-2 rounded-2xl border border-border bg-secondary p-4 text-sm text-muted-foreground">
                       <ShieldCheck size={16} className="mt-0.5 shrink-0 text-accent" />
                       <span>
-                        Payments and payouts are handled securely by Stripe. Loumilab Orders never stores your bank
+                        Payments and payouts are handled securely by Stripe. Loumilab Sites never stores your bank
                         details — you enter them once with Stripe and payouts land in your account automatically.
                       </span>
                     </div>
                     {signedIn ? (
                       <div className="rounded-2xl border border-border p-5">
-                        <PayoutSetupCard bare returnPath="/orders/get-started?step=7" />
+                        <PayoutSetupCard bare returnPath="/sites/get-started?step=7" />
                       </div>
                     ) : (
                       <p className="text-sm text-muted-foreground">
@@ -873,12 +873,12 @@ const GetStarted = () => {
                     <StoreLink slug={setup.slug} isPublic />
                     <div className="flex flex-wrap gap-3">
                       <Button asChild className="min-h-11 rounded-full sm:min-h-0">
-                        <Link to="/orders/dashboard">
+                        <Link to="/sites/dashboard">
                           Manage orders <ArrowRight size={16} />
                         </Link>
                       </Button>
                       <Button asChild variant="outline" className="min-h-11 rounded-full sm:min-h-0">
-                        <Link to="/orders/dashboard">Manage store</Link>
+                        <Link to="/sites/dashboard">Manage store</Link>
                       </Button>
                     </div>
                   </div>
@@ -976,7 +976,7 @@ const GetStarted = () => {
                   </Button>
                 ) : setup?.isPublic ? (
                   <Button asChild className="min-h-11 w-full rounded-full sm:min-h-0 sm:w-auto">
-                    <Link to="/orders/dashboard">
+                    <Link to="/sites/dashboard">
                       Go to dashboard <ArrowRight size={16} />
                     </Link>
                   </Button>
@@ -1043,7 +1043,7 @@ const GetStarted = () => {
               </div>
               <p className="mt-5 text-sm text-muted-foreground">
                 Already set up?{" "}
-                <Link to="/orders/dashboard" className="font-semibold text-accent hover:underline">
+                <Link to="/sites/dashboard" className="font-semibold text-accent hover:underline">
                   Open the dashboard
                 </Link>
               </p>
@@ -1061,7 +1061,7 @@ const GET_STARTED_JSONLD = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Loumilab Orders", item: "https://loumilab.com/orders" },
-    { "@type": "ListItem", position: 2, name: "Get started", item: "https://loumilab.com/orders/get-started" },
+    { "@type": "ListItem", position: 1, name: "Loumilab Sites", item: "https://loumilab.com/sites" },
+    { "@type": "ListItem", position: 2, name: "Get started", item: "https://loumilab.com/sites/get-started" },
   ],
 };

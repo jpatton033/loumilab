@@ -76,7 +76,7 @@ export const pricingChangesCollector: Collector = {
         severity: "important",
         title: `Platform fee changed on ${planName.get(f.plan_id) ?? "a plan"}`,
         detail: `${fmtBps(f.old_fee_bps)} → ${fmtBps(f.new_fee_bps)}, effective ${formatWhen(f.effective_from, settings.timezone)}.`,
-        system: "Loumilab Orders — Pricing",
+        system: "Loumilab Sites — Pricing",
         detectedAt: f.created_at,
         recommendedAction: "Confirm this change was intended; it directly affects Loumilab revenue and merchant payouts.",
         linkPath: "/admin/plans",

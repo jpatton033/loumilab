@@ -137,9 +137,9 @@ const CustomProject = () => {
     return (
       <Layout>
         <SEOHead
-          title="Request Received — Custom Build | Loumilab Orders"
+          title="Request Received — Custom Build | Loumilab Sites"
           description="Your custom project request reached the Loumilab team."
-          path="/orders/custom"
+          path="/sites/custom"
           noindex
         />
         <section className="section-padding pt-16">
@@ -152,7 +152,7 @@ const CustomProject = () => {
             </p>
             <div className="mt-8 flex justify-center gap-3">
               <Button asChild className="rounded-full">
-                <Link to="/orders">Back to Orders</Link>
+                <Link to="/sites">Back to Orders</Link>
               </Button>
               <Button asChild variant="outline" className="rounded-full">
                 <Link to="/">Explore Loumilab</Link>
@@ -167,15 +167,15 @@ const CustomProject = () => {
   return (
     <Layout>
       <SEOHead
-        title="Build With Loumilab — Custom Project Intake | Loumilab Orders"
+        title="Build With Loumilab — Custom Project Intake | Loumilab Sites"
         description="Tell Loumilab what you want built — a custom website, e-commerce store, ordering system, web application, integrations or automation — and get a tailored plan back."
-        path="/orders/custom"
+        path="/sites/custom"
       />
 
       <section className="section-padding pt-14 lg:pt-20">
         <div className="section-container max-w-3xl">
           <Link
-            to="/orders"
+            to="/sites"
             className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft size={15} /> Back to Orders
@@ -202,7 +202,7 @@ const CustomProject = () => {
                 <Field label="Phone" value={form.phone} onChange={set("phone")} />
                 <Field
                   label="Current Orders account email"
-                  hint="If you already sell with Loumilab Orders"
+                  hint="If you already sell with Loumilab Sites"
                   value={form.orders_account_email}
                   onChange={set("orders_account_email")}
                 />

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * Loumilab Orders is industry-adaptive. An industry row carries the wording,
+ * Loumilab Sites is industry-adaptive. An industry row carries the wording,
  * the dashboard/storefront modules and the workflow stages for that kind of
  * business, so adding HVAC or pest control later is a database row — not code.
  *

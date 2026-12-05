@@ -33,7 +33,7 @@ const Footer = () => {
             <a href="mailto:hello@loumilab.com" className={`${linkCls} mt-4`}>hello@loumilab.com</a>
           </div>
           {solutions.groups.filter((g) => g.label !== "Start here").map((g) => <Col key={g.label} title={g.label} items={g.items} />)}
-          <Col title="Products" items={[...products.groups.flatMap((g) => g.items).filter((i) => i.to !== "/orders/tools"), { label: "All products", to: products.footer?.to ?? "/products" }]} />
+          <Col title="Products" items={[...products.groups.flatMap((g) => g.items).filter((i) => i.to !== "/sites/tools"), { label: "All products", to: products.footer?.to ?? "/products" }]} />
           <Col title="Resources" items={resources.groups.flatMap((g) => g.items)} />
           <Col title="Company" items={footerCompany} />
         </div>

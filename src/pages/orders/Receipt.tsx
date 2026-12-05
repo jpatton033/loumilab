@@ -31,7 +31,7 @@ const Receipt = () => {
   return (
     <Layout>
       <SEOHead
-        title="Your Order — Loumilab Orders"
+        title="Your Order — Loumilab Sites"
         description="Your order confirmation and receipt."
         path={`/orders/receipt/${token ?? ""}`}
         noindex
@@ -46,7 +46,7 @@ const Receipt = () => {
               <h1 className="font-hero text-4xl font-semibold tracking-tight">Order not found</h1>
               <p className="mt-4 text-muted-foreground">This receipt link is no longer valid.</p>
               <Button asChild className="mt-8 rounded-full">
-                <Link to="/orders">Back to Orders</Link>
+                <Link to="/sites">Back to Orders</Link>
               </Button>
             </div>
           ) : (
@@ -144,7 +144,7 @@ const Receipt = () => {
               </p>
 
               <Button asChild variant="outline" className="mt-8 rounded-full">
-                <Link to="/orders">Powered by Loumilab Orders</Link>
+                <Link to="/sites">Powered by Loumilab Sites</Link>
               </Button>
             </>
           )}

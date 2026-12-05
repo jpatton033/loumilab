@@ -227,16 +227,16 @@ const Dashboard = () => {
   return (
     <Layout>
       <SEOHead
-        title="Orders Dashboard — Loumilab Orders"
+        title="Orders Dashboard — Loumilab Sites"
         description="Manage incoming work, update statuses, and track daily revenue from one simple merchant dashboard."
-        path="/orders/dashboard"
+        path="/sites/dashboard"
         noindex
       />
 
       <section className="section-padding pt-14 lg:pt-20">
         <div className="section-container">
           <Link
-            to="/orders"
+            to="/sites"
             className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft size={15} /> Back to Orders
@@ -283,7 +283,7 @@ const Dashboard = () => {
               )}
               {merchant && setup?.slug && (
                 <Button asChild size="lg" className="rounded-full">
-                  <Link to="/orders/dashboard/website"><Palette size={15} /> Website builder</Link>
+                  <Link to="/sites/dashboard/website"><Palette size={15} /> Website builder</Link>
                 </Button>
               )}
               {merchant && <HelpDrawer merchantId={merchant.id} />}
@@ -760,7 +760,7 @@ const Dashboard = () => {
               ) : (
                 <LockedFeature
                   entitlement="messaging.enabled"
-                  description="Message customers about their orders inside Loumilab Orders, without sharing personal phone numbers. On your current plan, each order shows the customer's email so you can still reach them."
+                  description="Message customers about their orders inside Loumilab Sites, without sharing personal phone numbers. On your current plan, each order shows the customer's email so you can still reach them."
                 />
               ))}
 

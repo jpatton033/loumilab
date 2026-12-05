@@ -98,7 +98,7 @@ export default function SpacesOfficial() {
         <DialogContent>
           <DialogHeader><DialogTitle>Verify {grant?.name} as an Official Loumilab Project</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            {([["product", "Loumilab product", "e.g. Loumilab Orders"], ["ref", "Internal ownership record", "e.g. contract, repo or asset ID"], ["responsible", "Responsible person", "Name at Loumilab"]] as const).map(([k, l, ph]) => (
+            {([["product", "Loumilab product", "e.g. Loumilab Sites"], ["ref", "Internal ownership record", "e.g. contract, repo or asset ID"], ["responsible", "Responsible person", "Name at Loumilab"]] as const).map(([k, l, ph]) => (
               <div key={k}><Label>{l}</Label><Input placeholder={ph} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></div>))}
             <div><Label>Note (required)</Label><Textarea value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
           </div>

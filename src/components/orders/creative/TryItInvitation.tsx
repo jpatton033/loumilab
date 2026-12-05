@@ -21,7 +21,7 @@ const TryItInvitation = () => {
   const go = (e: React.FormEvent) => {
     e.preventDefault();
     const n = name.trim();
-    navigate(n ? `/orders/get-started?name=${encodeURIComponent(n)}` : "/orders/get-started");
+    navigate(n ? `/sites/get-started?name=${encodeURIComponent(n)}` : "/sites/get-started");
   };
 
   return (

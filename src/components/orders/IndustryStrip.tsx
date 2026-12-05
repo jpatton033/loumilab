@@ -24,7 +24,7 @@ const IndustryStrip = () => {
           </p>
         </div>
         <Button asChild className="rounded-full">
-          <Link to="/orders/get-started">Choose your industry</Link>
+          <Link to="/sites/get-started">Choose your industry</Link>
         </Button>
       </div>
 

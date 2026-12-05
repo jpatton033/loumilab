@@ -3,7 +3,7 @@ export type Portal = "spaces" | "orders";
 
 export const PORTALS: Record<Portal, { name: string; landing: string; publicPage: string; blurb: string }> = {
   spaces: { name: "Loumilab Spaces", landing: "/spaces/app", publicPage: "/spaces", blurb: "Your Library, apps and workspaces." },
-  orders: { name: "Loumilab Orders", landing: "/orders/dashboard", publicPage: "/orders", blurb: "Your storefront, orders and payouts." },
+  orders: { name: "Loumilab Sites", landing: "/sites/dashboard", publicPage: "/sites", blurb: "Your storefront, orders and payouts." },
 };
 
 export const parsePortal = (v: string | null | undefined): Portal | null =>
@@ -15,7 +15,7 @@ export const safeNext = (v: string | null | undefined): string | null =>
 
 /** Guess the portal from a destination path. */
 export const portalForPath = (path: string | null | undefined): Portal | null =>
-  !path ? null : path.startsWith("/spaces") ? "spaces" : path.startsWith("/orders") ? "orders" : null;
+  !path ? null : path.startsWith("/spaces") ? "spaces" : (path.startsWith("/sites") || path.startsWith("/orders")) ? "orders" : null;
 
 export const portalSignInPath = (portal: Portal, next?: string | null, extra?: Record<string, string>) => {
   const q = new URLSearchParams(extra);
@@ -55,9 +55,9 @@ export const resolvePostAuthDestination = ({ portal, next, hasMerchant, isAdmin,
   const n = safeNext(next);
   if (n) return n;
   if (portal === "spaces") return PORTALS.spaces.landing;
-  if (portal === "orders") return hasMerchant ? PORTALS.orders.landing : "/orders/get-started";
+  if (portal === "orders") return hasMerchant ? PORTALS.orders.landing : "/sites/get-started";
   if (isAdmin) return "/admin/overview";
   if (hasSpaces && hasMerchant) return CHOOSE_PORTAL;
   if (hasSpaces) return PORTALS.spaces.landing;
-  return hasMerchant ? PORTALS.orders.landing : "/orders/get-started";
+  return hasMerchant ? PORTALS.orders.landing : "/sites/get-started";
 };

@@ -237,9 +237,9 @@ const AdminPlans = () => {
   return (
     <AdminShell
       title="Plans & Fees"
-      description="Pricing, platform fees, annual billing and entitlements for Loumilab Orders. Changes apply immediately and are recorded in the audit log."
+      description="Pricing, platform fees, annual billing and entitlements for Loumilab Sites. Changes apply immediately and are recorded in the audit log."
     >
-      <SEOHead title="Plans & Fees | Loumilab Admin" description="Loumilab Orders plan management." path="/admin/plans" noindex />
+      <SEOHead title="Plans & Fees | Loumilab Admin" description="Loumilab Sites plan management." path="/admin/plans" noindex />
 
       <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>Stripe pricing objects are provisioned from this table.</span>

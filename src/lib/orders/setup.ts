@@ -126,9 +126,9 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
     {
       id: "account",
       label: "Merchant account",
-      detail: merchant ? merchant.business_name : "Register your business with Loumilab Orders.",
+      detail: merchant ? merchant.business_name : "Register your business with Loumilab Sites.",
       done: !!merchant,
-      href: "/orders/get-started?step=6",
+      href: "/sites/get-started?step=6",
       required: true,
     },
     {
@@ -138,7 +138,7 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
         ? "Name, city and description are set."
         : "Tell customers who you are and what you offer.",
       done: !!storefront && !!storefront.description?.trim(),
-      href: "/orders/get-started?step=3",
+      href: "/sites/get-started?step=3",
       required: true,
     },
     {
@@ -146,7 +146,7 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
       label: "Store branding",
       detail: storefront?.logo_url ? "Your logo is in place." : "Add a logo so your store looks like you.",
       done: !!storefront?.logo_url,
-      href: "/orders/get-started?step=3",
+      href: "/sites/get-started?step=3",
       required: false,
     },
     {
@@ -157,7 +157,7 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
           ? `${catalogCount} ${catalogLabel.toLowerCase()} added.`
           : `Add at least one of your ${catalogLabel.toLowerCase()}.`,
       done: catalogCount > 0,
-      href: "/orders/dashboard",
+      href: "/sites/dashboard",
       required: true,
     },
     {
@@ -168,7 +168,7 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
           ? "Pickup and delivery preferences are set."
           : "Choose pickup, delivery or both.",
       done: !!(storefront?.pickup_enabled || storefront?.delivery_enabled),
-      href: "/orders/get-started?step=5",
+      href: "/sites/get-started?step=5",
       required: true,
     },
     {
@@ -180,7 +180,7 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
           ? "Connect payments securely through Stripe."
           : "A few details are still needed before payouts start.",
       done: payoutsReady,
-      href: "/orders/dashboard",
+      href: "/sites/dashboard",
       required: true,
     },
     {
@@ -191,7 +191,7 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
           ? "Your store is live."
           : "Go live when you're happy with your preview.",
       done: status === "published",
-      href: "/orders/dashboard",
+      href: "/sites/dashboard",
       required: false,
     },
   ];

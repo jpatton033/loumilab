@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AGREEMENT_VERSION } from "@/data/orders/legal";
 
 /**
- * Merchant acceptance of the Loumilab Orders Terms & Conditions and Privacy
+ * Merchant acceptance of the Loumilab Sites Terms & Conditions and Privacy
  * Policy. Records are append-only: one row per document per version, so there
  * is a durable record of exactly what was agreed and when.
  */

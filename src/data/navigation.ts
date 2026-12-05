@@ -42,10 +42,10 @@ export const navMenus: NavMenu[] = [
   {
     id: "products",
     label: "Products",
-    match: ["/products", "/orders"],
+    match: ["/products", "/sites"],
     groups: productGroups.map((g) => ({
       label: g.label,
-      items: g.items.filter((p) => p.href !== "/orders/tools").map((p) => ({ label: p.name, to: p.href, desc: p.short ?? p.tagline, external: p.external })),
+      items: g.items.filter((p) => p.href !== "/sites/tools").map((p) => ({ label: p.name, to: p.href, desc: p.short ?? p.tagline, external: p.external })),
     })).filter((g) => g.items.length > 0),
     footer: { label: "View all products", to: "/products" },
   },
@@ -58,7 +58,7 @@ export const navMenus: NavMenu[] = [
         label: "Learn",
         items: [
           { label: "Knowledge Center", to: "/resources", desc: "Practical guides on technology and growth." },
-          { label: "Free Business Tools", to: "/orders/tools", desc: "Pricing calculators and more. No sign-up." },
+          { label: "Free Business Tools", to: "/sites/tools", desc: "Pricing calculators and more. No sign-up." },
           { label: "The Dot.", to: "/the-dot", desc: "Our brief on ideas, technology and what's next." },
         ],
       },

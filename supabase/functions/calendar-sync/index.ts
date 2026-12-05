@@ -86,7 +86,7 @@ async function syncJob(ctx: MerchantCtx, jobId: string): Promise<Outcome> {
   const start = new Date(job.scheduled_for as string);
   const end = new Date(start.getTime() + DURATION_MS);
   const summary = `${noun(ctx.merchant.industry_slug)}: ${job.title} — ${ctx.merchant.business_name}`.slice(0, 250);
-  const description = job.scheduled_window ? `Arrival window: ${job.scheduled_window}\nBooked through Loumilab Orders.` : "Booked through Loumilab Orders.";
+  const description = job.scheduled_window ? `Arrival window: ${job.scheduled_window}\nBooked through Loumilab Sites.` : "Booked through Loumilab Sites.";
   const location = job.service_address ?? undefined;
 
   let res: Response;

@@ -110,7 +110,7 @@ export const merchantsCollector: Collector = {
           severity: a.payout_status === "disabled" ? "critical" : "important",
           title: `${nameById.get(a.merchant_id) ?? "A merchant"} cannot receive payouts`,
           detail: a.requirements_disabled_reason ?? "Stripe has restricted this connected account.",
-          system: "Loumilab Orders — Payouts",
+          system: "Loumilab Sites — Payouts",
           detectedAt: a.updated_at,
           recommendedAction: "Review the merchant's Stripe requirements and contact them to finish verification.",
           linkPath: "/admin/orders",

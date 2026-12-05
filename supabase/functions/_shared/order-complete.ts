@@ -159,7 +159,7 @@ async function completeOrder(orderId: string, session: Obj, stripeAccount?: stri
 
   await sendEmail(
     order.customer_email,
-    `Your order from ${merchant?.business_name ?? "Loumilab Orders"} is confirmed`,
+    `Your order from ${merchant?.business_name ?? "Loumilab Sites"} is confirmed`,
     shell(
       "Order confirmed",
       `<p style="margin:0 0 10px;font-size:15px;line-height:1.55">Thanks ${escapeHtml(String(order.customer_name ?? ""))}. ${

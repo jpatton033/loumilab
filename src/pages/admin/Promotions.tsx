@@ -117,9 +117,9 @@ const Promotions = () => {
   return (
     <AdminShell
       title="Promotions"
-      description="Platform-fee offers for Loumilab Orders. Only Loumilab's fee changes — Stripe fees, taxes, tips and subscriptions are never affected. Every change is recorded in the audit log."
+      description="Platform-fee offers for Loumilab Sites. Only Loumilab's fee changes — Stripe fees, taxes, tips and subscriptions are never affected. Every change is recorded in the audit log."
     >
-      <SEOHead title="Promotions | Loumilab Admin" description="Loumilab Orders promotions." path="/admin/promotions" noindex />
+      <SEOHead title="Promotions | Loumilab Admin" description="Loumilab Sites promotions." path="/admin/promotions" noindex />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-sm text-muted-foreground">

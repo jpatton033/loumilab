@@ -59,12 +59,12 @@ export const inRange = (o: OrderRow, start: Date, end: Date) => {
 const sum = (rows: OrderRow[], pick: (o: OrderRow) => number) => rows.reduce((t, o) => t + (pick(o) ?? 0), 0);
 
 /**
- * Loumilab Orders — real order activity for the reporting window. Checkout is
+ * Loumilab Sites — real order activity for the reporting window. Checkout is
  * live, so these are authoritative figures taken from the orders table.
  */
 export const ordersCollector: Collector = {
   key: "orders",
-  title: "Loumilab Orders",
+  title: "Loumilab Sites",
   module: "orders",
   async collect(ctx) {
     const { window, previous, settings } = ctx;
@@ -114,7 +114,7 @@ export const ordersCollector: Collector = {
         severity: failed.length >= 3 ? "important" : "review",
         title: `${failed.length} checkout${failed.length === 1 ? "" : "s"} failed to complete payment`,
         detail: "Customers reached Stripe Checkout but the payment did not succeed.",
-        system: "Loumilab Orders — Checkout",
+        system: "Loumilab Sites — Checkout",
         recommendedAction: "Check the failure reasons on those orders; repeated failures can point at a card or Connect configuration problem.",
         linkPath: "/admin/orders",
       });
@@ -129,7 +129,7 @@ export const ordersCollector: Collector = {
 
     return {
       key: "orders",
-      title: "Loumilab Orders",
+      title: "Loumilab Sites",
       status: "live",
       metrics: [
         metric("Paid orders", formatInt(paid.length), { current: paid.length, previous: previousPaid.length }),

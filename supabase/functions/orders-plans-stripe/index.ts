@@ -10,7 +10,7 @@ import {
 } from "../_shared/plan-prices.ts";
 
 /**
- * Super Admin view of Stripe linkage for Loumilab Orders plans.
+ * Super Admin view of Stripe linkage for Loumilab Sites plans.
  *
  * `status` compares every plan's saved Stripe IDs against the plan row.
  * `link` provisions (or re-creates) the Stripe product and prices for one plan

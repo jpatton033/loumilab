@@ -19,7 +19,7 @@ const LocalBusinessPage = () => {
         <section className="section-container pt-12 pb-24 text-center">
           <h1 className="font-display text-3xl font-semibold">This listing isn't available</h1>
           <p className="mt-3 text-muted-foreground">It may have been hidden by the business.</p>
-          <Button asChild className="mt-6 rounded-full"><Link to="/orders/local">Explore Loumilab Local</Link></Button>
+          <Button asChild className="mt-6 rounded-full"><Link to="/sites/local">Explore Loumilab Local</Link></Button>
         </section>
       </Layout>
     );
@@ -35,10 +35,10 @@ const LocalBusinessPage = () => {
       <SEOHead
         title={`${b.name} | Loumilab Local`}
         description={(b.description ?? `${b.name} on Loumilab Local${b.area ? ` — ${b.area}` : ""}.`).slice(0, 155)}
-        path={`/orders/local/${b.slug}`}
+        path={`/sites/local/${b.slug}`}
         image={b.image_url ?? undefined}
         imageAlt={b.name}
-        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Local", path: "/orders/local" }, { name: b.name, path: `/orders/local/${b.slug}` }]}
+        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Local", path: "/sites/local" }, { name: b.name, path: `/sites/local/${b.slug}` }]}
         jsonLd={{
           "@context": "https://schema.org", "@type": "FoodEstablishment", name: b.name,
           description: b.description ?? undefined, image: b.image_url ?? undefined,
@@ -48,7 +48,7 @@ const LocalBusinessPage = () => {
         } as never}
       />
       <section className="section-container pt-5 pb-24 lg:pt-8">
-        <Link to="/orders/local" className="text-sm font-medium text-muted-foreground hover:text-foreground">← Loumilab Local</Link>
+        <Link to="/sites/local" className="text-sm font-medium text-muted-foreground hover:text-foreground">← Loumilab Local</Link>
 
         <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-secondary">
           {b.image_url ? <img src={b.image_url} alt="" className="aspect-[21/9] w-full object-cover" /> : <div className="aspect-[21/9]" />}

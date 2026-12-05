@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * Loumilab Orders plans live in the database (`orders_plans`) so pricing,
+ * Loumilab Sites plans live in the database (`orders_plans`) so pricing,
  * platform fees, annual billing, features and CTAs are Super Admin editable
  * without a deploy. Nothing here is authoritative for money movement — the
  * server recalculates fees from this table on every transaction.

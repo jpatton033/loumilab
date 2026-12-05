@@ -294,10 +294,10 @@ const LocalProfileCard = ({ merchantId, standalone }: { merchantId: string; stan
         <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl bg-secondary p-5 sm:flex-row sm:items-center">
           <div>
             <p className="font-semibold">Want customers to order directly from your Local listing?</p>
-            <p className="mt-1 text-sm text-muted-foreground">Set up Loumilab Orders to accept and manage online orders. We'll reuse what you've entered here.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Set up Loumilab Sites to accept and manage online orders. We'll reuse what you've entered here.</p>
           </div>
           <Button asChild variant="outline" className="rounded-full">
-            <Link to="/orders/get-started">Set Up Online Ordering <ArrowRight size={15} /></Link>
+            <Link to="/sites/get-started">Set Up Online Ordering <ArrowRight size={15} /></Link>
           </Button>
         </div>
       )}

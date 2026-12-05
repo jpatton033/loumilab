@@ -141,8 +141,8 @@ type ConnectAction = "start" | "status" | "dashboard_link";
 export async function callConnect(
   action: ConnectAction,
   body: Record<string, unknown> = {},
-  /** Where Stripe should send the merchant back to, e.g. "/orders/get-started". */
-  returnPath = "/orders/dashboard"
+  /** Where Stripe should send the merchant back to, e.g. "/sites/get-started". */
+  returnPath = "/sites/dashboard"
 ): Promise<ConnectResponse> {
   const base = `${window.location.origin}${returnPath}`;
   const returnUrl =

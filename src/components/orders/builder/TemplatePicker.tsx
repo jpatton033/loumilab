@@ -10,7 +10,7 @@ const TemplatePicker = ({ industrySlug }: { industrySlug?: string }) => {
     <div className="space-y-3">
       <div>
         <p className="text-sm font-medium">Choose your starting design</p>
-        <p className="text-xs text-muted-foreground">You can change colors, fonts and sections anytime in the website builder.</p>
+        <p className="text-xs text-muted-foreground">You can change colors, fonts and sections anytime in Site Studio.</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {TEMPLATES.map((t) => {

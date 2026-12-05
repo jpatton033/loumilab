@@ -1,5 +1,5 @@
 /**
- * Static mirror of the Loumilab Orders tiers.
+ * Static mirror of the Loumilab Sites tiers.
  *
  * The database table `orders_plans` is the source of truth — the public pricing
  * table and every fee calculation read from it. This file only provides copy for

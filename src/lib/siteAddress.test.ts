@@ -19,6 +19,6 @@ describe("shareable links before subdomains are live", async () => {
     expect(storeUrl("bakery")).toBe("https://loumilab.com/orders/store/bakery");
   });
   it.skipIf(SUBDOMAINS_LIVE)("local listing link uses the working path", () => {
-    expect(customerShareUrl("local", "bakery")).toBe("https://loumilab.com/orders/local/bakery");
+    expect(customerShareUrl("local", "bakery")).toBe("https://loumilab.com/sites/local/bakery");
   });
 });

@@ -45,7 +45,7 @@ export default function SiteShowcase({ tone = "dark" }: { tone?: "dark" | "light
   const ctl = tone === "dark" ? "border-atmo-ivory/25 text-atmo-ivory hover:bg-atmo-ivory/10" : "border-border text-foreground hover:bg-secondary";
 
   return (
-    <div role="region" aria-roledescription="carousel" aria-label="Sample websites made with Loumilab Orders"
+    <div role="region" aria-roledescription="carousel" aria-label="Sample websites made with Loumilab Sites"
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); touch.current = null; }}>

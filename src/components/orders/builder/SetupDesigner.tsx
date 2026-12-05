@@ -13,7 +13,7 @@ const SetupDesigner = ({ design, onChange }: { design: Design; onChange: (d: Des
     <div className="space-y-5">
       <div>
         <p className="text-sm font-medium">Choose your starting design</p>
-        <p className="text-xs text-muted-foreground">Watch the live preview change. You can fine-tune everything later in the website builder.</p>
+        <p className="text-xs text-muted-foreground">Watch the live preview change. You can fine-tune everything later in Site Studio.</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {TEMPLATES.map((tpl) => {

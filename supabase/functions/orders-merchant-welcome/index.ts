@@ -3,7 +3,7 @@ import { admin, requireUser } from "../_shared/auth.ts";
 import { escapeHtml, sendEmail, shell } from "../_shared/notify.ts";
 
 /**
- * Sends the one-time Loumilab Orders welcome email after a merchant registers.
+ * Sends the one-time Loumilab Sites welcome email after a merchant registers.
  * Idempotent: the send is recorded on the merchant row so a repeated call is a
  * no-op, and a mail failure never blocks onboarding.
  */
@@ -18,7 +18,7 @@ const SITE = "https://loumilab.com";
 
 const body = (businessName: string, slug: string | null) => `
   <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#3f3f46">
-    Welcome to Loumilab Orders. Your merchant account for
+    Welcome to Loumilab Sites. Your merchant account for
     <strong>${escapeHtml(businessName)}</strong> is registered and ready to set up.
   </p>
   ${
@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
     if (!to) return json({ sent: false, reason: "no_account_email" });
     await sendEmail(
       to,
-      "Welcome to Loumilab Orders",
+      "Welcome to Loumilab Sites",
       shell("You're registered", body(merchant.business_name, storefront?.slug ?? null)),
     );
 

@@ -182,7 +182,7 @@ const MerchantMessages = ({ merchantId, businessName, startOrderId, onStartHandl
       )}
       <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground sm:px-6">
         Messages stay attached to the order and are kept for support and dispute records. Never ask a
-        customer for card or bank details here — {businessName} is paid through Loumilab Orders.
+        customer for card or bank details here — {businessName} is paid through Loumilab Sites.
       </p>
     </div>
   );

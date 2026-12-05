@@ -128,7 +128,7 @@ Deno.serve(async (req) => {
 
   const safeBody = sanitizeEmailHtml(rawBody);
 
-  // Merge-field facts for recipients that are Loumilab Orders merchants.
+  // Merge-field facts for recipients that are Loumilab Sites merchants.
   const merchantFacts = new Map<string, MerchantFacts>();
   {
     const { data: merchantRows } = await supabase

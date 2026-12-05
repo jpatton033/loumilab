@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { merchantGuardDecision, merchantSignInHref } from "@/components/orders/RequireMerchant";
 describe("dashboard sign-in redirect", () => {
   it("returns the merchant to the dashboard after sign-in", () => {
-    expect(merchantSignInHref("/orders/dashboard")).toBe("/orders/sign-in?next=%2Forders%2Fdashboard");
+    expect(merchantSignInHref("/sites/dashboard")).toBe("/orders/sign-in?next=%2Fsites%2Fdashboard");
   });
   it("waits for a fresh store lookup instead of trusting a cached 'no store' after sign-in", () => {
     expect(merchantGuardDecision({ session: "in", isPending: false, isFetching: true, hasMerchant: false })).toBe("loading");

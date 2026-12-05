@@ -45,10 +45,10 @@ const LocalJoin = () => {
       <SEOHead
         title="List Your Food Business Free | Loumilab Local"
         description="Get discovered by nearby customers for free. List your home kitchen, bakery, catering business or food truck on Loumilab Local in minutes, with no payment setup needed."
-        path="/orders/local/join"
+        path="/sites/local/join"
       />
       <section className="section-container pt-7 pb-24 lg:pt-10">
-        <Link to="/orders/local" className="text-sm font-medium text-muted-foreground hover:text-foreground">← Loumilab Local</Link>
+        <Link to="/sites/local" className="text-sm font-medium text-muted-foreground hover:text-foreground">← Loumilab Local</Link>
         <Eyebrow className="mt-8 block">Loumilab Local</Eyebrow>
         <h1 className="mt-4 max-w-3xl font-hero text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
           {merchant ? "Your Local listing" : "Get discovered locally — for free."}

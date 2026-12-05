@@ -167,7 +167,7 @@ function buildExecutive(sections: Section[], actions: ActionItem[], changes: Cha
   if (merchantsNew !== null) {
     parts.push(
       merchantsNew > 0
-        ? `${merchantsNew} new merchant${merchantsNew === 1 ? "" : "s"} registered for Loumilab Orders`
+        ? `${merchantsNew} new merchant${merchantsNew === 1 ? "" : "s"} registered for Loumilab Sites`
         : "No new merchants registered",
     );
   }

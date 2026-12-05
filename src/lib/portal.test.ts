@@ -6,10 +6,10 @@ describe("post sign-in destination", () => {
     expect(r({ portal: "spaces", next: null, hasMerchant: true, isAdmin: true })).toBe("/spaces/app");
   });
   it("Orders merchant lands on the dashboard", () => {
-    expect(r({ portal: "orders", next: null, hasMerchant: true, isAdmin: false })).toBe("/orders/dashboard");
+    expect(r({ portal: "orders", next: null, hasMerchant: true, isAdmin: false })).toBe("/sites/dashboard");
   });
   it("Orders user without a business goes to setup", () => {
-    expect(r({ portal: "orders", next: null, hasMerchant: false, isAdmin: false })).toBe("/orders/get-started");
+    expect(r({ portal: "orders", next: null, hasMerchant: false, isAdmin: false })).toBe("/sites/get-started");
   });
   it("admins go to Admin only when no product was chosen", () => {
     expect(r({ portal: null, next: null, hasMerchant: false, isAdmin: true })).toBe("/admin/overview");
@@ -20,7 +20,7 @@ describe("post sign-in destination", () => {
   it("rejects off-site destinations", () => {
     expect(safeNext("//evil.com")).toBeNull();
     expect(safeNext("https://evil.com")).toBeNull();
-    expect(r({ portal: "orders", next: "//evil.com", hasMerchant: true, isAdmin: false })).toBe("/orders/dashboard");
+    expect(r({ portal: "orders", next: "//evil.com", hasMerchant: true, isAdmin: false })).toBe("/sites/dashboard");
   });
   it("builds product sign-in links", () => {
     expect(portalSignInPath("spaces", "/spaces/app")).toBe("/spaces/sign-in?next=%2Fspaces%2Fapp");

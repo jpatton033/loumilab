@@ -208,10 +208,10 @@ const WebsiteBuilder = () => {
   if (!merchant || !store || !design) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-6 text-center">
-        <SEOHead title="Website Builder — Loumilab Orders" description="Design your Loumilab Orders website." path="/orders/dashboard/website" noindex />
+        <SEOHead title="Site Studio — Loumilab Sites" description="Design your Loumilab Sites website." path="/sites/dashboard/website" noindex />
         <h1 className="font-hero text-3xl font-semibold">{merchant ? "Create your store first." : "Sign in to design your website."}</h1>
-        <p className="max-w-md text-muted-foreground">The website builder opens once you have a Loumilab Orders store.</p>
-        <Button asChild className="rounded-full"><Link to={merchant ? "/orders/get-started" : "/orders/sign-in?next=/orders/dashboard/website"}>{merchant ? "Set up your store" : "Sign in"}</Link></Button>
+        <p className="max-w-md text-muted-foreground">Site Studio opens once you have a Loumilab Sites store.</p>
+        <Button asChild className="rounded-full"><Link to={merchant ? "/sites/get-started" : "/orders/sign-in?next=/orders/dashboard/website"}>{merchant ? "Set up your store" : "Sign in"}</Link></Button>
       </div>
     );
   }
@@ -251,7 +251,7 @@ const WebsiteBuilder = () => {
           <div className="rounded-2xl border border-border bg-secondary p-4 text-sm">
             <p className="font-medium">Add, remove and reorder sections on Business.</p>
             <p className="mt-1 text-muted-foreground">On Starter you can edit every section, change colors and fonts, and show or hide sections.</p>
-            <Button asChild size="sm" variant="outline" className="mt-3 rounded-full"><Link to="/orders/pricing">Compare plans</Link></Button>
+            <Button asChild size="sm" variant="outline" className="mt-3 rounded-full"><Link to="/sites/pricing">Compare plans</Link></Button>
           </div>
         )}
       </div>
@@ -273,9 +273,9 @@ const WebsiteBuilder = () => {
 
   return (
     <div className="flex h-[100dvh] flex-col bg-background text-foreground">
-      <SEOHead title="Website Builder — Loumilab Orders" description="Design your Loumilab Orders website." path="/orders/dashboard/website" noindex />
+      <SEOHead title="Site Studio — Loumilab Sites" description="Design your Loumilab Sites website." path="/sites/dashboard/website" noindex />
       <header className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-4">
-        <Button asChild variant="ghost" size="sm" className="rounded-full"><Link to="/orders/dashboard"><ArrowLeft size={15} /> <span className="hidden sm:inline">Dashboard</span></Link></Button>
+        <Button asChild variant="ghost" size="sm" className="rounded-full"><Link to="/sites/dashboard"><ArrowLeft size={15} /> <span className="hidden sm:inline">Dashboard</span></Link></Button>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{store.name} · Website</p>
           <p className={`text-xs ${saveState === "error" ? "text-destructive" : "text-muted-foreground"}`} aria-live="polite">{statusText}</p>

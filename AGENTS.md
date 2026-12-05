@@ -38,3 +38,4 @@
 - Spaces official status lives only in staff-only spaces_official_designations, changed only via spaces_grant/revoke_official RPCs (super admins or staff in spaces_verifier_grants), never from spaces.json or imports — keeps ownership separate from hosting.
 - Orders designs: storefront_designs + immutable versions, validated client+server; publish/restore via RPCs — script-free
 - Orders showcase, public preview and builder share builder/schema.ts + SiteRenderer; presets/sample sites only in builder/presets.ts — visitors' designs stay publishable.
+- Loumilab Sites (formerly Orders) public/merchant pages live under /sites; old /orders marketing/dashboard paths forward via LegacyOrdersRedirect, while store, receipt, quote, invoice, sign-in and legal links stay on /orders — keeps shared links, QR codes and payment returns working.

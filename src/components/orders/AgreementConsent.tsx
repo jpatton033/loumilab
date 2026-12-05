@@ -21,10 +21,10 @@ const AgreementConsent = ({ checked, onCheckedChange, className }: Props) => (
       checked={checked}
       onCheckedChange={(value) => onCheckedChange(value === true)}
       className="mt-0.5"
-      aria-label="Agree to the Loumilab Orders Terms & Conditions and Privacy Policy"
+      aria-label="Agree to the Loumilab Sites Terms & Conditions and Privacy Policy"
     />
     <span className="text-muted-foreground">
-      I have read and agree to the Loumilab Orders{" "}
+      I have read and agree to the Loumilab Sites{" "}
       <Link
         to={TERMS_PATH}
         target="_blank"

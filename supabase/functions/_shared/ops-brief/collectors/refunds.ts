@@ -103,7 +103,7 @@ export const disputesCollector: Collector = {
         severity: "critical",
         title: "A customer opened a payment dispute",
         detail: `Stripe event ${e.stripe_event_id}${e.livemode ? "" : " (test mode)"}.`,
-        system: "Loumilab Orders — Disputes",
+        system: "Loumilab Sites — Disputes",
         detectedAt: e.created_at,
         recommendedAction: "Gather the order receipt and fulfilment evidence and respond in Stripe before the evidence deadline.",
         linkPath: "/admin/orders",

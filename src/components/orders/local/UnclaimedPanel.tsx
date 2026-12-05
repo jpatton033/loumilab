@@ -58,7 +58,7 @@ const UnclaimedPanel = ({ slug, lastChecked }: { slug: string; lastChecked: stri
           ) : mode === "claim" && !signedIn ? (
             <div className="space-y-3 text-sm">
               <p>Sign in or create a free account first, then come back to this page.</p>
-              <Button asChild className="w-full rounded-full"><Link to={`/sign-in?next=${encodeURIComponent(`/orders/local/${slug}`)}`}>Sign in to claim</Link></Button>
+              <Button asChild className="w-full rounded-full"><Link to={`/sign-in?next=${encodeURIComponent(`/sites/local/${slug}`)}`}>Sign in to claim</Link></Button>
             </div>
           ) : (
             <div className="grid gap-3">

@@ -6,7 +6,7 @@ import { loadMerchantContext, PaymentsError, priceOrderFee, releaseFeeReservatio
 import { priceOrder, resolveCustomerShareBps } from "../_shared/pricing.ts";
 
 /**
- * Customer checkout for a Loumilab Orders storefront.
+ * Customer checkout for a Loumilab Sites storefront.
  *
  * Prices, tax and the Loumilab fee are computed here from the database — the
  * browser only sends which products and how many. The charge is created

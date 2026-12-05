@@ -23,7 +23,7 @@ interface Props {
   bare?: boolean;
 }
 
-const PayoutSetupCard = ({ returnPath = "/orders/dashboard", bare = false }: Props) => {
+const PayoutSetupCard = ({ returnPath = "/sites/dashboard", bare = false }: Props) => {
   const { data, isLoading, isFetching } = usePayoutStatus();
   const refresh = useRefreshPayouts();
   const [working, setWorking] = useState(false);

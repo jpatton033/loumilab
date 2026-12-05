@@ -35,13 +35,13 @@ export const productGroups: ProductGroup[] = [
     items: [
       {
         id: "orders",
-        name: "Loumilab Orders",
+        name: "Loumilab Sites",
         category: "Commerce Platform",
         tagline: "Build a customizable business website with integrated online ordering and payments.",
         short: "Custom websites + online selling.",
         description:
           "Create a website that reflects your brand with professional templates, flexible design options, secure payments, and built-in order management.",
-        href: "/orders",
+        href: "/sites",
         badge: "Built by Loumilab",
         cta: "Explore Orders",
         status: "Coming Soon",
@@ -65,7 +65,7 @@ export const productGroups: ProductGroup[] = [
         tagline: "Discover what's cooking near you.",
         description:
           "Find local chefs, bakers, meal-prep businesses, caterers and food trucks, then order straight from their store.",
-        href: "/orders/local",
+        href: "/sites/local",
         cta: "Explore Loumilab Local",
         status: "Live",
       },
@@ -76,7 +76,7 @@ export const productGroups: ProductGroup[] = [
         tagline: "Free tools to price, plan, and grow.",
         description:
           "Free tools for small food businesses, starting with a Food Pricing Calculator. No sign-up needed.",
-        href: "/orders/tools",
+        href: "/sites/tools",
         cta: "Open Business Tools",
         status: "Live",
       },

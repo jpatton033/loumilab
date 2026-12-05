@@ -22,15 +22,15 @@ const staticMeta: Meta[] = [
   S("/services/business-email", "Business Email & Domain Setup Services | Loumilab", "Get professional business email and domain setup with Loumilab. We handle initial purchasing, configuration, security, and account handoff."),
   S("/services", "Technology & Software Development Services | Loumilab", "Website and product design, SaaS and web app development, workflow automation, AI and cybersecurity consulting — delivered end to end by one senior Loumilab team."),
   S("/how-we-work", "How We Work: From Idea to Launch | Loumilab", "Discovery, design, build, security, launch and growth — how Loumilab takes digital products from first idea to a secure, maintainable launch and beyond."),
-  S("/products", "Digital Products Built by Loumilab | Loumilab", "Explore the products and companies built by Loumilab: Loumilab Orders for customizable business websites with online ordering, Loumilab Local for food discovery, and Vurtti for compliance teams."),
+  S("/products", "Digital Products Built by Loumilab | Loumilab", "Explore the products and companies built by Loumilab: Loumilab Sites for customizable business websites with online ordering, Loumilab Local for food discovery, and Vurtti for compliance teams."),
   S("/work", "Selected Work & Digital Products | Loumilab", "Selected websites, software platforms and digital products designed, built and secured by Loumilab — real projects, the problems they solved, and their results."),
   S("/about", "About Loumilab | Technology Studio", "Loumilab is a senior technology studio that designs, builds, launches and secures digital products for businesses — and builds its own products, like Orders."),
   S("/contact", "Contact Loumilab | Start a Technology Project", "Tell Loumilab about your website, software product, automation or cybersecurity project. Share your goals and timeline — we reply to every inquiry within 24 hours."),
   S("/resources", "Technology, Business & Security Resources | Loumilab", "Practical guides from Loumilab on websites, AI, cybersecurity, online ordering and business growth — written for owners and teams building with technology."),
   S("/the-dot", "The Dot. | A Loumilab Brief", "The Dot. is a brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses work, build, and grow — what matters, why it matters, and what's worth watching next."),
-  S("/orders", "Loumilab Orders | Custom Business Websites with Online Ordering", "Create a professional website that reflects your business. Customize your design, showcase products or services, accept payments, and manage orders from one platform. Start free."),
-  S("/orders/get-started", "Get Started with Loumilab Orders | Create Your Storefront", "Set up your Loumilab Orders storefront in a few guided steps: create your account, add business details and your menu, connect payments, and publish your store."),
-  S("/orders/custom", "Build With Loumilab — Custom Project Intake | Loumilab Orders", "Tell Loumilab what you want built — a custom website, e-commerce store, ordering system, web application, integrations or automation — and get a tailored plan back."),
+  S("/sites", "Loumilab Sites | Custom Business Websites with Online Ordering", "Create a professional website that reflects your business. Customize your design, showcase products or services, accept payments, and manage orders from one platform. Start free."),
+  S("/sites/get-started", "Get Started with Loumilab Sites | Create Your Storefront", "Set up your Loumilab Sites storefront in a few guided steps: create your account, add business details and your menu, connect payments, and publish your store."),
+  S("/sites/custom", "Build With Loumilab — Custom Project Intake | Loumilab Sites", "Tell Loumilab what you want built — a custom website, e-commerce store, ordering system, web application, integrations or automation — and get a tailored plan back."),
   S("/spaces", "Loumilab Spaces | The home for software built anywhere", "Deploy, own, share and maintain your applications — regardless of how or where they were created. Passport, portable export and a private Library."),
   S("/spaces/specification", "Spaces App Specification | Loumilab Spaces", "spaces.json, spaces.schema.json and SPACES.md: an open, portable way to describe static web apps. Download the starter kit."),
   S("/senti", "Senti by Loumilab | Experimental Research Initiative", "Understanding begins with connection. Senti explores how language, history, culture and world events connect across time."),
@@ -38,16 +38,16 @@ const staticMeta: Meta[] = [
   S("/senti/research", "Research | Senti by Loumilab", "Date Intelligence, World Events Index, Context Lens, relational memory and evaluation: what is operational, experimental and planned."),
   S("/senti/updates", "Updates | Senti by Loumilab", "Research developments and version history for Senti."),
   S("/spaces/pricing", "Pricing | Loumilab Spaces", "Loumilab Spaces is free during the beta. See what is included."),
-  S("/orders/pricing", "Pricing | Loumilab Orders", "Loumilab Orders plans from $0/month, with platform fees on merchandise only. See plans, fees and how Loumilab fees differ from Stripe processing fees."),
-  S("/orders/compare/square", "Loumilab Orders vs. Square | Compare Online Ordering", "Compare Loumilab Orders and Square: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses."),
-  S("/orders/compare/shopify", "Loumilab Orders vs. Shopify | Compare Online Ordering", "Compare Loumilab Orders and Shopify: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses."),
-  S("/orders/compare/toast", "Loumilab Orders vs. Toast | Compare Online Ordering", "Compare Loumilab Orders and Toast: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses."),
-  S("/orders/tools", "Free Business Tools for Food Sellers | Loumilab Orders", "Free business tools from Loumilab Orders to help you price, plan and grow — starting with a food pricing calculator for home chefs, caterers, bakers and food trucks."),
-  S("/orders/tools/food-pricing-calculator", "Free Food Pricing Calculator for Small Food Businesses | Loumilab Orders", "Price plates, trays, baked goods and meal prep with confidence. Free food cost calculator with unit conversion, packaging, buffers and profit margin. No sign-up."),
-  S("/orders/local", "Loumilab Local | Discover Local Food Businesses Near You", "Discover home chefs, bakers, meal-prep cooks, caterers, food trucks and pop-ups near you on Loumilab Local. Free to browse, no account needed, order in a few taps."),
-  S("/orders/local/join", "List Your Food Business Free | Loumilab Local", "Get discovered by nearby customers for free. List your home kitchen, bakery, catering business or food truck on Loumilab Local in minutes, with no payment setup needed."),
-  S("/orders/terms", "Loumilab Orders Terms & Conditions | Loumilab", "The terms that apply to merchants and customers using Loumilab Orders storefronts, ordering, payments, messaging and payouts."),
-  S("/orders/privacy", "Loumilab Orders Privacy Policy | Loumilab", "How Loumilab Orders collects, uses and protects merchant and customer information, including orders, payments and order messaging."),
+  S("/sites/pricing", "Pricing | Loumilab Sites", "Loumilab Sites plans from $0/month, with platform fees on merchandise only. See plans, fees and how Loumilab fees differ from Stripe processing fees."),
+  S("/sites/compare/square", "Loumilab Sites vs. Square | Compare Online Ordering", "Compare Loumilab Sites and Square: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses."),
+  S("/sites/compare/shopify", "Loumilab Sites vs. Shopify | Compare Online Ordering", "Compare Loumilab Sites and Shopify: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses."),
+  S("/sites/compare/toast", "Loumilab Sites vs. Toast | Compare Online Ordering", "Compare Loumilab Sites and Toast: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses."),
+  S("/sites/tools", "Free Business Tools for Food Sellers | Loumilab Sites", "Free business tools from Loumilab Sites to help you price, plan and grow — starting with a food pricing calculator for home chefs, caterers, bakers and food trucks."),
+  S("/sites/tools/food-pricing-calculator", "Free Food Pricing Calculator for Small Food Businesses | Loumilab Sites", "Price plates, trays, baked goods and meal prep with confidence. Free food cost calculator with unit conversion, packaging, buffers and profit margin. No sign-up."),
+  S("/sites/local", "Loumilab Local | Discover Local Food Businesses Near You", "Discover home chefs, bakers, meal-prep cooks, caterers, food trucks and pop-ups near you on Loumilab Local. Free to browse, no account needed, order in a few taps."),
+  S("/sites/local/join", "List Your Food Business Free | Loumilab Local", "Get discovered by nearby customers for free. List your home kitchen, bakery, catering business or food truck on Loumilab Local in minutes, with no payment setup needed."),
+  S("/orders/terms", "Loumilab Sites Terms & Conditions | Loumilab", "The terms that apply to merchants and customers using Loumilab Sites storefronts, ordering, payments, messaging and payouts."),
+  S("/orders/privacy", "Loumilab Sites Privacy Policy | Loumilab", "How Loumilab Sites collects, uses and protects merchant and customer information, including orders, payments and order messaging."),
 ];
 
 function readEnv(): Record<string, string> {
@@ -102,11 +102,11 @@ async function dynamicMeta(): Promise<Meta[]> {
     })),
     ...stores.filter((s) => s.slug).map((s) => {
       const n = s.name || "Storefront";
-      return S(`/orders/store/${encodeURIComponent(s.slug)}`, `${n} — Order Online | Loumilab Orders`, clip(s.tagline || s.description || `Order online from ${n} on Loumilab Orders.`));
+      return S(`/orders/store/${encodeURIComponent(s.slug)}`, `${n} — Order Online | Loumilab Sites`, clip(s.tagline || s.description || `Order online from ${n} on Loumilab Sites.`));
     }),
     ...local.filter((l) => l.slug).map((l) => {
       const n = l.display_name || l.name || "Local business";
-      return S(`/orders/local/${encodeURIComponent(l.slug)}`, `${n}${l.city ? ` in ${l.city}` : ""} | Loumilab Local`, clip(l.tagline || l.description || `Discover and order from ${n} on Loumilab Local.`));
+      return S(`/sites/local/${encodeURIComponent(l.slug)}`, `${n}${l.city ? ` in ${l.city}` : ""} | Loumilab Local`, clip(l.tagline || l.description || `Discover and order from ${n} on Loumilab Local.`));
     }),
     ...issues
       .filter((i) => i.slug)

@@ -60,7 +60,7 @@ export default function SentiResearch() {
         <p className="mt-4 text-atmo-ivory/70">Each engine version is fixed and named. Changes are compared on the same recorded scenarios: how often relationships are extracted correctly, how corrections change later results, and how answers compare with a language-model baseline in accuracy, cost and speed. Results will be published here with their method, including failures.</p>
 
         <h2 className="mt-16 font-hero text-3xl font-semibold">Data and privacy.</h2>
-        <p className="mt-4 text-atmo-ivory/70">Lab sessions are anonymous, expire after 30 days and can be deleted by the visitor at any time. Text is used for evaluation only when the visitor opts in. The Lab is not connected to Loumilab Orders or any customer data.</p>
+        <p className="mt-4 text-atmo-ivory/70">Lab sessions are anonymous, expire after 30 days and can be deleted by the visitor at any time. Text is used for evaluation only when the visitor opts in. The Lab is not connected to Loumilab Sites or any customer data.</p>
 
         {docs.length > 0 && <><h2 className="mt-16 font-hero text-3xl font-semibold">Technical documents.</h2>
           <div className="mt-6 space-y-8">{docs.map((d) => <article key={d.id} className="border-t border-atmo-ivory/10 pt-6"><h3 className="text-xl font-semibold">{d.title}</h3><p className="mt-1 text-xs text-atmo-ivory/45">{d.published_at && new Date(d.published_at).toLocaleDateString()}</p><p className="mt-3 whitespace-pre-line text-atmo-ivory/70">{d.body}</p></article>)}</div></>}

@@ -29,7 +29,7 @@ const steps = [
 
 const CAPS = [
   { t: "Your Storefront", d: "Give customers a place to discover your business, explore what you offer, and place an order directly.",
-    visual: <img src={buildShot} alt="A sample bakery website made with Loumilab Orders" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" /> },
+    visual: <img src={buildShot} alt="A sample bakery website made with Loumilab Sites" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" /> },
   { t: "Your Payments", d: "Accept online payments through a secure checkout without building or maintaining your own payment infrastructure.",
     visual: (
       <div className="flex aspect-[4/3] items-center justify-center p-6">
@@ -41,7 +41,7 @@ const CAPS = [
       </div>
     ) },
   { t: "Your Orders", d: "Know what needs to be prepared, what's ready, and what's completed — without searching through scattered customer messages.",
-    visual: <img src={dashboardShot} alt="The Loumilab Orders dashboard with today's revenue and a queue of orders" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" /> },
+    visual: <img src={dashboardShot} alt="The Loumilab Sites dashboard with today's revenue and a queue of orders" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" /> },
 ];
 
 const MORE: { t: string; soon?: boolean }[] = [
@@ -61,12 +61,12 @@ const ordersJsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "Loumilab Orders",
+    name: "Loumilab Sites",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     description:
-      "Loumilab Orders lets small businesses build and customize a professional website, sell products or services, accept payments, and manage every order in one dashboard.",
-    url: "https://loumilab.com/orders",
+      "Loumilab Sites lets small businesses build and customize a professional website, sell products or services, accept payments, and manage every order in one dashboard.",
+    url: "https://loumilab.com/sites",
     publisher: { "@type": "Organization", name: "Loumilab", url: "https://loumilab.com" },
     offers: pricingPlans
       .filter((p) => /^\$\d/.test(p.price))
@@ -76,7 +76,7 @@ const ordersJsonLd = [
         price: p.price.replace(/[^0-9.]/g, ""),
         priceCurrency: "USD",
         description: [p.description, p.transactionFee].filter(Boolean).join(" "),
-        url: "https://loumilab.com/orders/get-started",
+        url: "https://loumilab.com/sites/get-started",
       })),
   },
   {
@@ -84,7 +84,7 @@ const ordersJsonLd = [
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Loumilab", item: "https://loumilab.com/" },
-      { "@type": "ListItem", position: 2, name: "Orders", item: "https://loumilab.com/orders" },
+      { "@type": "ListItem", position: 2, name: "Orders", item: "https://loumilab.com/sites" },
     ],
   },
 ];
@@ -94,25 +94,25 @@ const Orders = () => {
   return (
     <Layout>
       <SEOHead
-        title="Loumilab Orders | Custom Business Websites with Online Ordering"
+        title="Loumilab Sites | Custom Business Websites with Online Ordering"
         description="Create a professional website that reflects your business. Customize your design, showcase products or services, accept payments, and manage orders from one platform. Start free."
-        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Products", path: "/products" }, { name: "Loumilab Orders", path: "/orders" }]}
-        path="/orders"
+        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Products", path: "/products" }, { name: "Loumilab Sites", path: "/sites" }]}
+        path="/sites"
         jsonLd={ordersJsonLd}
       />
 
       {/* Hero */}
       <CinematicOrdersHero>
-        <p className="mb-6 text-xs font-semibold uppercase tracking-[0.16em] text-inverse/75">Loumilab Orders</p>
+        <p className="mb-6 text-xs font-semibold uppercase tracking-[0.16em] text-inverse/75">Loumilab Sites</p>
         <h1 className="font-hero text-5xl font-semibold leading-[1.02] tracking-tight text-inverse sm:text-6xl lg:text-7xl">
-          You built the business.<br />We'll handle the technology.
+          Your corner of the internet.
         </h1>
-        <p className="mt-6 max-w-lg text-lg leading-relaxed text-inverse/85">Create your storefront, accept payments, and manage your orders. All in one place, built for independent businesses.</p>
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-inverse/85">Create a website. Open a store. Build a business. Make it yours. Independent by design.</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button size="lg" asChild className="bg-background text-foreground hover:bg-background/90"><Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("hero", "get-started-free-v1")}>Get Started Free</Link></Button>
-          <a href="#capabilities" onClick={() => trackCtaClick("hero-secondary", "see-how-it-works")} className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-inverse/85 underline-offset-4 hover:text-inverse hover:underline">See How It Works <ArrowRight className="h-4 w-4" aria-hidden /></a>
+          <Button size="lg" asChild className="bg-background text-foreground hover:bg-background/90"><Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("hero", "get-started-free-v1")}>{ORDERS_CTA.label}</Link></Button>
+          <a href="#site-showcase" onClick={() => trackCtaClick("hero-secondary", "explore-designs")} className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-inverse/85 underline-offset-4 hover:text-inverse hover:underline">Explore designs <ArrowRight className="h-4 w-4" aria-hidden /></a>
         </div>
-        <p className="mt-4 text-sm text-inverse/65">No monthly subscription required to get started.</p>
+        <p className="mt-4 text-sm text-inverse/65">No monthly subscription required to get started. Site Studio included.</p>
       </CinematicOrdersHero>
 
       {/* 2 · Everything you need */}
@@ -120,7 +120,7 @@ const Orders = () => {
         <div className="section-container relative">
           <Reveal className="max-w-2xl">
             <h2 id="cap-title" className="font-hero text-4xl font-semibold leading-tight text-atmo-ivory lg:text-5xl">Everything you need to run your business.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">From your first storefront to your next hundred orders, Loumilab Orders brings your business together in one place.</p>
+            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">From your first storefront to your next hundred orders, Loumilab Sites brings your business together in one place.</p>
           </Reveal>
           <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
             {CAPS.map((c, i) => (
@@ -192,7 +192,7 @@ const Orders = () => {
             <Button size="lg" asChild className="rounded-full">
               <Link to={ORDERS_CTA.href} className="dot-action" onClick={() => trackCtaClick("pricing", ORDERS_CTA.variant)}>{ORDERS_CTA.label} <ArrowRight size={18} /></Link>
             </Button>
-            <Link to="/orders/pricing" className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">See how pricing works <ArrowRight size={15} /></Link>
+            <Link to="/sites/pricing" className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">See how pricing works <ArrowRight size={15} /></Link>
           </div>
         </div>
       </section>
@@ -240,7 +240,7 @@ const Orders = () => {
 <p className="self-center text-sm text-inverse-muted">
               Compare alternatives:{" "}
               {COMPETITORS.map((c, i) => (
-                <span key={c.slug}>{i > 0 && " · "}<Link to={`/orders/compare/${c.slug}`} className="font-semibold text-inverse underline-offset-4 hover:underline">{c.name}</Link></span>
+                <span key={c.slug}>{i > 0 && " · "}<Link to={`/sites/compare/${c.slug}`} className="font-semibold text-inverse underline-offset-4 hover:underline">{c.name}</Link></span>
               ))}
             </p>
           </Reveal>
@@ -248,11 +248,11 @@ const Orders = () => {
             Orders by Loumilab
           </p>
           <p className="mt-4 text-xs text-muted-foreground">
-            <Link to="/orders/local" className="underline underline-offset-4 hover:text-foreground">
+            <Link to="/sites/local" className="underline underline-offset-4 hover:text-foreground">
               Loumilab Local
             </Link>
             <span className="px-2">·</span>
-            <Link to="/orders/tools" className="underline underline-offset-4 hover:text-foreground">
+            <Link to="/sites/tools" className="underline underline-offset-4 hover:text-foreground">
               Free Business Tools
             </Link>
             <span className="px-2">·</span>

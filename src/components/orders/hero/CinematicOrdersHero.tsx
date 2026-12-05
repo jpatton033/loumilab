@@ -44,7 +44,7 @@ export default function CinematicOrdersHero({ children, controlsLabel = "backgro
   const st = (s: (typeof SCENES)[number]) => (tall ? s.stillTall : s.still);
 
   return (
-    <section ref={ref} aria-label="Loumilab Orders" data-page-hero
+    <section ref={ref} aria-label="Loumilab Sites" data-page-hero
       className="relative isolate -mt-16 flex min-h-[88svh] items-end overflow-hidden bg-ink text-inverse sm:min-h-[100svh] lg:-mt-20 lg:items-center">
       <div aria-hidden className="absolute inset-0 -z-10">
         {SCENES.map((s, k) => {

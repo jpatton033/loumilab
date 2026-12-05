@@ -119,7 +119,7 @@ export function Pathways({ runFrames }: { runFrames: Frame[] }) {
       {chapter(0, false, "Establish", "Establish your business.", "Your name, your domain, and email that matches — set up properly from day one.",
         [{ label: "Business Email", to: "/services/business-email" }, { label: "Domains", to: "/services/domains" }], <IdentityMorph />)}
       {chapter(1, false, "Run", "Less managing. More business.", "Your own storefront, orders and pickups in one place, so the day runs itself.",
-        [{ label: "Explore Orders", to: "/orders" }], <RtlSequence frames={runFrames} className="aspect-[4/3]" />)}
+        [{ label: "Explore Orders", to: "/sites" }], <RtlSequence frames={runFrames} className="aspect-[4/3]" />)}
       {chapter(2, false, "Improve", "Improve your business.", "Spreadsheets, notes, emails and invoices — drawn together into one simple process.",
         [{ label: "Workflow Optimization", to: "/services/workflow-optimization" }], <TasksConverge />)}
     </div>

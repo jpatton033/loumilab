@@ -46,6 +46,6 @@ export default function RequireMerchant({ children }: { children: ReactNode }) {
   if (decision === "loading") {
     return <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading your dashboard"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
   }
-  if (decision === "setup") return <Navigate replace to="/orders/get-started" />;
+  if (decision === "setup") return <Navigate replace to="/sites/get-started" />;
   return <>{children}</>;
 }

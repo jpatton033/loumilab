@@ -53,7 +53,7 @@ export const FeeAnnouncement = ({ showLink = true }: { showLink?: boolean }) => 
         {showLink && (
           <>
             {" "}
-            <Link to="/orders/pricing" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+            <Link to="/sites/pricing" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
               See how pricing works <ArrowRight size={14} aria-hidden />
             </Link>
           </>
@@ -203,7 +203,7 @@ const ProgressiveFees = () => {
           </ul>
           <p className="mt-3 text-muted-foreground">
             No Loumilab fee on tips or sales tax. Stripe processing is separate.{" "}
-            <Link to="/orders/pricing" className="font-medium text-primary hover:underline">See the full rate table</Link>
+            <Link to="/sites/pricing" className="font-medium text-primary hover:underline">See the full rate table</Link>
           </p>
         </details>
       )}

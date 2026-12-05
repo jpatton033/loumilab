@@ -33,7 +33,7 @@ const QuoteView = () => {
   return (
     <Layout>
       <SEOHead
-        title="Your Estimate — Loumilab Orders"
+        title="Your Estimate — Loumilab Sites"
         description="Review and approve your estimate."
         path={`/orders/quote/${token ?? ""}`}
         noindex

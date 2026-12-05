@@ -72,15 +72,15 @@ const LocalIndex = () => {
       <SEOHead
         title="Loumilab Local | Discover Local Food Businesses Near You"
         description="Discover home chefs, bakers, meal-prep cooks, caterers, food trucks and pop-ups near you on Loumilab Local. Free to browse, no account needed, order in a few taps."
-        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Local", path: "/orders/local" }]}
-        path="/orders/local"
+        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Local", path: "/sites/local" }]}
+        path="/sites/local"
         jsonLd={[
           {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Loumilab Orders", item: "https://loumilab.com/orders" },
-              { "@type": "ListItem", position: 2, name: "Loumilab Local", item: "https://loumilab.com/orders/local" },
+              { "@type": "ListItem", position: 1, name: "Loumilab Sites", item: "https://loumilab.com/sites" },
+              { "@type": "ListItem", position: 2, name: "Loumilab Local", item: "https://loumilab.com/sites/local" },
             ],
           },
           {
@@ -98,11 +98,11 @@ const LocalIndex = () => {
       />
 
       {/* Hero + search */}
-      <PageHero image={heroLocal} imageAlt="A neighborhood street of independent shops at golden hour" eyebrow="Loumilab Local" title="Discover what's cooking near you." lede="Find local chefs, bakers, meal-prep businesses, caterers and other independent food businesses in your community." links={[{ label: "Search", to: "#local-search" }, { label: "List your business — free", to: "/orders/local/join" }]} />
+      <PageHero image={heroLocal} imageAlt="A neighborhood street of independent shops at golden hour" eyebrow="Loumilab Local" title="Discover what's cooking near you." lede="Find local chefs, bakers, meal-prep businesses, caterers and other independent food businesses in your community." links={[{ label: "Search", to: "#local-search" }, { label: "List your business — free", to: "/sites/local/join" }]} />
       <section id="local-search" className="section-container scroll-mt-24 pt-12 pb-10 lg:pt-16">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-display text-lg font-semibold tracking-tight">Loumilab <span className="text-accent">Local</span></p>
-          <Link to="/orders/local/join" className="text-sm font-medium text-muted-foreground hover:text-foreground">List your business — free</Link>
+          <Link to="/sites/local/join" className="text-sm font-medium text-muted-foreground hover:text-foreground">List your business — free</Link>
         </div>
 
         <form
@@ -249,13 +249,13 @@ const LocalIndex = () => {
         <div className="section-dark rounded-[2rem] px-6 py-16 text-center sm:px-12 lg:py-20">
           <h2 className="mx-auto max-w-3xl font-hero text-4xl font-semibold tracking-tight sm:text-5xl">List your business on Loumilab Local. It's free.</h2>
           <p className="mx-auto mt-5 max-w-xl text-lg text-inverse-muted">
-            Get discovered by neighbours in a few minutes — no store or payment setup needed. Add online ordering with Loumilab Orders whenever you're ready.
+            Get discovered by neighbours in a few minutes — no store or payment setup needed. Add online ordering with Loumilab Sites whenever you're ready.
           </p>
           <Button asChild size="lg" className="mt-10 bg-accent text-accent-foreground hover:bg-accent/90">
-            <Link to="/orders/local/join" className="dot-action">List my business <ArrowRight size={16} /></Link>
+            <Link to="/sites/local/join" className="dot-action">List my business <ArrowRight size={16} /></Link>
           </Button>
         </div>
-        <p className="mt-6 text-center text-xs text-muted-foreground">Loumilab Local is part of <Link to="/orders" className="underline underline-offset-4">Loumilab Orders</Link>.</p>
+        <p className="mt-6 text-center text-xs text-muted-foreground">Loumilab Local is part of <Link to="/sites" className="underline underline-offset-4">Loumilab Sites</Link>.</p>
       </section>
     </Layout>
   );

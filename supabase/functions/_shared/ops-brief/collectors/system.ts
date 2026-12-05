@@ -62,7 +62,7 @@ export const systemCollector: Collector = {
       { name: "Database", state: dbState, note: dbNote },
       { name: "Authentication", state: "not_monitored", note: "No auth health signal connected" },
       {
-        name: "Loumilab Orders",
+        name: "Loumilab Sites",
         state: "not_monitored",
         note: "Customer checkout is not live yet — nothing to monitor",
       },

@@ -29,16 +29,19 @@ const LegalPage = ({ document, path, seoDescription }: Props) => {
       <section className="section-padding pt-16 lg:pt-20">
         <div className="section-container mx-auto max-w-3xl">
           <Link
-            to="/orders"
+            to="/sites"
             className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft size={14} /> Loumilab Orders
+            <ArrowLeft size={14} /> Loumilab Sites
           </Link>
 
           <Eyebrow className="mt-8 block">Legal</Eyebrow>
           <h1 className="mt-3 font-hero text-4xl font-semibold tracking-tight sm:text-5xl">{document.title}</h1>
           <p className="mt-4 text-sm text-muted-foreground">
             Effective {AGREEMENT_EFFECTIVE_DATE} · Last updated {AGREEMENT_LAST_UPDATED}
+          </p>
+          <p className="mt-2 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+            Loumilab Orders is now called Loumilab Sites. References to "Loumilab Orders" below mean Loumilab Sites; the terms themselves have not changed.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             Also read the{" "}
@@ -129,7 +132,7 @@ export const OrdersTerms = () => (
   <LegalPage
     document={ORDERS_TERMS}
     path={TERMS_PATH}
-    seoDescription="The terms and conditions that govern use of Loumilab Orders by merchants and customers."
+    seoDescription="The terms and conditions that govern use of Loumilab Sites by merchants and customers."
   />
 );
 
@@ -137,7 +140,7 @@ export const OrdersPrivacy = () => (
   <LegalPage
     document={ORDERS_PRIVACY}
     path={PRIVACY_PATH}
-    seoDescription="How Loumilab collects, uses, shares and protects personal information across Loumilab Orders."
+    seoDescription="How Loumilab collects, uses, shares and protects personal information across Loumilab Sites."
   />
 );
 

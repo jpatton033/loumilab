@@ -150,8 +150,8 @@ const AdminIndustries = () => {
   const setDraftField = (patch: Partial<Draft>) => setDraft((prev) => (prev ? { ...prev, ...patch } : prev));
 
   return (
-    <AdminShell title="Industries" description="Control which business types Loumilab Orders supports, and how each one is worded.">
-      <SEOHead title="Industries — Loumilab Admin" description="Manage Loumilab Orders industries." path="/admin/industries" noindex />
+    <AdminShell title="Industries" description="Control which business types Loumilab Sites supports, and how each one is worded.">
+      <SEOHead title="Industries — Loumilab Admin" description="Manage Loumilab Sites industries." path="/admin/industries" noindex />
 
       <div className="rounded-3xl border border-border bg-card shadow-[var(--shadow-soft)]">
         <Table>
