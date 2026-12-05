@@ -1,0 +1,1 @@
+- Sites website types live only in siteTypes.ts and merchants.site_type; they set starting points, never gate features — one source for type defaults.
