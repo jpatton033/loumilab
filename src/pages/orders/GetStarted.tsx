@@ -884,7 +884,7 @@ const GetStarted = () => {
                         <p className="mt-1 text-xs text-muted-foreground">
                           {p.platform_fee_bps == null
                             ? "Custom platform fee"
-                            : `+ ${formatFeeBps(p.platform_fee_bps)} Loumilab platform fee`}
+                            : "0% Loumilab platform fees"}
                         </p>
                       </button>
                     ))}

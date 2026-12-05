@@ -1,91 +1,88 @@
 import heroPricing from "@/assets/heroes/pricing.jpg";
-import { PageHero } from "@/components/brand/flow/Flow";
-import { ClosingCta } from "@/components/brand/flow/Flow";
+import { PageHero, ClosingCta } from "@/components/brand/flow/Flow";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import Layout from "@/components/Layout";
 import SEOHead from "@/components/SEOHead";
-import Eyebrow from "@/components/brand/Eyebrow";
 import PricingTable from "@/components/orders/PricingTable";
-import { FeeAnnouncement, FeeCalculator, FeeSaleExample, FeeExample, FeeTiersTable, useLiveFeeSchedule } from "@/components/orders/ProgressiveFees";
 import { pricingHeading } from "@/data/orders/pricing";
 import { ORDERS_CTA } from "@/data/orders/cta";
 import { trackCtaClick } from "@/lib/tracking";
+import { MODULE_PRICES } from "../../../supabase/functions/_shared/sitesPlans";
 
 const FAQ = [
-  ["Do lower rates apply to all of my sales?", "No. Each lower rate applies only to the additional eligible sales above that threshold. Sales already processed keep the rate they were charged."],
-  ["When do thresholds reset?", "On the 1st of every month, at midnight US Eastern time. Each month starts again at your plan's starting fee."],
-  ["Do I need to request the lower fee?", "No. Reductions apply automatically at checkout as your monthly sales grow."],
-  ["What happens with refunds?", "Fees already charged aren't recalculated. Refunded amounts are removed from your monthly sales total, which can affect the rate on later orders."],
-  ["Is the platform fee charged on tips or sales tax?", "Never. The Loumilab platform fee applies only to eligible merchandise sales."],
-  ["What about Stripe fees?", "Stripe charges its own card processing fees separately. They are not part of the Loumilab platform fee. Subscriptions and plan features stay the same."],
+  ["Does Loumilab take a percentage of my sales?", "No. Every plan has 0% Loumilab platform fees — on products, food orders, invoices and every other sale."],
+  ["What about Stripe fees?", "Stripe charges its own card processing fees, paid from your Stripe account. Loumilab doesn't add anything on top."],
+  ["Do tips go to me?", "Yes. Tips belong entirely to you, subject to Stripe's processing fees."],
+  ["Do product variants count as separate products?", "No. A shirt in five sizes and three colors counts as one product."],
+  ["Do cart, checkout and product pages count toward my page limit?", "No. Only pages you create yourself count."],
+  ["What if I go over my plan's limit?", "Nothing is deleted and your site stays online. You just can't add more until you upgrade or remove some."],
 ] as const;
 
-const OrdersPricing = () => {
-  const { tiers } = useLiveFeeSchedule();
-  return (
-    <Layout>
-      <SEOHead
-        title="Pricing | Loumilab Sites"
-        description="Loumilab Sites plans from $0/month. Your business grows, our fees shrink: platform fees decrease automatically on additional sales as monthly sales grow."
-        breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Sites", path: "/sites" }, { name: "Pricing", path: "/sites/pricing" }]}
-        path="/sites/pricing"
-        jsonLd={tiers ? {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-        } : undefined}
-      />
-      <PageHero image={heroPricing} imageAlt="Receipts, a brass calculator and a pencil on a travertine table" eyebrow={pricingHeading.eyebrow} title={tiers ? "Your business grows. Our fees shrink." : pricingHeading.title} lede={pricingHeading.subtitle} links={[{ label: "Plans", to: "#plans" }, { label: "Compare", to: "/sites/compare/square" }]} />
-      <section id="plans" className="section-container scroll-mt-24 pt-16 pb-12 lg:pt-24">
-        {tiers && <div><FeeAnnouncement showLink={false} /></div>}
-        <div className="mt-12"><PricingTable /></div>
-        <p className="mt-6 text-sm text-muted-foreground">{pricingHeading.footnote}</p>
-        <p className="mt-3 text-sm text-muted-foreground">Compare: <Link to="/sites/compare/square" className="font-semibold text-foreground hover:text-accent">vs. Square</Link> · <Link to="/sites/compare/shopify" className="font-semibold text-foreground hover:text-accent">vs. Shopify</Link> · <Link to="/sites/compare/toast" className="font-semibold text-foreground hover:text-accent">vs. Toast</Link></p>
-        <div className="mt-8"><FeeSaleExample /></div>
-      </section>
+const cents = (c: number | null) => (c == null ? "Separately priced" : c === 0 ? "Free" : `$${c / 100}/mo`);
 
-      {tiers && (
-        <>
-          <section className="section-container pb-12">
-            <h2 className="text-2xl font-semibold sm:text-3xl">How monthly thresholds work</h2>
-            <p className="mt-3 max-w-2xl text-muted-foreground">
-              These are progressive, marginal rates. Each portion of your monthly eligible sales is charged the rate for its band, so lower rates apply only to additional sales — never retroactively. Thresholds reset on the 1st of each month (Eastern). It's automatic; there's nothing to request.
-            </p>
-            <div className="mt-6 rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]"><FeeTiersTable tiers={tiers} /></div>
-            <div className="mt-6"><FeeExample tiers={tiers} /></div>
-          </section>
-          <section className="section-container pb-12">
-            <h2 className="text-2xl font-semibold sm:text-3xl">Estimate your monthly fees</h2>
-            <div className="mt-6"><FeeCalculator tiers={tiers} /></div>
-          </section>
-        </>
-      )}
+const OrdersPricing = () => (
+  <Layout>
+    <SEOHead
+      title="Pricing | Loumilab Sites"
+      description="Loumilab Sites: Free, Plus $15/month and Pro $29/month — with 0% Loumilab platform fees on every plan."
+      breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Sites", path: "/sites" }, { name: "Pricing", path: "/sites/pricing" }]}
+      path="/sites/pricing"
+      jsonLd={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      }}
+    />
+    <PageHero image={heroPricing} imageAlt="Receipts, a brass calculator and a pencil on a travertine table" eyebrow={pricingHeading.eyebrow} title={pricingHeading.title} lede={pricingHeading.subtitle} links={[{ label: "Plans", to: "#plans" }, { label: "Compare", to: "/sites/compare/square" }]} />
+    <section id="plans" className="section-container scroll-mt-24 pt-16 pb-12 lg:pt-24">
+      <PricingTable />
+      <p className="mt-6 text-sm text-muted-foreground">{pricingHeading.footnote}</p>
+      <p className="mt-3 text-sm text-muted-foreground">Compare: <Link to="/sites/compare/square" className="font-semibold text-foreground hover:text-accent">vs. Square</Link> · <Link to="/sites/compare/shopify" className="font-semibold text-foreground hover:text-accent">vs. Shopify</Link> · <Link to="/sites/compare/toast" className="font-semibold text-foreground hover:text-accent">vs. Toast</Link></p>
+    </section>
 
-      <section className="section-container pb-12">
-        <h2 className="text-2xl font-semibold sm:text-3xl">Loumilab fees and Stripe fees</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          The Loumilab platform fee is charged only on merchandise — never on tips or sales tax. Stripe, which securely processes card payments, charges its own processing fees separately. Monthly subscriptions and plan features are unchanged.
-        </p>
-      </section>
+    <section className="section-container pb-12">
+      <h2 className="text-2xl font-semibold sm:text-3xl">What you pay, and what you don't.</h2>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+        {[
+          ["Loumilab platform fees", "0% on every plan."],
+          ["Payment processing", "Charged by Stripe, paid from your Stripe account."],
+          ["Delivery and service charges", "Set by you, kept by you."],
+          ["Taxes and tips", "Collected for you. Tips are yours."],
+          ["Subscription", "Free, $15 or $29 per month."],
+          ["Business tools", "Optional. Many are free; paid tools are coming soon."],
+        ].map(([t, b]) => (
+          <li key={t} className="rounded-3xl border border-border bg-card p-5"><p className="font-semibold">{t}</p><p className="mt-1 text-sm text-muted-foreground">{b}</p></li>
+        ))}
+      </ul>
+    </section>
 
-      {tiers && (
-        <section className="section-container pb-12">
-          <h2 className="text-2xl font-semibold sm:text-3xl">Questions</h2>
-          <div className="mt-6 divide-y divide-border rounded-3xl border border-border bg-card">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="group p-5">
-                <summary className="cursor-pointer list-none font-medium">{q}</summary>
-                <p className="mt-2 text-muted-foreground">{a}</p>
-              </details>
-            ))}
+    <section className="section-container pb-12">
+      <h2 className="text-2xl font-semibold sm:text-3xl">Business tools.</h2>
+      <p className="mt-3 max-w-2xl text-muted-foreground">Add only what you need. Paid tools open one at a time as they're ready. Pro includes Advanced Commerce and Advanced Analytics.</p>
+      <div className="mt-6 divide-y divide-border rounded-3xl border border-border bg-card">
+        {MODULE_PRICES.map((m) => (
+          <div key={m.key} className="flex items-center justify-between p-4 text-sm">
+            <span className="font-medium">{m.name}</span>
+            <span className="text-muted-foreground">{m.monthlyPriceCents === 0 ? "Free" : m.forSale ? cents(m.monthlyPriceCents) : "Coming soon"}</span>
           </div>
-        </section>
-      )}
+        ))}
+      </div>
+    </section>
 
-      <ClosingCta tone="dark" title="Less managing. More business." lede={ORDERS_CTA.support} cta={{ label: ORDERS_CTA.label, to: ORDERS_CTA.href, onClick: () => trackCtaClick("pricing_page", ORDERS_CTA.variant) }} />
-    </Layout>
-  );
-};
+    <section className="section-container pb-12">
+      <h2 className="text-2xl font-semibold sm:text-3xl">Questions.</h2>
+      <div className="mt-6 divide-y divide-border rounded-3xl border border-border bg-card">
+        {FAQ.map(([q, a]) => (
+          <details key={q} className="group p-5">
+            <summary className="cursor-pointer list-none font-medium">{q}</summary>
+            <p className="mt-2 text-muted-foreground">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <ClosingCta tone="dark" title="Start with a website. Build a business." lede={ORDERS_CTA.support} cta={{ label: ORDERS_CTA.label, to: ORDERS_CTA.href, onClick: () => trackCtaClick("pricing_page", ORDERS_CTA.variant) }} />
+  </Layout>
+);
 
 export default OrdersPricing;

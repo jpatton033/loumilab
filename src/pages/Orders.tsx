@@ -12,7 +12,6 @@ import SEOHead from "@/components/SEOHead";
 import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
 import PricingTable from "@/components/orders/PricingTable";
-import { FeeAnnouncement } from "@/components/orders/ProgressiveFees";
 import { pricingHeading, pricingPlans } from "@/data/orders/pricing";
 import { COMPETITORS } from "@/data/orders/competitors";
 import { Glow } from "@/components/brand/atmosphere";
@@ -185,7 +184,7 @@ const Orders = () => {
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{pricingHeading.subtitle}</p>
           </Reveal>
           <PromoBanner surface="homepage" wrapperClassName="mt-8" />
-          <div className="mt-8"><FeeAnnouncement /></div>
+          <p className="mt-8 text-sm font-medium">0% Loumilab platform fees on every plan.</p>
           <div className="mt-12"><PricingTable /></div>
           <p className="mt-6 text-sm text-muted-foreground">The Loumilab fee is separate from card processing, which Stripe charges on each payment. {pricingHeading.footnote}</p>
           <div className="mt-8 flex flex-wrap items-center gap-6">

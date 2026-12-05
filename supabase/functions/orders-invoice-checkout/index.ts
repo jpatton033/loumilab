@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
         customer_email: email?.toLowerCase() ?? job?.customer_email ?? undefined,
         automatic_tax: { enabled: true },
         payment_intent_data: {
-          application_fee_amount: feeCents,
+          ...(feeCents > 0 ? { application_fee_amount: feeCents } : {}),
           metadata: { invoice_id: invoice.id, merchant_id: invoice.merchant_id },
         },
         metadata: { invoice_id: invoice.id, merchant_id: invoice.merchant_id, kind: "merchant_invoice" },

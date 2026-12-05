@@ -133,7 +133,13 @@ export interface OrderFee {
  * schedule (marginal tiers on this month's volume) when one is live, otherwise
  * the flat plan rate. A live promotion can only lower it.
  */
+/** Sites charges 0% Loumilab platform fees on every plan (since Dec 2026). */
+export const PLATFORM_FEES_ENABLED = false;
+
 export async function priceOrderFee(ctx: MerchantContext, merchandiseCents: number): Promise<OrderFee> {
+  if (!PLATFORM_FEES_ENABLED) {
+    return { feeCents: 0, baseFeeCents: 0, feeBps: 0, scheduleId: null, volumeStartCents: null, breakdown: null, reservationId: null };
+  }
   const flatBase = platformFeeCents(merchandiseCents, ctx.planFeeBps);
   const promoCents = ctx.merchantPromotionId ? platformFeeCents(merchandiseCents, ctx.feeBps) : null;
 

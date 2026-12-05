@@ -13,7 +13,7 @@ const OrdersCompare = () => {
   if (!c) return <Navigate to="/sites" replace />;
   const cta = { label: ORDERS_CTA.label, to: ORDERS_CTA.href, onClick: () => trackCtaClick(`compare-${c.slug}`, ORDERS_CTA.variant) };
   const faq = [
-    [`Is Loumilab Sites cheaper than ${c.name}?`, "The Starter plan is $0/month forever, and you only pay a platform fee on merchandise sales. Stripe card fees are separate."],
+    [`Is Loumilab Sites cheaper than ${c.name}?`, "The Free plan is $0/month forever with 0% Loumilab platform fees. Stripe card fees are separate."],
     [`Can I switch from ${c.name}?`, "Yes. Build and preview your new store before signing up, then publish when you're ready."],
     ["Is this comparison official?", `No. It's an independent comparison based on public information checked on ${CHECKED_ON}. Prices and features can change.`],
   ];
@@ -36,7 +36,7 @@ const OrdersCompare = () => {
       />
       <BenefitTrio items={[
         { title: "Free to start", body: "A $0 plan with no monthly fee, ever. Upgrade only when you need more." },
-        { title: "Fees that shrink", body: "Platform fees step down automatically as your monthly sales grow." },
+        { title: "0% platform fees", body: "Loumilab never takes a percentage of your sales, on any plan." },
         { title: "Built for local", body: "Pickup, delivery, bookings and calendar sync in one simple dashboard." },
       ]} />
       <section className="section-container py-12">

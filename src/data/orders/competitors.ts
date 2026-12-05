@@ -16,9 +16,9 @@ export const COMPARE_ROWS = [
 type Row = (typeof COMPARE_ROWS)[number];
 
 export const LOUMILAB: Record<Row, string> = {
-  "Monthly price": "Free plan, $0/month forever. Paid plans from $19/month.",
+  "Monthly price": "Free plan, $0/month forever. Plus $15/month, Pro $29/month.",
   Setup: "Build and preview your store before signing up. One shareable store link.",
-  "Platform fees": "Starts at 5% on merchandise only and steps down automatically as monthly sales grow. Never on tips or tax.",
+  "Platform fees": "0% Loumilab platform fees on every plan. Stripe card processing fees apply.",
   "Online ordering": "Pickup and delivery storefront built for food sellers, bakers, makers and service businesses.",
   Scheduling: "Booking and job scheduling included on every plan.",
   "Calendar sync": "Google Calendar and Outlook sync on every plan, plus Apple Calendar downloads.",

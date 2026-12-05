@@ -285,7 +285,7 @@ Deno.serve(async (req) => {
         customer_email: input.customer.email.toLowerCase(),
         automatic_tax: { enabled: true },
         payment_intent_data: {
-          application_fee_amount: feeCents,
+          ...(feeCents > 0 ? { application_fee_amount: feeCents } : {}),
           metadata: { order_id: order.id, merchant_id: store.merchant_id },
         },
         metadata: { order_id: order.id, merchant_id: store.merchant_id, kind: "storefront_order" },

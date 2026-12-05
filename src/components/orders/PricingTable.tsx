@@ -12,8 +12,6 @@ import {
   type OrdersPlan,
 } from "@/lib/orders/plans";
 import { cn } from "@/lib/utils";
-import { pct } from "@/lib/orders/feeSchedule";
-import { useLiveFeeSchedule } from "@/components/orders/ProgressiveFees";
 
 /**
  * Public pricing table. Every value is read from the database so Super Admin
@@ -87,10 +85,8 @@ const PricingTable = () => {
 const PlanCard = ({ plan, annual, delay }: { plan: OrdersPlan; annual: boolean; delay: number }) => {
   const featured = Boolean(plan.badge);
   const saving = annual ? annualSavingLabel(plan) : null;
-  const { tiers } = useLiveFeeSchedule();
-  const startBps = tiers?.rates?.[plan.slug]?.[0];
   const period = planPeriodLabel(plan, annual);
-  const features = plan.features.filter((f) => startBps == null || !/platform fee/i.test(f));
+  const features = plan.features.filter((f) => !/platform fee/i.test(f));
 
   return (
     <Reveal
@@ -114,7 +110,7 @@ const PlanCard = ({ plan, annual, delay }: { plan: OrdersPlan; annual: boolean; 
         {period && <span className="ml-1.5 text-base font-medium text-muted-foreground">{period}</span>}
       </p>
       <p className="mt-2 min-h-5 text-sm text-muted-foreground">
-        {startBps != null ? `Platform fee from ${pct(startBps)}, lower as sales grow` : plan.fee_label}
+        0% Loumilab platform fees
       </p>
       {saving && <p className="mt-1 text-xs font-medium text-accent">{saving}</p>}
 

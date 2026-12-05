@@ -26,21 +26,21 @@ export interface PricingPlan {
 
 export const pricingHeading = {
   eyebrow: "Pricing",
-  title: "Start free, grow into it, or build something custom.",
+  title: "Start free. Grow on your terms.",
   subtitle:
-    "Every plan includes a real storefront, online payments, pickup and delivery. You pay a Loumilab platform fee on the merchandise subtotal — never on tips or sales tax.",
+    "Every plan includes a real website, online payments, pickup and delivery — with 0% Loumilab platform fees. Pay only for the plan and tools you choose.",
   footnote:
-    "Platform fees apply to the discounted merchandise subtotal. Payment processing fees are billed separately. Payments securely powered by Stripe.",
+    "Loumilab takes no percentage of your sales. Stripe card processing fees still apply and are paid from your Stripe account. Payments securely powered by Stripe.",
 };
 
 export const pricingPlans: PricingPlan[] = [
   {
     id: "launch",
-    name: "Launch",
+    name: "Free",
     positioning: "Start Selling",
     price: "$0",
     period: "to start",
-    transactionFee: "+ 5% Loumilab platform fee",
+    transactionFee: "0% Loumilab platform fees",
     description: "Everything you need to publish a real storefront and start taking paid orders.",
     features: [
       "Unlimited menu & product listings",
@@ -57,9 +57,9 @@ export const pricingPlans: PricingPlan[] = [
     id: "starter",
     name: "Starter",
     positioning: "Run Your Business",
-    price: "$19",
+    price: "$15",
     period: "per month",
-    transactionFee: "+ 3.9% Loumilab platform fee",
+    transactionFee: "0% Loumilab platform fees",
     description: "For sellers taking orders every week who need scheduling, promotions and better reporting.",
     features: [
       "Everything in Launch",
@@ -76,9 +76,9 @@ export const pricingPlans: PricingPlan[] = [
     id: "business",
     name: "Business",
     positioning: "Grow Your Business",
-    price: "$49",
+    price: "$29",
     period: "per month",
-    transactionFee: "+ 2.9% Loumilab platform fee",
+    transactionFee: "0% Loumilab platform fees",
     description: "For growing operations that need staff accounts, deep analytics and full storefront control.",
     features: [
       "Everything in Starter",
