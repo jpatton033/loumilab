@@ -65,6 +65,8 @@ import StoreLink from "@/components/orders/StoreLink";
 import PublishStoreButton from "@/components/orders/PublishStoreButton";
 import { storePath } from "@/lib/orders/setup";
 import { useMerchantSetup } from "@/lib/orders/setup";
+import { useMerchantModules } from "@/lib/sites/useModules";
+import { activeTools } from "@/lib/sites/modules";
 import MerchantPromoCard from "@/components/orders/MerchantPromoCard";
 import FeeProgressCard from "@/components/orders/FeeProgressCard";
 import HelpDrawer from "@/components/orders/HelpDrawer";
@@ -115,7 +117,9 @@ const Dashboard = () => {
   const industrySlug = merchant?.industry_slug ?? previewIndustry;
   const industry = findIndustry(industries, industrySlug);
   const terms = resolveTerms(industry);
-  const modules = resolveModules(industry);
+  const { data: siteMods } = useMerchantModules(merchant?.id);
+  // Demo/preview (no merchant) and loading keep the full industry tool set.
+  const modules = merchant && siteMods ? activeTools(resolveModules(industry), siteMods.state) : resolveModules(industry);
   const workflow = resolveWorkflow(industry);
 
   const plan = plans?.find((p) => p.slug === (merchant?.plan_slug ?? "launch")) ?? null;
@@ -185,7 +189,7 @@ const Dashboard = () => {
   }, [liveFilters, liveFilter]);
 
   useEffect(() => {
-    if (activeModule !== "messages" && !modules.includes(activeModule)) setActiveModule(modules[0]);
+    if (activeModule !== "messages" && !modules.includes(activeModule)) setActiveModule(modules[0] ?? "messages");
   }, [industrySlug]);
 
   useEffect(() => {
@@ -284,6 +288,11 @@ const Dashboard = () => {
               {merchant && setup?.slug && (
                 <Button asChild size="lg" className="rounded-full">
                   <Link to="/sites/dashboard/website"><Palette size={15} /> Website builder</Link>
+                </Button>
+              )}
+              {merchant && (
+                <Button asChild variant="outline" size="lg" className="rounded-full">
+                  <Link to="/sites/dashboard/modules">Modules</Link>
                 </Button>
               )}
               {merchant && <HelpDrawer merchantId={merchant.id} />}

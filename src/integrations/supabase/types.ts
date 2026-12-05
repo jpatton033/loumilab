@@ -2813,6 +2813,55 @@ export type Database = {
           },
         ]
       }
+      merchant_modules: {
+        Row: {
+          admin_locked: boolean
+          enabled: boolean
+          id: string
+          merchant_id: string
+          module_key: string
+          settings: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_locked?: boolean
+          enabled?: boolean
+          id?: string
+          merchant_id: string
+          module_key: string
+          settings?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          admin_locked?: boolean
+          enabled?: boolean
+          id?: string
+          merchant_id?: string
+          module_key?: string
+          settings?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_modules_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchant_modules_module_key_fkey"
+            columns: ["module_key"]
+            isOneToOne: false
+            referencedRelation: "sites_module_catalog"
+            referencedColumns: ["module_key"]
+          },
+        ]
+      }
       merchant_products: {
         Row: {
           availability: string
@@ -6078,6 +6127,67 @@ export type Database = {
         }
         Relationships: []
       }
+      sites_module_catalog: {
+        Row: {
+          module_key: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          module_key: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          module_key?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sites_module_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          by_staff: boolean
+          created_at: string
+          id: string
+          merchant_id: string | null
+          module_key: string
+          reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          by_staff?: boolean
+          created_at?: string
+          id?: string
+          merchant_id?: string | null
+          module_key: string
+          reason?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          by_staff?: boolean
+          created_at?: string
+          id?: string
+          merchant_id?: string | null
+          module_key?: string
+          reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sites_module_events_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spaces_apps: {
         Row: {
           built_with: string
@@ -7252,6 +7362,41 @@ export type Database = {
         Args: { _email: string; _grant: boolean }
         Returns: boolean
       }
+      sites_admin_module_usage: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          enabled_count: number
+          module_key: string
+          status: string
+        }[]
+      }
+      sites_admin_set_catalog: {
+        Args: { _module: string; _status: string }
+        Returns: undefined
+      }
+      sites_admin_set_module: {
+        Args: {
+          _enabled: boolean
+          _merchant: string
+          _module: string
+          _reason: string
+        }
+        Returns: undefined
+      }
+      sites_my_module_history: {
+        Args: { _merchant: string }
+        Returns: {
+          action: string
+          by_staff: boolean
+          created_at: string
+          module_key: string
+          reason: string
+        }[]
+      }
+      sites_set_module: {
+        Args: { _enabled: boolean; _merchant: string; _module: string }
+        Returns: undefined
+      }
       spaces_accept_invite: { Args: { _token: string }; Returns: string }
       spaces_admin_projects: {
         Args: Record<PropertyKey, never>
@@ -7419,7 +7564,9 @@ export type Database = {
         Args: { _profile_id: string; _reason?: string }
         Returns: undefined
       }
-      validate_storefront_design: { Args: { _d: Json }; Returns: undefined }
+      validate_storefront_design:
+        | { Args: { _d: Json }; Returns: undefined }
+        | { Args: { _d: Json; _sells: boolean }; Returns: undefined }
     }
     Enums: {
       admin_role:

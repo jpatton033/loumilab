@@ -1,2 +1,3 @@
 - Sites website types live only in siteTypes.ts and merchants.site_type; they set starting points, never gate features — one source for type defaults.
 - Sites themes live only in builder/themes.ts (theme.layout + applySiteTheme, which never changes section content); new section/theme values must also be added to the DB validate_storefront_design allowlist — client and server checks stay identical.
+- Sites modules: registry only in src/lib/sites/modules.ts; on/off state in merchant_modules written only via sites_set_module/sites_admin_set_module RPCs (dependencies re-checked server-side), history in append-only sites_module_events; products section required only while a selling module is on — one source for capabilities and a provable audit trail.

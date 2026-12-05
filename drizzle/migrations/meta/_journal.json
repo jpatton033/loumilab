@@ -323,6 +323,13 @@
       "when": 1796490215298,
       "tag": "0045_sites_themes_and_sections",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796490698462,
+      "tag": "0046_sites_modules",
+      "breakpoints": true
     }
   ]
 }

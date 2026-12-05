@@ -6,3 +6,5 @@
 - [ ] Phase 3b: multiple pages per site (About, Menu, Contact, policies) — needs schema v2 + storefront routing
 - [ ] Phase 4: retail selling (needs its own plan)
 - [ ] Phase 5: domains (needs its own plan)
+- [x] Modules Stage 1: module registry, on/off with dependencies, adaptive dashboard, website-only publishing, admin controls, audit
+- [ ] Modules later stages: pages, CRM, appointments, retail commerce, invoicing upgrade, analytics, marketing/automation, documents/security, domains (each needs its own plan)

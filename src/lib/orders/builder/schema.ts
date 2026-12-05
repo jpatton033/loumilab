@@ -112,15 +112,18 @@ export const designSchema = z.object({
   version: z.literal(SCHEMA_VERSION),
   template: z.string().max(40),
   theme: themeSchema,
-  sections: z.array(sectionSchema).max(40)
-    .refine((s) => s.some((x) => x.type === "products" && !x.hidden), "Keep a visible products section so customers can order."),
+  sections: z.array(sectionSchema).max(40),
 });
+
+const sellingDesignSchema = designSchema.refine((d) => d.sections.some((x) => x.type === "products" && !x.hidden), "Keep a visible products section so customers can order.");
 
 export type SectionStyle = z.infer<typeof sectionStyleSchema>;
 export type Section = z.infer<typeof sectionSchema>;
 export type Theme = z.infer<typeof themeSchema>;
 export type Design = z.infer<typeof designSchema>;
 
-export const validateDesign = (d: unknown) => designSchema.safeParse(d);
+/** A products section is required only while a selling module (Commerce, Food & Ordering) is on. */
+export const validateDesign = (d: unknown, opts: { sells?: boolean } = {}) =>
+  (opts.sells === false ? designSchema : sellingDesignSchema).safeParse(d);
 
 export const newSectionId = (type: SectionType) => `${type}-${Math.random().toString(36).slice(2, 8)}`;

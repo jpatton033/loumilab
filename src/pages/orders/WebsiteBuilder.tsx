@@ -11,6 +11,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyMerchant } from "@/lib/orders/commerce";
+import { useMerchantModules } from "@/lib/sites/useModules";
+import { sellsAnything } from "@/lib/sites/modules";
 import { usePublicPlans } from "@/lib/orders/plans";
 import { resolveEntitlements } from "@/lib/orders/entitlements";
 import { formatCents } from "@/lib/orders/storefront";
@@ -53,9 +55,9 @@ const useBuilderStore = (merchantId?: string) =>
     },
   });
 
-const SortRow = ({ s, selected, caps, onSelect, onToggle, onDelete }: { s: Section; selected: boolean; caps: { arrange: boolean }; onSelect: () => void; onToggle: () => void; onDelete: () => void }) => {
+const SortRow = ({ s, selected, caps, onSelect, onToggle, onDelete, sells = true }: { sells?: boolean; s: Section; selected: boolean; caps: { arrange: boolean }; onSelect: () => void; onToggle: () => void; onDelete: () => void }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: s.id, disabled: !caps.arrange });
-  const locked = LOCKED_SECTIONS.includes(s.type);
+  const locked = sells && LOCKED_SECTIONS.includes(s.type);
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`flex items-center gap-1 rounded-xl border px-2 ${selected ? "border-foreground bg-secondary" : "border-border"} ${isDragging ? "z-10 shadow-lg" : ""}`}>
@@ -73,6 +75,9 @@ const SortRow = ({ s, selected, caps, onSelect, onToggle, onDelete }: { s: Secti
 
 const WebsiteBuilder = () => {
   const { data: merchant, isLoading: merchantLoading } = useMyMerchant();
+  const { data: mods } = useMerchantModules(merchant?.id);
+  // Until modules load, keep the stricter rule (products required).
+  const sells = mods ? sellsAnything(mods.state) : true;
   const { data: plans } = usePublicPlans();
   const plan = plans?.find((p) => p.slug === (merchant?.plan_slug ?? "launch")) ?? null;
   const caps = builderCaps(resolveEntitlements(plan)["customization.level"]);
@@ -96,7 +101,7 @@ const WebsiteBuilder = () => {
   useEffect(() => {
     if (design || !store || rowLoading) return;
     exists.current = !!row;
-    const parsed = row ? validateDesign(row.draft) : null;
+    const parsed = row ? validateDesign(row.draft, { sells: false }) : null;
     if (parsed?.success) { setDesign(parsed.data); return; }
     const pending = getPendingTemplate();
     const base = legacyToDesign({ ...store, industry_slug: merchant?.industry_slug }, pending);
@@ -117,7 +122,7 @@ const WebsiteBuilder = () => {
   useEffect(() => {
     if (!design || !store || saveState !== "unsaved") return;
     const t = window.setTimeout(async () => {
-      const v = validateDesign(design);
+      const v = validateDesign(design, { sells });
       if (!v.success) { setSaveState("error"); return; }
       setSaveState("saving");
       try { await saveDraft(store.id, store.merchant_id, design, exists.current); exists.current = true; setSaveState("saved"); }
@@ -163,7 +168,7 @@ const WebsiteBuilder = () => {
 
   const onPublish = async () => {
     if (!design) return;
-    const v = validateDesign(design);
+    const v = validateDesign(design, { sells });
     if (!v.success) { toast.error(v.error.issues[0]?.message ?? "Something in your design needs attention."); return; }
     try {
       if (saveState !== "saved") { await saveDraft(store!.id, store!.merchant_id, design, exists.current); exists.current = true; setSaveState("saved"); }
@@ -177,7 +182,7 @@ const WebsiteBuilder = () => {
     try {
       await restore.mutateAsync(version);
       const { data } = await refetch(); await refetchVersions();
-      const parsed = validateDesign(data?.draft);
+      const parsed = validateDesign(data?.draft, { sells: false });
       if (parsed.success) { setDesign(parsed.data); setPast([]); setFuture([]); setSaveState("saved"); }
       toast.success(`Restored version ${version}`, { description: "It's live again." });
     } catch (err) { toast.error(err instanceof Error ? err.message : "Couldn't restore"); }
@@ -200,7 +205,7 @@ const WebsiteBuilder = () => {
   }, [products]);
 
   const selectedSection = design?.sections.find((s) => s.id === selected) ?? null;
-  const addable = useMemo(() => SECTION_TYPES.filter((t) => !LOCKED_SECTIONS.includes(t) && (!["header", "footer"].includes(t) || !design?.sections.some((s) => s.type === t))), [design]);
+  const addable = useMemo(() => SECTION_TYPES.filter((t) => (!LOCKED_SECTIONS.includes(t) || (!sells && !design?.sections.some((s) => s.type === t))) && (!["header", "footer"].includes(t) || !design?.sections.some((s) => s.type === t))), [design]);
 
   if (merchantLoading || storeLoading || (store && !design)) {
     return <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">Opening your website…</div>;
@@ -228,7 +233,7 @@ const WebsiteBuilder = () => {
           <SortableContext items={design.sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
             <ul className="space-y-2">
               {design.sections.map((s) => (
-                <SortRow key={s.id} s={s} caps={caps} selected={selected === s.id}
+                <SortRow sells={sells} key={s.id} s={s} caps={caps} selected={selected === s.id}
                   onSelect={() => { setSelected(s.id); setMobileTab("edit"); }}
                   onToggle={() => updateSection({ ...s, hidden: !s.hidden })}
                   onDelete={() => { commit({ ...design, sections: design.sections.filter((x) => x.id !== s.id) }); if (selected === s.id) setSelected(null); }} />

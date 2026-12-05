@@ -92,6 +92,7 @@ export const adminNav: AdminNavGroup[] = [
       { title: "Plans & Fees", url: "/admin/plans", icon: Tags },
       { title: "Promotions", url: "/admin/promotions", icon: BadgePercent },
       { title: "Industries", url: "/admin/industries", icon: Store },
+      { title: "Sites · Modules", url: "/admin/sites-modules", icon: LayoutDashboard },
       { title: "Custom Projects", url: "/admin/custom-projects", icon: Wrench },
       { title: "Local Importer", url: "/admin/local-importer", icon: MapPinned },
       { title: "Spaces · Official projects", url: "/admin/spaces-official", icon: BadgeCheck },
