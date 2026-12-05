@@ -71,7 +71,7 @@ const Orders = () => {
       {/* 1 · Hero */}
       <CinematicOrdersHero>
         <p className="mb-6 text-xs font-semibold uppercase tracking-[0.16em] text-inverse/75">Loumilab Sites</p>
-        <h1 className="font-hero text-5xl font-semibold leading-[1.02] tracking-tight text-inverse sm:text-6xl lg:text-7xl">Your corner of the internet.</h1>
+        <h1 className="font-hero text-5xl font-semibold leading-[1.02] tracking-tight text-inverse sm:text-6xl lg:text-7xl">Free to start. Built to grow.</h1>
         <p className="mt-6 max-w-lg text-lg leading-relaxed text-inverse/85">Create a website. Open a store. Showcase your work. Build a business. Make it yours.</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
           <Button size="lg" asChild className="bg-background text-foreground hover:bg-background/90"><Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("hero", ORDERS_CTA.variant)}>{ORDERS_CTA.label}</Link></Button>
