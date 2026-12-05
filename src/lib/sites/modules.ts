@@ -25,7 +25,7 @@ export const SITES_MODULES: SitesModule[] = [
   { key: "food", name: "Food & Ordering", summary: "Menus, scheduled ordering, pickup and delivery, tipping and prep summaries.", dependsOn: ["commerce"], tools: ["orders", "menu", "payments"], sells: true },
   { key: "invoicing", name: "Invoicing & Estimates", summary: "Services, job requests, estimates, invoices, deposits and payment links.", dependsOn: [], tools: ["jobs", "services", "schedule", "estimates"], sells: false },
   { key: "analytics", name: "Analytics", summary: "Visits, sales and activity for the modules you use.", dependsOn: [], tools: ["analytics"], sells: false },
-  { key: "crm", name: "Customer Management", summary: "One customer record with notes, tags, history and pipelines.", dependsOn: [], tools: [], sells: false },
+  { key: "crm", name: "Customer Management", summary: "One customer list with tags, notes, history, import, export and merging.", dependsOn: [], tools: [], sells: false },
   { key: "appointments", name: "Appointments", summary: "Booking calendars, availability, reminders and optional deposits.", dependsOn: [], tools: [], sells: false },
   { key: "marketing", name: "Marketing", summary: "Email campaigns, signup forms and promotions with consent built in.", dependsOn: ["crm"], tools: [], sells: false },
   { key: "automation", name: "Workflow Automation", summary: "When something happens, do the next step automatically.", dependsOn: [], tools: [], sells: false },

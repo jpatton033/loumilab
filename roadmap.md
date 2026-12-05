@@ -7,4 +7,5 @@
 - [ ] Phase 4: retail selling (needs its own plan)
 - [ ] Phase 5: domains (needs its own plan)
 - [x] Modules Stage 1: module registry, on/off with dependencies, adaptive dashboard, website-only publishing, admin controls, audit
-- [ ] Modules later stages: CRM, appointments, retail commerce, invoicing upgrade, analytics, marketing/automation, documents/security, domains (each needs its own plan)
+- [x] Modules Customer Management: one customer list (auto-linked from orders/jobs), tags, notes, timeline, CSV import/export, duplicate merging
+- [ ] Modules later stages: appointments, retail commerce, invoicing upgrade, analytics, marketing/automation, documents/security, domains (each needs its own plan)

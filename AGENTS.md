@@ -39,3 +39,4 @@
 - Orders designs: storefront_designs + immutable versions, validated client+server; publish/restore via RPCs — script-free
 - Orders showcase, public preview and builder share builder/schema.ts + SiteRenderer; presets/sample sites only in builder/presets.ts — visitors' designs stay publishable.
 - Sites (ex-Orders) pages live under /sites; old /orders paths forward via LegacyOrdersRedirect; store/receipt/quote/invoice/sign-in/legal stay on /orders — keeps old links and payment returns working.
+- Sites customers: one merchant_customers record per person (matched by normalized email, else phone) linked from orders/jobs only by crm_* DB triggers; merges/import/timeline only via crm_* RPCs, merged rows kept with merged_into — no duplicate customer stores per module.

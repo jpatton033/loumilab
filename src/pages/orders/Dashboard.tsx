@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Palette, RefreshCw } from "lucide-react";
 import Layout from "@/components/Layout";
@@ -66,6 +66,7 @@ import PublishStoreButton from "@/components/orders/PublishStoreButton";
 import { storePath } from "@/lib/orders/setup";
 import { useMerchantSetup } from "@/lib/orders/setup";
 import { useMerchantModules } from "@/lib/sites/useModules";
+const CustomersPanel = lazy(() => import("@/components/sites/CustomersPanel"));
 import { activeTools } from "@/lib/sites/modules";
 import MerchantPromoCard from "@/components/orders/MerchantPromoCard";
 import FeeProgressCard from "@/components/orders/FeeProgressCard";
@@ -705,20 +706,28 @@ const Dashboard = () => {
             )}
 
             {activeModule === "customers" && (
-              <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8">
-                <p className="font-display font-semibold">{terms.customer}s</p>
-                {isEnabled(entitlements, "customer_insights.enabled") ? (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Contact details, history and repeat-visit insight for every {terms.customer.toLowerCase()}.
-                  </p>
-                ) : (
+              !isEnabled(entitlements, "customer_insights.enabled") ? (
+                <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8">
+                  <p className="font-display font-semibold">{terms.customer}s</p>
                   <LockedFeature
                     className="mt-5"
                     entitlement="customer_insights.enabled"
                     description="See repeat customers, lifetime value and who to follow up with."
                   />
-                )}
-              </div>
+                </div>
+              ) : siteMods?.state.crm && merchant ? (
+                <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+                  <CustomersPanel merchantId={merchant.id} label={terms.customer} />
+                </Suspense>
+              ) : (
+                <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8">
+                  <p className="font-display font-semibold">{terms.customer}s</p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Customers from your orders and job requests are saved automatically. Turn on Customer Management to see them in one list with tags, notes, history, import, export and merging.
+                  </p>
+                  <Button asChild size="sm" className="mt-4"><Link to="/sites/dashboard/modules">Open Modules</Link></Button>
+                </div>
+              )
             )}
 
             {activeModule === "payments" && (

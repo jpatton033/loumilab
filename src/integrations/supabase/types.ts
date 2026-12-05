@@ -2412,39 +2412,159 @@ export type Database = {
           },
         ]
       }
+      merchant_customer_merges: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          id: string
+          kept_id: string
+          merchant_id: string
+          merged_id: string
+          merged_snapshot: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kept_id: string
+          merchant_id: string
+          merged_id: string
+          merged_snapshot: NonNullable<Json>
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kept_id?: string
+          merchant_id?: string
+          merged_id?: string
+          merged_snapshot?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_customer_merges_kept_id_fkey"
+            columns: ["kept_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchant_customer_merges_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchant_customer_merges_merged_id_fkey"
+            columns: ["merged_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      merchant_customer_notes: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          customer_id: string
+          id: string
+          merchant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          customer_id: string
+          id?: string
+          merchant_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          customer_id?: string
+          id?: string
+          merchant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_customer_notes_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchant_customer_notes_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       merchant_customers: {
         Row: {
           address: string | null
+          archived_at: string | null
           created_at: string
           email: string | null
+          email_norm: string | null
           id: string
+          last_activity_at: string | null
           merchant_id: string
+          merged_into: string | null
           name: string
           notes: string | null
           phone: string | null
+          phone_norm: string | null
+          source: string
+          tags: string[]
+          total_spent_cents: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           address?: string | null
+          archived_at?: string | null
           created_at?: string
           email?: string | null
+          email_norm?: string | null
           id?: string
+          last_activity_at?: string | null
           merchant_id: string
+          merged_into?: string | null
           name: string
           notes?: string | null
           phone?: string | null
+          phone_norm?: string | null
+          source?: string
+          tags?: string[]
+          total_spent_cents?: number
           updated_at?: string
         }
         Update: {
           address?: string | null
+          archived_at?: string | null
           created_at?: string
           email?: string | null
+          email_norm?: string | null
           id?: string
+          last_activity_at?: string | null
           merchant_id?: string
+          merged_into?: string | null
           name?: string
           notes?: string | null
           phone?: string | null
+          phone_norm?: string | null
+          source?: string
+          tags?: string[]
+          total_spent_cents?: number
           updated_at?: string
         }
         Relationships: [
@@ -2453,6 +2573,13 @@ export type Database = {
             columns: ["merchant_id"]
             isOneToOne: false
             referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchant_customers_merged_into_fkey"
+            columns: ["merged_into"]
+            isOneToOne: false
+            referencedRelation: "merchant_customers"
             referencedColumns: ["id"]
           },
         ]
@@ -3901,6 +4028,7 @@ export type Database = {
           currency: string
           customer_email: string
           customer_fee_cents: number
+          customer_id: string | null
           customer_name: string
           customer_notes: string | null
           customer_phone: string | null
@@ -3947,6 +4075,7 @@ export type Database = {
           currency?: string
           customer_email: string
           customer_fee_cents?: number
+          customer_id?: string | null
           customer_name: string
           customer_notes?: string | null
           customer_phone?: string | null
@@ -3991,6 +4120,7 @@ export type Database = {
           currency?: string
           customer_email?: string
           customer_fee_cents?: number
+          customer_id?: string | null
           customer_name?: string
           customer_notes?: string | null
           customer_phone?: string | null
@@ -4031,6 +4161,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_customers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_merchant_id_fkey"
             columns: ["merchant_id"]
@@ -7052,6 +7189,47 @@ export type Database = {
       }
       create_custom_project_upload_slot: {
         Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      crm_customer_timeline: {
+        Args: { _customer: string }
+        Returns: {
+          amount_cents: number
+          kind: string
+          label: string
+          occurred_at: string
+          ref_id: string
+          status: string
+        }[]
+      }
+      crm_duplicate_candidates: {
+        Args: { _merchant: string }
+        Returns: {
+          a_id: string
+          b_id: string
+          reason: string
+        }[]
+      }
+      crm_import_customers: {
+        Args: { _merchant: string; _rows: Json }
+        Returns: Json
+      }
+      crm_merge_customers: {
+        Args: { _keep: string; _merge: string }
+        Returns: undefined
+      }
+      crm_norm_email: { Args: { _e: string }; Returns: string }
+      crm_norm_phone: { Args: { _p: string }; Returns: string }
+      crm_refresh_stats: { Args: { _c: string }; Returns: undefined }
+      crm_upsert_customer: {
+        Args: {
+          _address: string
+          _email: string
+          _merchant: string
+          _name: string
+          _phone: string
+          _source: string
+        }
         Returns: string
       }
       decide_local_claim: {
