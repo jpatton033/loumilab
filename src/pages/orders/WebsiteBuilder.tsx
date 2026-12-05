@@ -23,6 +23,7 @@ import { defaultSection, legacyToDesign } from "@/lib/orders/builder/templates";
 import { applyStoreDetails, takePendingDesign } from "@/lib/orders/builder/presets";
 import { clearPendingTemplate, getPendingTemplate, saveDraft, useDesignVersions, usePublishDesign, useRestoreDesign, useStorefrontDesign } from "@/lib/orders/builder/queries";
 import SiteRenderer, { siteCardStyle } from "@/components/orders/builder/SiteRenderer";
+import PagesPanel from "@/components/orders/builder/PagesPanel";
 import { SectionSettings, ThemeSettings } from "@/components/orders/builder/SettingsPanel";
 
 /** Key-order-independent JSON, since the database reorders object keys. */
@@ -92,6 +93,8 @@ const WebsiteBuilder = () => {
   const [past, setPast] = useState<Design[]>([]);
   const [future, setFuture] = useState<Design[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
+  /** Page being edited; null = Home. */
+  const [pageId, setPageId] = useState<string | null>(null);
   const [viewport, setViewport] = useState<Viewport>("desktop");
   const [mobileTab, setMobileTab] = useState<"sections" | "edit" | "preview">("preview");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "unsaved" | "error">("saved");
@@ -147,21 +150,32 @@ const WebsiteBuilder = () => {
   });
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+  const curPage = design?.pages?.find((p) => p.id === pageId) ?? null;
+  const curSections: Section[] = curPage ? curPage.sections : design?.sections ?? [];
+  const withSections = (d: Design, sections: Section[]): Design =>
+    curPage ? { ...d, pages: (d.pages ?? []).map((p) => (p.id === curPage.id ? { ...p, sections } : p)) } : { ...d, sections };
+  const selectPage = (id: string | null) => { setPageId(id); setSelected(null); };
+
   const onDragEnd = (e: DragEndEvent) => {
     if (!design || !e.over || e.active.id === e.over.id) return;
-    const from = design.sections.findIndex((s) => s.id === e.active.id);
-    const to = design.sections.findIndex((s) => s.id === e.over!.id);
-    commit({ ...design, sections: arrayMove(design.sections, from, to) });
+    const from = curSections.findIndex((s) => s.id === e.active.id);
+    const to = curSections.findIndex((s) => s.id === e.over!.id);
+    commit(withSections(design, arrayMove(curSections, from, to)));
   };
 
-  const updateSection = (s: Section) => design && commit({ ...design, sections: design.sections.map((x) => (x.id === s.id ? s : x)) });
+  const updateSection = (s: Section) => {
+    if (!design) return;
+    // Header, announcement and footer live on Home and are shared by every page.
+    if (curPage && !curPage.sections.some((x) => x.id === s.id)) { commit({ ...design, sections: design.sections.map((x) => (x.id === s.id ? s : x)) }); return; }
+    commit(withSections(design, curSections.map((x) => (x.id === s.id ? s : x))));
+  };
   const addSection = (type: SectionType) => {
     if (!design) return;
     const s = defaultSection(type);
-    const footerAt = design.sections.findIndex((x) => x.type === "footer");
-    const sections = [...design.sections];
+    const footerAt = curSections.findIndex((x) => x.type === "footer");
+    const sections = [...curSections];
     sections.splice(footerAt === -1 ? sections.length : footerAt, 0, s);
-    commit({ ...design, sections });
+    commit(withSections(design, sections));
     setSelected(s.id);
     setMobileTab("edit");
   };
@@ -204,8 +218,10 @@ const WebsiteBuilder = () => {
     );
   }, [products]);
 
-  const selectedSection = design?.sections.find((s) => s.id === selected) ?? null;
-  const addable = useMemo(() => SECTION_TYPES.filter((t) => (!LOCKED_SECTIONS.includes(t) || (!sells && !design?.sections.some((s) => s.type === t))) && (!["header", "footer"].includes(t) || !design?.sections.some((s) => s.type === t))), [design]);
+  const selectedSection = curSections.find((s) => s.id === selected) ?? design?.sections.find((s) => s.id === selected) ?? null;
+  const addable = useMemo(() => SECTION_TYPES.filter((t) => curPage
+    ? !["header", "footer", "announcement", "products"].includes(t)
+    : (!LOCKED_SECTIONS.includes(t) || (!sells && !curSections.some((s) => s.type === t))) && (!["header", "footer"].includes(t) || !curSections.some((s) => s.type === t))), [curSections, curPage, sells]);
 
   if (merchantLoading || storeLoading || (store && !design)) {
     return <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">Opening your website…</div>;
@@ -227,16 +243,19 @@ const WebsiteBuilder = () => {
 
   const library = (
     <div className="space-y-6">
+      <PagesPanel design={design} pageId={pageId} onSelect={selectPage} onChange={commit}
+        business={{ name: store.name, location: store.location ?? undefined }} />
       <div>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your sections</p>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{curPage ? `Sections · ${curPage.title}` : "Sections · Home"}</p>
+        {curPage && <p className="mb-3 text-xs text-muted-foreground">The header and footer come from Home and appear on every page.</p>}
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={design.sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
+          <SortableContext items={curSections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
             <ul className="space-y-2">
-              {design.sections.map((s) => (
-                <SortRow sells={sells} key={s.id} s={s} caps={caps} selected={selected === s.id}
+              {curSections.map((s) => (
+                <SortRow sells={sells && !curPage} key={s.id} s={s} caps={caps} selected={selected === s.id}
                   onSelect={() => { setSelected(s.id); setMobileTab("edit"); }}
                   onToggle={() => updateSection({ ...s, hidden: !s.hidden })}
-                  onDelete={() => { commit({ ...design, sections: design.sections.filter((x) => x.id !== s.id) }); if (selected === s.id) setSelected(null); }} />
+                  onDelete={() => { commit(withSections(design, curSections.filter((x) => x.id !== s.id))); if (selected === s.id) setSelected(null); }} />
               ))}
             </ul>
           </SortableContext>
@@ -267,11 +286,13 @@ const WebsiteBuilder = () => {
     ? <div className="space-y-4"><button type="button" onClick={() => setSelected(null)} className="text-xs font-medium text-muted-foreground hover:text-foreground">← Site style</button>
         <SectionSettings section={selectedSection} merchantId={store.merchant_id} caps={caps} onChange={updateSection} /></div>
     : <ThemeSettings design={design} caps={caps} onTheme={(theme) => commit({ ...design, theme })} onDesign={commit}
-        onTemplate={(key) => { if (key === design.template) return; if (window.confirm("Switch starting design? Your section text resets to the new design. You can undo this.")) { commit(legacyToDesign({ ...store, industry_slug: merchant.industry_slug }, key)); setSelected(null); } }} />;
+        onTemplate={(key) => { if (key === design.template) return; if (window.confirm("Switch starting design? Your section text resets to the new design. You can undo this.")) { commit({ ...legacyToDesign({ ...store, industry_slug: merchant.industry_slug }, key), pages: design.pages }); setSelected(null); } }} />;
 
   const canvas = (
     <div className="mx-auto overflow-hidden rounded-2xl border border-border bg-background shadow-sm transition-[max-width] duration-300" style={{ maxWidth: WIDTH[viewport] }}>
       <SiteRenderer design={design} store={siteInfo} renderProducts={renderProducts} selectedId={selected} viewport={viewport}
+        pageSlug={curPage?.slug ?? null} pageHref={(p) => (p ? `#${p}` : "#")}
+        onNavigate={(slug) => selectPage(slug ? design.pages?.find((p) => p.slug === slug)?.id ?? null : null)}
         onSelect={(id) => { setSelected(id); setMobileTab("edit"); }} />
     </div>
   );

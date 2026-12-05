@@ -330,6 +330,13 @@
       "when": 1796490698462,
       "tag": "0046_sites_modules",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796491602241,
+      "tag": "0047_sites_multi_page_designs",
+      "breakpoints": true
     }
   ]
 }

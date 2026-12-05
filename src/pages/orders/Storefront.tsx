@@ -80,7 +80,7 @@ const storeJsonLd = (
  * marketing preview keeps working.
  */
 const Storefront = () => {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug, page: pageSlug } = useParams<{ slug: string; page?: string }>();
   const [params] = useSearchParams();
   const { data: live, isLoading, isError } = usePublicStorefront(slug);
   /** Published builder design; stores without one keep the classic template. */
@@ -183,12 +183,28 @@ const Storefront = () => {
   };
 
 
+  const sitePage = pageSlug ? design?.pages?.find((p) => p.slug === pageSlug && !p.hidden) : undefined;
+  if (pageSlug && design !== undefined && !sitePage) {
+    return (
+      <Layout>
+        <SEOHead title={`Page not found — ${store.name}`} description={`This page isn't available on ${store.name}.`} path={`/orders/store/${store.slug}`} noindex />
+        <section className="section-padding pt-16 text-center">
+          <div className="section-container">
+            <h1 className="font-hero text-4xl font-semibold tracking-tight">This page isn't available.</h1>
+            <p className="mt-4 text-muted-foreground">It may have been renamed or hidden.</p>
+            <Button asChild className="mt-8 rounded-full"><Link to={`/orders/store/${store.slug}`}>Go to {store.name}</Link></Button>
+          </div>
+        </section>
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       <SEOHead
-        title={`${store.name} — Order Online | Loumilab Sites`}
-        description={(store.description || `Order online from ${store.name} on Loumilab Sites.`).slice(0, 160)}
-        path={`/orders/store/${store.slug}`}
+        title={sitePage ? (sitePage.seoTitle || `${sitePage.title} — ${store.name}`) : `${store.name} — Order Online | Loumilab Sites`}
+        description={(sitePage?.seoDescription || store.description || `Order online from ${store.name} on Loumilab Sites.`).slice(0, 160)}
+        path={`/orders/store/${store.slug}${sitePage ? `/${sitePage.slug}` : ""}`}
         noindex={isLive && !isPublic}
         jsonLd={isLive && isPublic ? storeJsonLd(store, !!industry?.is_food) : undefined}
       />
@@ -285,6 +301,8 @@ const Storefront = () => {
         <div className="pb-32">
           <SiteRenderer
             design={design}
+            pageSlug={pageSlug ?? null}
+            pageHref={(p) => `/orders/store/${store.slug}${p ? `/${p}` : ""}`}
             store={{ name: store.name, logoUrl: "logoUrl" in store ? store.logoUrl : null, monogram: store.monogram, hours: store.hours, pickupInfo: store.pickupInfo, location: store.location }}
             renderProducts={({ featured }) => {
               const list = featured ? store.products.slice(0, featured) : store.products;

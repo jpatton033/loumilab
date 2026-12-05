@@ -108,12 +108,33 @@ export const themeSchema = z.object({
   layout: z.enum(SITE_LAYOUTS).optional(),
 });
 
+/** Extra pages. The top-level `sections` stay the Home page (and hold the site-wide header/footer). */
+export const PAGE_KINDS = ["about", "menu", "services", "contact", "faq", "portfolio", "privacy", "terms", "refunds", "shipping", "custom"] as const;
+export type PageKind = (typeof PAGE_KINDS)[number];
+export const POLICY_KINDS: PageKind[] = ["privacy", "terms", "refunds", "shipping"];
+export const MAX_PAGES = 20; // including Home
+export const RESERVED_PAGE_SLUGS = ["cart", "checkout", "receipt", "quote", "invoice", "api", "admin", "orders", "store", "home", "index", "sign-in", "login", "account"];
+export const PAGE_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export const pageSchema = z.object({
+  id: z.string().min(1).max(40).regex(/^[\w-]+$/),
+  slug: z.string().max(40).regex(PAGE_SLUG, "Page addresses use lowercase letters, numbers and dashes.")
+    .refine((v) => !RESERVED_PAGE_SLUGS.includes(v), "That page address is reserved."),
+  title: text(60).refine((v) => v.trim().length > 0, "Give the page a name."),
+  kind: z.enum(PAGE_KINDS),
+  hidden: z.boolean().optional(),
+  seoTitle: text(70).optional(),
+  seoDescription: text(160).optional(),
+  sections: z.array(sectionSchema).max(40),
+});
+
 export const designSchema = z.object({
   version: z.literal(SCHEMA_VERSION),
   template: z.string().max(40),
   theme: themeSchema,
   sections: z.array(sectionSchema).max(40),
-});
+  pages: z.array(pageSchema).max(MAX_PAGES - 1).optional(),
+}).refine((d) => new Set((d.pages ?? []).map((p) => p.slug)).size === (d.pages ?? []).length, "Two pages share the same address.");
 
 const sellingDesignSchema = designSchema.refine((d) => d.sections.some((x) => x.type === "products" && !x.hidden), "Keep a visible products section so customers can order.");
 
@@ -121,6 +142,7 @@ export type SectionStyle = z.infer<typeof sectionStyleSchema>;
 export type Section = z.infer<typeof sectionSchema>;
 export type Theme = z.infer<typeof themeSchema>;
 export type Design = z.infer<typeof designSchema>;
+export type SitePage = z.infer<typeof pageSchema>;
 
 /** A products section is required only while a selling module (Commerce, Food & Ordering) is on. */
 export const validateDesign = (d: unknown, opts: { sells?: boolean } = {}) =>

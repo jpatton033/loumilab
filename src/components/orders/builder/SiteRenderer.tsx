@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { Design, Section, Theme } from "@/lib/orders/builder/schema";
+import { pageSections, siteNav } from "@/lib/sites/pageTemplates";
 
 /**
  * Renders a merchant's website from its layout data. Shared by the public
@@ -24,7 +25,26 @@ interface Props {
   selectedId?: string | null;
   onSelect?: (id: string) => void;
   viewport?: "desktop" | "tablet" | "mobile";
+  /** Extra page to show (null/undefined = Home). */
+  pageSlug?: string | null;
+  /** Builds the link for a page (null = Home). Without it, page links are not shown. */
+  pageHref?: (slug: string | null) => string;
+  /** Editor: intercept page link clicks instead of navigating. */
+  onNavigate?: (slug: string | null) => void;
 }
+
+type NavLink = { label: string; slug: string | null };
+interface NavInfo { header: NavLink[]; footer: NavLink[]; href?: Props["pageHref"]; onNavigate?: Props["onNavigate"]; current: string | null }
+
+const NavLinks = ({ links, nav, className }: { links: NavLink[]; nav: NavInfo; className: string }) => (
+  <nav className={className} aria-label="Site pages">
+    {links.map((l) => (
+      <a key={l.slug ?? "home"} href={nav.href!(l.slug)} aria-current={nav.current === l.slug ? "page" : undefined}
+        onClick={nav.onNavigate ? (e) => { e.preventDefault(); e.stopPropagation(); nav.onNavigate!(l.slug); } : undefined}
+        className={`hover:opacity-100 ${nav.current === l.slug ? "font-semibold opacity-100" : "opacity-75"}`}>{l.label}</a>
+    ))}
+  </nav>
+);
 
 const loaded = new Set<string>();
 const useFonts = (theme: Theme) => {
@@ -110,16 +130,17 @@ const Items = ({ items, cols = 2 }: { items: { title?: string; text?: string }[]
   </div>
 );
 
-const SectionBody = ({ s, store, renderProducts }: { s: Section; store: SiteStoreInfo; renderProducts: Props["renderProducts"] }) => {
+const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: SiteStoreInfo; renderProducts: Props["renderProducts"]; nav: NavInfo }) => {
   const p = s.props;
   const center = s.style.align === "center";
   switch (s.type) {
     case "header":
       return (
-        <div className={`flex items-center gap-3 ${center ? "justify-center" : ""}`}>
+        <div className={`flex flex-wrap items-center gap-3 ${center ? "justify-center" : ""}`}>
           {store.logoUrl ? <img src={store.logoUrl} alt="" className="h-10 w-10 object-cover" style={{ borderRadius: "var(--site-radius)" }} />
             : <span className="flex h-10 w-10 items-center justify-center text-sm font-bold" style={{ background: "var(--site-accent)", color: "var(--site-accent-text)", borderRadius: "var(--site-radius)" }}>{store.monogram ?? store.name.slice(0, 2).toUpperCase()}</span>}
           <span className="text-lg font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{store.name}</span>
+          {nav.href && nav.header.length > 1 && <NavLinks links={nav.header} nav={nav} className="site-nav ml-auto flex flex-wrap justify-end gap-x-5 gap-y-1 text-sm" />}
         </div>
       );
     case "hero": {
@@ -260,13 +281,21 @@ const SectionBody = ({ s, store, renderProducts }: { s: Section; store: SiteStor
       return (
         <div className={`flex flex-col gap-2 text-sm sm:flex-row sm:justify-between ${center ? "items-center text-center sm:flex-col" : ""}`}>
           <span className="font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{store.name}</span>
+          {nav.href && nav.footer.length > 0 && <NavLinks links={nav.footer} nav={nav} className="flex flex-wrap gap-x-4 gap-y-1" />}
           <span className="opacity-70">{p.body || `© ${new Date().getFullYear()} ${store.name}`}</span>
         </div>
       );
   }
 };
 
-const SiteRenderer = ({ design, store, renderProducts, selectedId, onSelect, viewport = "desktop" }: Props) => {
+const SiteRenderer = ({ design, store, renderProducts, selectedId, onSelect, viewport = "desktop", pageSlug = null, pageHref, onNavigate }: Props) => {
+  const navPages = siteNav(design);
+  const nav: NavInfo = {
+    header: [{ label: "Home", slug: null }, ...navPages.header.map((p) => ({ label: p.title, slug: p.slug }))],
+    footer: navPages.footer.map((p) => ({ label: p.title, slug: p.slug })),
+    href: pageHref, onNavigate, current: pageSlug,
+  };
+  const sections = pageSections(design, pageSlug, !!onSelect) ?? [];
   const t = design.theme;
   useFonts(t);
   const vars = {
@@ -285,7 +314,7 @@ const SiteRenderer = ({ design, store, renderProducts, selectedId, onSelect, vie
 
   return (
     <div style={vars} className={`transition-colors duration-500 ${vpClass} ${L.root}`} data-site-layout={layout}>
-      {design.sections.filter((s) => !s.hidden || onSelect).map((s) => {
+      {sections.filter((s) => !s.hidden || onSelect).map((s) => {
         const editing = !!onSelect;
         return (
           <section
@@ -296,7 +325,7 @@ const SiteRenderer = ({ design, store, renderProducts, selectedId, onSelect, vie
             onClick={editing ? (e) => { e.preventDefault(); onSelect!(s.id); } : undefined}
           >
             <div className={`mx-auto px-5 ${narrow ? "max-w-full" : `${WIDTH[t.contentWidth ?? "normal"]} md:px-8`}`}>
-              <SectionBody s={s} store={store} renderProducts={renderProducts} />
+              <SectionBody s={s} store={store} renderProducts={renderProducts} nav={nav} />
             </div>
           </section>
         );

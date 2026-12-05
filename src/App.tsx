@@ -154,6 +154,7 @@ const routes = (<>
           <Route path="/sites/dashboard/modules" element={<RequireMerchant><SitesModules /></RequireMerchant>} />
           <Route path="/sites/dashboard/website" element={<RequireMerchant><OrdersWebsiteBuilder /></RequireMerchant>} />
           <Route path="/orders/store/:slug" element={<OrdersStorefront />} />
+          <Route path="/orders/store/:slug/:page" element={<OrdersStorefront />} />
           <Route path="/orders/receipt/:token" element={<OrdersReceipt />} />
           <Route path="/orders/quote/:token" element={<OrdersQuoteView />} />
           <Route path="/orders/invoice/:token" element={<OrdersInvoiceView />} />
