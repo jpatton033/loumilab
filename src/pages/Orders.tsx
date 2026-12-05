@@ -199,7 +199,7 @@ const Orders = () => {
                       <span className={f.soon ? "text-muted-foreground" : ""}>{f.t}{f.soon && <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide">Coming soon</span>}</span></li>
                   ))}
                 </ul>
-                <Link to={ORDERS_CTA.href} onClick={() => trackSites("plan_selected", { plan: p.id })} className="mt-auto pt-8 text-sm font-semibold underline-offset-4 hover:underline">Start on {p.name} <ArrowRight className="inline h-4 w-4" aria-hidden /></Link>
+                <Link to={ORDERS_CTA.href} onClick={() => trackSites("plan_selected", { plan: p.name.toLowerCase() })} className="mt-auto pt-8 text-sm font-semibold underline-offset-4 hover:underline">Start on {p.name} <ArrowRight className="inline h-4 w-4" aria-hidden /></Link>
               </div>
             ))}
           </div>

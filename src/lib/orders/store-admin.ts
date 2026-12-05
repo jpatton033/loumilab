@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { trackSiteCreated } from "@/lib/tracking";
 import type { LiveProduct, LiveStorefront } from "@/lib/orders/storefront";
 
 /**
@@ -60,7 +61,10 @@ export const useCreateStorefront = (merchantId?: string) => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["orders"] }),
+    onSuccess: () => {
+      trackSiteCreated({ method: "store_details" });
+      qc.invalidateQueries({ queryKey: ["orders"] });
+    },
   });
 };
 

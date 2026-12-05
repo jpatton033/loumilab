@@ -11,6 +11,7 @@ import {
   usePublicPlans,
   type OrdersPlan,
 } from "@/lib/orders/plans";
+import { trackSites } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 
 /**
@@ -120,7 +121,12 @@ const PlanCard = ({ plan, annual, delay }: { plan: OrdersPlan; annual: boolean; 
         variant={featured ? "default" : "outline"}
         className="mt-7 w-full rounded-full"
       >
-        <Link to={plan.cta_href ?? "/sites/get-started"}>{plan.cta_label}</Link>
+        <Link
+          to={plan.cta_href ?? "/sites/get-started"}
+          onClick={() => trackSites("plan_selected", { plan: plan.name.toLowerCase(), from: "pricing_page" })}
+        >
+          {plan.cta_label}
+        </Link>
       </Button>
       {plan.cta_secondary_label && (
         <Link

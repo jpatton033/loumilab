@@ -266,3 +266,17 @@ export const trackSites = (event: SitesEvent, params: Record<string, string | nu
   if (!allowed() || !googleLoaded) return;
   window.dataLayer?.push({ event, ...params });
 };
+
+/**
+ * Site lifecycle events (GTM only, never identifiers). `site_created` fires when
+ * a merchant's site row is first made; `site_published` fires when it goes public.
+ */
+export const trackSiteCreated = (params: Record<string, string | number> = {}) => {
+  if (!allowed() || !googleLoaded) return;
+  window.dataLayer?.push({ event: "site_created", ...params });
+};
+
+export const trackSitePublished = (params: Record<string, string | number> = {}) => {
+  if (!allowed() || !googleLoaded) return;
+  window.dataLayer?.push({ event: "site_published", ...params });
+};
