@@ -15,14 +15,15 @@ import { useMerchantModules } from "@/lib/sites/useModules";
 import { sellsAnything } from "@/lib/sites/modules";
 import { usePublicPlans } from "@/lib/orders/plans";
 import { resolveEntitlements } from "@/lib/orders/entitlements";
-import { formatCents } from "@/lib/orders/storefront";
+import { toStoreProduct, type LiveProduct } from "@/lib/orders/storefront";
 import { customerHref } from "@/lib/siteAddress";
 import { builderCaps } from "@/lib/orders/builder/gating";
 import { LOCKED_SECTIONS, SECTION_LABELS, SECTION_TYPES, validateDesign, type Design, type Section, type SectionType } from "@/lib/orders/builder/schema";
 import { defaultSection, legacyToDesign } from "@/lib/orders/builder/templates";
 import { applyStoreDetails, takePendingDesign } from "@/lib/orders/builder/presets";
 import { clearPendingTemplate, getPendingTemplate, saveDraft, useDesignVersions, usePublishDesign, useRestoreDesign, useStorefrontDesign } from "@/lib/orders/builder/queries";
-import SiteRenderer, { siteCardStyle } from "@/components/orders/builder/SiteRenderer";
+import SiteRenderer from "@/components/orders/builder/SiteRenderer";
+import ProductCatalog from "@/components/orders/ProductCatalog";
 import PagesPanel from "@/components/orders/builder/PagesPanel";
 import { SectionSettings, ThemeSettings } from "@/components/orders/builder/SettingsPanel";
 
@@ -50,8 +51,10 @@ const useBuilderStore = (merchantId?: string) =>
         .eq("merchant_id", merchantId as string).order("created_at").limit(1).maybeSingle();
       if (error) throw error;
       if (!store) return null;
-      const { data: products } = await supabase.from("merchant_products").select("id, name, description, price_cents, image_url")
-        .eq("storefront_id", store.id).eq("is_active", true).order("display_order").limit(24);
+      const { data: products, error: productError } = await supabase.from("merchant_products")
+        .select("id, name, description, price_cents, image_url, category, availability, is_active, display_order")
+        .eq("storefront_id", store.id).eq("is_active", true).order("display_order").returns<LiveProduct[]>();
+      if (productError) throw productError;
       return { store: store as BuilderStore, products: products ?? [] };
     },
   });
@@ -204,17 +207,8 @@ const WebsiteBuilder = () => {
 
   const products = storeData?.products ?? [];
   const renderProducts = useCallback(({ featured }: { featured?: number }) => {
-    const list = featured ? products.slice(0, featured) : products;
-    if (!list.length) return <p className="text-sm opacity-60">Your products appear here. Add them from the dashboard.</p>;
     return (
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-        {list.map((p) => (
-          <div key={p.id} className="overflow-hidden" style={siteCardStyle}>
-            {p.image_url && <img src={p.image_url} alt="" className="aspect-[4/3] w-full object-cover" loading="lazy" />}
-            <div className="p-4"><p className="font-semibold">{p.name}</p><p className="mt-1 text-sm opacity-70">{formatCents(p.price_cents)}</p></div>
-          </div>
-        ))}
-      </div>
+      <ProductCatalog products={products.map(toStoreProduct)} featured={featured} themed preview onAdd={() => undefined} />
     );
   }, [products]);
 

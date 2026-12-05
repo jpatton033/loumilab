@@ -81,17 +81,20 @@ export interface ProductInput {
   description?: string;
   /** Zero means "priced per job" — service industries quote individually. */
   price_cents: number;
-  category?: string;
+  category?: string | null;
   image_url?: string | null;
   availability?: "available" | "sold_out" | "unavailable";
+  is_active?: boolean;
 }
 
 export const useSaveProduct = (merchantId?: string, storefrontId?: string) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...input }: ProductInput & { id?: string }) => {
+      if (!merchantId || !storefrontId) throw new Error("Sign in and select your storefront first.");
       if (id) {
-        const { error } = await supabase.from("merchant_products").update(input).eq("id", id);
+        const { error } = await supabase.from("merchant_products").update(input)
+          .eq("id", id).eq("merchant_id", merchantId).eq("storefront_id", storefrontId);
         if (error) throw error;
         return;
       }
@@ -105,6 +108,8 @@ export const useSaveProduct = (merchantId?: string, storefrontId?: string) => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["orders", "my-products", storefrontId] });
       qc.invalidateQueries({ queryKey: ["orders", "setup"] });
+      qc.invalidateQueries({ queryKey: ["orders", "storefront"] });
+      qc.invalidateQueries({ queryKey: ["orders", "builder-store", merchantId] });
     },
   });
 };
@@ -117,7 +122,12 @@ export const useDeleteProduct = (storefrontId?: string) => {
       const { error } = await supabase.from("merchant_products").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["orders", "my-products", storefrontId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["orders", "my-products", storefrontId] });
+      qc.invalidateQueries({ queryKey: ["orders", "storefront"] });
+      qc.invalidateQueries({ queryKey: ["orders", "builder-store"] });
+      qc.invalidateQueries({ queryKey: ["orders", "setup"] });
+    },
   });
 };
 

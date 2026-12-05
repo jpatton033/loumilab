@@ -61,6 +61,7 @@ export const toStoreProduct = (p: LiveProduct): StoreProduct => ({
   description: p.description ?? "",
   priceCents: p.price_cents,
   image: p.image_url ?? undefined,
+  category: p.category,
   availability: p.availability,
 });
 

@@ -1,7 +1,7 @@
 import { customerHost, customerHref, customerUrl } from "@/lib/siteAddress";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Trash2 } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,12 +10,10 @@ import { Switch } from "@/components/ui/switch";
 import FeesPanel from "@/components/orders/FeesPanel";
 import ImageUpload from "@/components/orders/ImageUpload";
 import StoreStatusBadge from "@/components/orders/StoreStatusBadge";
+import CatalogManager from "@/components/orders/CatalogManager";
 import {
   useCreateStorefront,
-  useDeleteProduct,
   useMyStorefront,
-  useSaveProduct,
-  useStorefrontProducts,
   useUpdateStorefront,
 } from "@/lib/orders/store-admin";
 import { STATUS_DESCRIPTIONS, type StorefrontStatus } from "@/lib/orders/setup";
@@ -41,17 +39,10 @@ const slugify = (value: string) =>
 /** Merchant-facing storefront settings and catalog editor. */
 const StorePanel = ({ merchantId, businessName, catalogLabel, itemLabel, priceOptional = false }: Props) => {
   const { data: store, isLoading } = useMyStorefront(merchantId);
-  const { data: products } = useStorefrontProducts(store?.id);
   const create = useCreateStorefront(merchantId);
   const update = useUpdateStorefront(merchantId);
-  const saveProduct = useSaveProduct(merchantId, store?.id);
-  const deleteProduct = useDeleteProduct(store?.id);
 
   const [name, setName] = useState(businessName ?? "");
-  const [itemName, setItemName] = useState("");
-  const [itemDesc, setItemDesc] = useState("");
-  const [itemPrice, setItemPrice] = useState("");
-  const [itemImage, setItemImage] = useState<string | null>(null);
 
 
   if (!merchantId) {
@@ -198,118 +189,8 @@ const StorePanel = ({ merchantId, businessName, catalogLabel, itemLabel, priceOp
 
 
 
-      <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8">
-        <p className="font-display font-semibold">{catalogLabel}</p>
-
-        {(products ?? []).length > 0 && (
-          <div className="mt-5 divide-y divide-border border-t border-border">
-            {(products ?? []).map((p) => (
-              <div key={p.id} className="flex items-center justify-between gap-4 py-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  {p.image_url ? (
-                    <img
-                      src={p.image_url}
-                      alt={p.name}
-                      className="h-10 w-10 shrink-0 rounded-xl border border-border object-cover"
-                      loading="lazy"
-                    />
-                  ) : null}
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{p.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {p.price_cents > 0 ? formatCents(p.price_cents, store.currency) : "Priced per request"} ·{" "}
-                      {p.availability.replace("_", " ")}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => deleteProduct.mutate(p.id)}
-                  className="text-muted-foreground transition-colors hover:text-destructive"
-                  aria-label={`Remove ${p.name}`}
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const cents = Math.round(Number(itemPrice) * 100);
-            const priceValid = priceOptional
-              ? !itemPrice.trim() || (Number.isFinite(cents) && cents >= 0)
-              : Number.isFinite(cents) && cents > 0;
-            if (itemName.trim().length < 2 || !priceValid) {
-              toast.error(
-                priceOptional
-                  ? `Add a name for the ${itemLabel.toLowerCase()}.`
-                  : `Add a name and price for the ${itemLabel.toLowerCase()}.`,
-              );
-              return;
-            }
-            saveProduct.mutate(
-              {
-                name: itemName.trim(),
-                description: itemDesc.trim() || undefined,
-                price_cents: Number.isFinite(cents) ? Math.max(0, cents) : 0,
-                image_url: itemImage,
-              },
-              {
-                onSuccess: () => {
-                  setItemName("");
-                  setItemDesc("");
-                  setItemPrice("");
-                  setItemImage(null);
-                  toast.success(`${itemLabel} added`);
-                },
-                onError: (err) =>
-                  toast.error("Couldn't save that", {
-                    description: err instanceof Error ? err.message : "Please try again.",
-                  }),
-              },
-            );
-          }}
-          className="mt-6 grid gap-4 border-t border-border pt-6 sm:grid-cols-[1fr_1fr_auto]"
-        >
-          <div className="space-y-2">
-            <Label htmlFor="item-name">{itemLabel} name</Label>
-            <Input id="item-name" value={itemName} onChange={(e) => setItemName(e.target.value)} maxLength={120} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="item-desc">Description</Label>
-            <Input id="item-desc" value={itemDesc} onChange={(e) => setItemDesc(e.target.value)} maxLength={280} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="item-price">Price{priceOptional ? " (optional)" : ""}</Label>
-            <Input
-              id="item-price"
-              inputMode="decimal"
-              value={itemPrice}
-              onChange={(e) => setItemPrice(e.target.value)}
-              className="sm:w-28"
-              placeholder={priceOptional ? "Quote" : "16.00"}
-            />
-          </div>
-          <div className="sm:col-span-3">
-            <ImageUpload
-              merchantId={merchantId}
-              kind="item"
-              shape="wide"
-              label={`${itemLabel} image`}
-              hint="Optional — a clear photo helps customers choose."
-              value={itemImage}
-              onChange={setItemImage}
-            />
-          </div>
-          <Button type="submit" disabled={saveProduct.isPending} className="rounded-full sm:col-span-3 sm:w-fit">
-            {saveProduct.isPending ? "Saving…" : `Add ${itemLabel.toLowerCase()}`}
-          </Button>
-        </form>
-
-      </div>
+      <CatalogManager merchantId={merchantId} storefrontId={store.id} currency={store.currency}
+        catalogLabel={catalogLabel} itemLabel={itemLabel} priceOptional={priceOptional} />
     </div>
   );
 };

@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatMoney, type StoreProduct } from "@/data/orders/storefronts";
 import { cn } from "@/lib/utils";
+import { siteButtonStyle, siteCardStyle } from "@/components/orders/builder/SiteRenderer";
 
 interface Props {
   product: StoreProduct;
@@ -12,6 +13,8 @@ interface Props {
   priceIsStarting?: boolean;
   /** Overrides the default "Add" action label. */
   actionLabel?: string;
+  themed?: boolean;
+  preview?: boolean;
 }
 
 const StoreProductCard = ({
@@ -21,14 +24,18 @@ const StoreProductCard = ({
   className,
   priceIsStarting = false,
   actionLabel,
+  themed = false,
+  preview = false,
 }: Props) => {
   const unavailable = product.availability !== "available";
 
 
   return (
     <article
+      style={themed ? siteCardStyle : undefined}
       className={cn(
-        "group overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-soft)] transition-all duration-500",
+        "group overflow-hidden border shadow-[var(--shadow-soft)] transition-all duration-500",
+        themed ? "border-[color:var(--site-muted)] text-[var(--site-text)]" : "rounded-3xl border-border bg-card",
         "hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]",
         className
       )}
@@ -53,10 +60,11 @@ const StoreProductCard = ({
         )}
       </div>
 
-      <div className="flex items-start justify-between gap-4 p-5">
+      <div className={cn("flex items-start justify-between gap-4 p-5", themed && "flex-col")}>
         <div className="min-w-0">
           <h3 className="font-display font-semibold">{product.name}</h3>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
+          {product.category && <p className={cn("mt-1 text-xs", themed ? "text-[var(--site-muted)]" : "text-muted-foreground")}>{product.category}</p>}
+          <p className={cn("mt-1 text-sm leading-relaxed", themed ? "text-[var(--site-muted)]" : "text-muted-foreground")}>{product.description}</p>
           <p className="mt-3 font-display font-semibold">
             {priceIsStarting && <span className="text-sm font-normal text-muted-foreground">From </span>}
             {formatMoney(product.priceCents)}
@@ -64,8 +72,9 @@ const StoreProductCard = ({
         </div>
         <Button
           size="sm"
+          style={themed ? siteButtonStyle : undefined}
           variant={quantity > 0 ? "secondary" : "default"}
-          disabled={unavailable}
+          disabled={unavailable || preview}
           onClick={() => onAdd(product)}
           aria-label={`${actionLabel ?? "Add"} ${product.name}`}
           className="mt-0.5 h-11 min-w-[76px] shrink-0 rounded-full px-4"

@@ -4,7 +4,7 @@
 - [ ] Phase 2b: build-before-account and payments only required to accept payments (needs publish-rule review)
 - [x] Phase 3a: six layout-distinct themes (content kept on switch), announcement/portfolio/how-it-works/countdown sections, /sites/themes gallery
 - [x] Phase 3b / Modules Pages: multiple pages per site (starters incl. policy templates, auto navigation, per-page addresses and search text)
-- [ ] Phase 4: retail selling (needs its own plan)
+- [ ] Phase 4: retail selling — catalog milestone complete (edit, hide, availability, collections, search, shared editor/storefront cards); next: variants and transactional inventory, then shipping, discounts, preorders, refunds
 - [ ] Phase 5: domains (needs its own plan)
 - [x] Modules Stage 1: module registry, on/off with dependencies, adaptive dashboard, website-only publishing, admin controls, audit
 - [x] Modules Customer Management: one customer list (auto-linked from orders/jobs), tags, notes, timeline, CSV import/export, duplicate merging

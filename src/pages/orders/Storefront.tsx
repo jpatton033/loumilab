@@ -6,7 +6,7 @@ import Layout from "@/components/Layout";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import StorefrontHeader from "@/components/orders/StorefrontHeader";
-import StoreProductCard from "@/components/orders/StoreProductCard";
+import ProductCatalog from "@/components/orders/ProductCatalog";
 import CartBar from "@/components/orders/CartBar";
 import CheckoutSheet from "@/components/orders/CheckoutSheet";
 import ServiceRequestForm from "@/components/orders/ServiceRequestForm";
@@ -270,17 +270,10 @@ const Storefront = () => {
               This store hasn't published anything yet.
             </p>
           ) : (
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              {store.products.map((p) => (
-                <StoreProductCard
-                  key={p.id}
-                  product={p}
-                  quantity={cart.lines.find((l) => l.product.id === p.id)?.quantity ?? 0}
-                  onAdd={cart.add}
-                  priceIsStarting={requestLed}
-                  actionLabel={requestLed ? "Request" : undefined}
-                />
-              ))}
+            <div className="mt-5">
+              <ProductCatalog products={store.products} onAdd={cart.add}
+                quantity={(id) => cart.lines.find((l) => l.product.id === id)?.quantity ?? 0}
+                priceIsStarting={requestLed} actionLabel={requestLed ? "Request" : undefined} />
             </div>
           )}
 
@@ -305,16 +298,10 @@ const Storefront = () => {
             pageHref={(p) => `/orders/store/${store.slug}${p ? `/${p}` : ""}`}
             store={{ name: store.name, logoUrl: "logoUrl" in store ? store.logoUrl : null, monogram: store.monogram, hours: store.hours, pickupInfo: store.pickupInfo, location: store.location }}
             renderProducts={({ featured }) => {
-              const list = featured ? store.products.slice(0, featured) : store.products;
-              if (!list.length) return <p className="text-sm opacity-70">This store hasn't published anything yet.</p>;
               return (
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {list.map((p) => (
-                    <StoreProductCard key={p.id} product={p}
-                      quantity={cart.lines.find((l) => l.product.id === p.id)?.quantity ?? 0}
-                      onAdd={cart.add} priceIsStarting={requestLed} actionLabel={requestLed ? "Request" : undefined} />
-                  ))}
-                </div>
+                <ProductCatalog products={store.products} featured={featured} themed onAdd={cart.add}
+                  quantity={(id) => cart.lines.find((l) => l.product.id === id)?.quantity ?? 0}
+                  priceIsStarting={requestLed} actionLabel={requestLed ? "Request" : undefined} />
               );
             }}
           />

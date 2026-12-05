@@ -31,6 +31,7 @@ export interface StoreProduct {
   /** Price in cents — money is never stored as a float. */
   priceCents: number;
   image?: string;
+  category?: string | null;
   availability: "available" | "sold_out" | "unavailable";
 }
 
