@@ -12,6 +12,7 @@ export const SCHEMA_VERSION = 1;
 export const SECTION_TYPES = [
   "header", "hero", "about", "products", "services", "featured", "gallery",
   "promo", "testimonials", "faq", "contact", "hours", "footer",
+  "announcement", "portfolio", "steps", "countdown",
 ] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
 
@@ -19,7 +20,12 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   header: "Header", hero: "Hero", about: "About", products: "Products", services: "Services",
   featured: "Featured products", gallery: "Image gallery", promo: "Promotional banner",
   testimonials: "Testimonials", faq: "FAQ", contact: "Contact", hours: "Business hours", footer: "Footer",
+  announcement: "Announcement bar", portfolio: "Portfolio", steps: "How it works", countdown: "Countdown",
 };
+
+/** Six layout-distinct site themes. Each changes structure (header, rhythm, dividers, grids), not just color. */
+export const SITE_LAYOUTS = ["essential", "editorial", "studio", "local", "signature", "expressive"] as const;
+export type SiteLayout = (typeof SITE_LAYOUTS)[number];
 
 /** The products section carries the cart; it can be styled and moved, never removed. */
 export const LOCKED_SECTIONS: SectionType[] = ["products"];
@@ -78,6 +84,8 @@ export const sectionSchema = z.object({
     count: z.number().int().min(1).max(12).optional(),
     /** Hero only: split image and text, full-width image, or centered editorial. */
     layout: z.enum(HERO_LAYOUTS).optional(),
+    /** Countdown only: target date (YYYY-MM-DD). */
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   }).strict(),
   style: sectionStyleSchema,
 });
@@ -96,6 +104,8 @@ export const themeSchema = z.object({
   /** Added later; optional so older saved designs still load (renderer applies defaults). */
   buttonStyle: z.enum(["solid", "outline", "pill"]).optional(),
   contentWidth: z.enum(["narrow", "normal", "wide"]).optional(),
+  /** Site theme layout; optional so older designs load as "essential". */
+  layout: z.enum(SITE_LAYOUTS).optional(),
 });
 
 export const designSchema = z.object({

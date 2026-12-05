@@ -38,6 +38,7 @@ const staticMeta: Meta[] = [
   S("/senti/research", "Research | Senti by Loumilab", "Date Intelligence, World Events Index, Context Lens, relational memory and evaluation: what is operational, experimental and planned."),
   S("/senti/updates", "Updates | Senti by Loumilab", "Research developments and version history for Senti."),
   S("/spaces/pricing", "Pricing | Loumilab Spaces", "Loumilab Spaces is free during the beta. See what is included."),
+  S("/sites/themes", "Themes | Loumilab Sites", "Six Loumilab Sites themes that change layout, not just color. Switch anytime and keep your content."),
   S("/sites/pricing", "Pricing | Loumilab Sites", "Loumilab Sites plans from $0/month, with platform fees on merchandise only. See plans, fees and how Loumilab fees differ from Stripe processing fees."),
   S("/sites/compare/square", "Loumilab Sites vs. Square | Compare Online Ordering", "Compare Loumilab Sites and Square: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses."),
   S("/sites/compare/shopify", "Loumilab Sites vs. Shopify | Compare Online Ordering", "Compare Loumilab Sites and Shopify: pricing, platform fees, online ordering, scheduling, calendar sync and support for small businesses."),

@@ -788,3 +788,15 @@
 @keyframes cine-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes cine-drift { from { transform: scale(1.06) translateX(1%); } to { transform: scale(1.0) translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .cine-stage, .cine-depth, .cine-ui { transform: none; transition: none; } .cine-copy, .cine-drift { animation: none; } }
+
+/* Loumilab Sites theme structures (colors come only from --site-* vars) */
+.site-l-editorial h2 { font-weight: 500; letter-spacing: -0.01em; }
+.site-l-editorial [data-section="header"] > div > div { justify-content: center; }
+.site-l-studio h2 { text-transform: uppercase; letter-spacing: 0.08em; font-size: calc(1.1rem * var(--site-hscale)) !important; font-weight: 600; }
+.site-l-studio [data-section="gallery"] img, .site-l-studio [data-section="portfolio"] img { border-radius: 0 !important; }
+.site-l-local [data-section="hours"], .site-l-local [data-section="contact"] { border-left: 6px solid var(--site-accent); }
+.site-l-signature h1, .site-l-signature h2 { letter-spacing: 0.01em; font-weight: 500; }
+.site-l-signature [data-section="header"] > div > div { justify-content: center; }
+.site-l-expressive h1 { font-size: calc(clamp(2.8rem, 8vw, 6rem) * var(--site-hscale)) !important; }
+.site-l-expressive h2 { font-size: calc(clamp(2.2rem, 5.5vw, 3.8rem) * var(--site-hscale)) !important; }
+.site-l-expressive [data-section]:nth-of-type(even):not([data-section="footer"]):not([data-section="header"]) { background: var(--site-surface); }

@@ -9,6 +9,7 @@ import { uploadMerchantImage } from "@/lib/orders/media";
 import { FONTS, HERO_LAYOUTS, SECTION_LABELS, type Design, type Section, type Theme } from "@/lib/orders/builder/schema";
 import { FONT_PAIRS, HERO_LAYOUT_LABELS, PALETTES, STYLE_PRESETS, applyFontPair, applyPalette, applyStyle } from "@/lib/orders/builder/presets";
 import { TEMPLATES } from "@/lib/orders/builder/templates";
+import { SITE_THEMES, applySiteTheme } from "@/lib/orders/builder/themes";
 import type { BuilderCaps } from "@/lib/orders/builder/gating";
 
 const Seg = <T extends string>({ value, options, onChange, disabled }: { value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) => (
@@ -51,6 +52,7 @@ const HAS: Record<string, (keyof Section["props"])[]> = {
   featured: ["heading", "count"], services: ["heading", "items"], gallery: ["heading", "images"], promo: ["body"],
   testimonials: ["heading", "items"], faq: ["heading", "items"], contact: ["heading", "body", "email", "phone"],
   hours: ["heading", "body"], footer: ["body"], header: [],
+  announcement: ["body"], portfolio: ["heading", "images"], steps: ["heading", "items"], countdown: ["heading", "body"],
 };
 
 export { Seg, Field };
@@ -66,8 +68,9 @@ export const SectionSettings = ({ section, merchantId, caps, onChange }: { secti
     <div className="space-y-5">
       <p className="font-hero text-lg font-semibold">{SECTION_LABELS[section.type]}.</p>
       {fields.includes("heading") && <Field label="Heading"><Input aria-label="Heading" value={p.heading ?? ""} maxLength={140} onChange={(e) => set({ heading: e.target.value })} /></Field>}
-      {fields.includes("body") && <Field label={section.type === "hours" ? "Hours" : section.type === "promo" ? "Message" : "Text"}><Textarea aria-label="Text" rows={4} value={p.body ?? ""} maxLength={2000} onChange={(e) => set({ body: e.target.value })} /></Field>}
+      {fields.includes("body") && <Field label={section.type === "hours" ? "Hours" : section.type === "promo" || section.type === "announcement" ? "Message" : "Text"}><Textarea aria-label="Text" rows={4} value={p.body ?? ""} maxLength={2000} onChange={(e) => set({ body: e.target.value })} /></Field>}
       {section.type === "hero" && <Field label="Hero layout"><Seg value={p.layout ?? "split"} onChange={(v) => set({ layout: v })} options={HERO_LAYOUTS.map((l) => [l, HERO_LAYOUT_LABELS[l].split(" ")[0]] as [typeof l, string])} /></Field>}
+      {section.type === "countdown" && <Field label="Date"><Input aria-label="Date" type="date" value={p.date ?? ""} onChange={(e) => set({ date: e.target.value || undefined })} /></Field>}
       {fields.includes("cta") && <Field label="Button text"><Input aria-label="Button text" value={p.cta ?? ""} maxLength={40} onChange={(e) => set({ cta: e.target.value })} /></Field>}
       {fields.includes("email") && <Field label="Email"><Input aria-label="Email" type="email" value={p.email ?? ""} maxLength={120} onChange={(e) => set({ email: e.target.value })} /></Field>}
       {fields.includes("phone") && <Field label="Phone"><Input aria-label="Phone" value={p.phone ?? ""} maxLength={40} onChange={(e) => set({ phone: e.target.value })} /></Field>}
@@ -136,6 +139,20 @@ export const ThemeSettings = ({ design, caps, onTheme, onTemplate, onDesign }: {
           ))}
         </div>
       </Field>
+      {onDesign && (
+        <Field label="Theme">
+          <div className="grid grid-cols-2 gap-2">
+            {SITE_THEMES.map((th) => (
+              <button key={th.key} type="button" onClick={() => onDesign(applySiteTheme(design, th.key))} title={th.summary}
+                className={`flex min-h-11 items-center gap-2 rounded-xl border px-2 text-left text-xs font-medium ${(t.layout ?? "essential") === th.key ? "border-foreground" : "border-border hover:border-foreground/40"}`}>
+                <span className="flex h-5 shrink-0 overflow-hidden rounded-full border border-border">{[th.theme.background, th.theme.accent].map((c) => <span key={c} className="h-full w-2.5" style={{ background: c }} />)}</span>
+                {th.name}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">Switching themes keeps your words, photos and products.</p>
+        </Field>
+      )}
       {onDesign && (
         <Field label="Style">
           <div className="grid grid-cols-3 gap-2">

@@ -38,6 +38,13 @@ export const defaultSection = (type: SectionType): Section => {
     case "hours": return sec(type, { heading: "Hours" });
     case "header": return sec(type, {});
     case "footer": return sec(type, {}, { background: "inverse" });
+    case "announcement": return sec(type, { body: "Now taking orders for the holidays." }, { background: "accent", align: "center", spacing: "compact" });
+    case "portfolio": return sec(type, { heading: "Selected work", images: [] });
+    case "steps": return sec(type, { heading: "How it works", items: [{ title: "Choose", text: "Pick what you need." }, { title: "Confirm", text: "We confirm the details." }, { title: "Enjoy", text: "We deliver on time." }] });
+    case "countdown": {
+      const d = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+      return sec(type, { heading: "Our next launch", body: "Mark your calendar.", date: d }, { background: "surface", align: "center" });
+    }
   }
 };
 

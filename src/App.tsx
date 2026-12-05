@@ -87,6 +87,7 @@ const AdminTheDotEditor = lazy(() => import("./pages/admin/TheDotEditor"));
 import OrdersCustomProject from "./pages/orders/CustomProject";
 import BusinessTools from "./pages/orders/tools/Index";
 import OrdersPricing from "./pages/orders/Pricing";
+const SitesThemes = lazy(() => import("./pages/sites/Themes"));
 import OrdersCompare from "./pages/orders/Compare";
 import FoodPricingCalculator from "./pages/orders/tools/FoodPricingCalculator";
 import LocalIndex from "./pages/orders/local/Index";
@@ -162,7 +163,7 @@ const routes = (<>
           <Route path="/sites/local/join" element={<LocalJoin />} />
           <Route path="/sites/local/:slug" element={<LocalBusinessPage />} />
           <Route path="/local" element={<Navigate to="/sites/local" replace />} />
-          <Route path="/sites/themes" element={<Navigate to="/sites#site-showcase" replace />} />
+          <Route path="/sites/themes" element={<SitesThemes />} />
           {["/orders", "/orders/get-started", "/orders/dashboard", "/orders/dashboard/*", "/orders/custom", "/orders/pricing", "/orders/compare/*", "/orders/tools", "/orders/tools/*", "/orders/local", "/orders/local/*"].map((p) => <Route key={p} path={p} element={<LegacyOrdersRedirect />} />)}
           <Route path="/orders/terms" element={<OrdersTerms />} />
           <Route path="/orders/privacy" element={<OrdersPrivacy />} />

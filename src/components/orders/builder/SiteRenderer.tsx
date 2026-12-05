@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { Design, Section, Theme } from "@/lib/orders/builder/schema";
 
 /**
@@ -53,6 +53,16 @@ export const siteButtonStyle: CSSProperties = {
   background: "var(--site-btn-bg)", color: "var(--site-btn-text)", border: "1.5px solid var(--site-accent)", borderRadius: "var(--site-btn-radius)",
 };
 
+/** Structural differences between the six themes (beyond colors and fonts). */
+const LAYOUT: Record<string, { root: string; section: string; header: string }> = {
+  essential: { root: "", section: "", header: "" },
+  editorial: { root: "site-l-editorial", section: "border-t", header: "border-b" },
+  studio: { root: "site-l-studio", section: "", header: "" },
+  local: { root: "site-l-local", section: "", header: "" },
+  signature: { root: "site-l-signature", section: "", header: "" },
+  expressive: { root: "site-l-expressive", section: "", header: "" },
+};
+
 const PAD = { compact: "py-8", normal: "py-14 md:py-20", airy: "py-20 md:py-32" };
 
 const bgStyle = (s: Section): CSSProperties => {
@@ -62,6 +72,25 @@ const bgStyle = (s: Section): CSSProperties => {
     case "inverse": return { background: "var(--site-text)", color: "var(--site-bg)" };
     default: return {};
   }
+};
+
+const Countdown = ({ date }: { date?: string }) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(t); }, []);
+  if (!date) return null;
+  const ms = new Date(`${date}T00:00:00`).getTime() - now;
+  if (!(ms > 0)) return <p className="mt-6 text-lg font-semibold">It's here.</p>;
+  const days = Math.floor(ms / 864e5), hours = Math.floor((ms % 864e5) / 36e5), mins = Math.floor((ms % 36e5) / 6e4);
+  return (
+    <div className="mt-8 inline-flex gap-3">
+      {[[days, "days"], [hours, "hours"], [mins, "min"]].map(([n, l]) => (
+        <div key={l as string} className="min-w-20 px-4 py-3 text-center" style={{ background: "color-mix(in srgb, currentColor 7%, transparent)", borderRadius: "var(--site-radius)" }}>
+          <p className="text-3xl font-semibold tabular-nums" style={{ fontFamily: "var(--site-heading)" }}>{n}</p>
+          <p className="text-xs uppercase tracking-wider opacity-70">{l}</p>
+        </div>
+      ))}
+    </div>
+  );
 };
 
 const H = ({ children, size = 1 }: { children: ReactNode; size?: number }) => (
@@ -95,7 +124,7 @@ const SectionBody = ({ s, store, renderProducts }: { s: Section; store: SiteStor
       );
     case "hero": {
       const layout = p.layout ?? (center && !p.image ? "centered" : "split");
-      const btn = p.cta && <a href="#order" className="mt-8 inline-block px-6 py-3 text-sm font-semibold" style={siteButtonStyle}>{p.cta}</a>;
+      const btn = p.cta && <a href="#order" className="mt-8 inline-block w-fit px-6 py-3 text-sm font-semibold" style={siteButtonStyle}>{p.cta}</a>;
       const h1 = <h1 className="font-semibold leading-[1.02] tracking-tight" style={{ color: "inherit", fontFamily: "var(--site-heading)", fontSize: "calc(clamp(2.4rem, 6vw, 4.2rem) * var(--site-hscale))" }}>{p.heading || store.name}</h1>;
       if (layout === "full") {
         return (
@@ -170,6 +199,41 @@ const SectionBody = ({ s, store, renderProducts }: { s: Section; store: SiteStor
           </div>
         </div>
       );
+    case "announcement":
+      return <p className="text-center text-sm font-semibold tracking-wide">{p.body}</p>;
+    case "portfolio":
+      return (
+        <div className={center ? "text-center" : ""}>
+          {p.heading && <H>{p.heading}</H>}
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {(p.images ?? []).map((src, i) => <img key={i} src={src} alt="" loading="lazy" className={`w-full object-cover ${i % 3 === 0 ? "aspect-[4/5] md:row-span-2 md:h-full" : "aspect-[4/3]"}`} style={{ borderRadius: "var(--site-radius)" }} />)}
+            {(p.images ?? []).length === 0 && <p className="col-span-full text-sm opacity-60">Add your best work.</p>}
+          </div>
+        </div>
+      );
+    case "steps":
+      return (
+        <div className={center ? "text-center" : ""}>
+          {p.heading && <H>{p.heading}</H>}
+          <ol className="mt-8 grid gap-6 text-left sm:grid-cols-3">
+            {(p.items ?? []).map((it, i) => (
+              <li key={i}>
+                <span className="flex h-10 w-10 items-center justify-center text-sm font-bold" style={{ background: "var(--site-accent)", color: "var(--site-accent-text)", borderRadius: "999px" }}>{i + 1}</span>
+                <p className="mt-4 font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{it.title}</p>
+                <p className="mt-1 text-sm leading-relaxed opacity-80">{it.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+    case "countdown":
+      return (
+        <div className={center ? "text-center" : ""}>
+          {p.heading && <H>{p.heading}</H>}
+          {p.body && <p className="mt-4 opacity-80">{p.body}</p>}
+          <Countdown date={p.date} />
+        </div>
+      );
     case "promo":
       return <p className={`text-base font-semibold ${center ? "text-center" : ""}`}>{p.body}</p>;
     case "contact":
@@ -214,18 +278,21 @@ const SiteRenderer = ({ design, store, renderProducts, selectedId, onSelect, vie
     "--site-btn-radius": t.buttonStyle === "pill" ? "999px" : RADIUS[t.radius],
     background: t.background, color: t.text, fontFamily: `"${t.bodyFont}", sans-serif`,
   } as CSSProperties;
+  const layout = t.layout ?? "essential";
+  const L = LAYOUT[layout];
   const narrow = viewport !== "desktop";
   const vpClass = viewport === "mobile" ? "site-mobile" : viewport === "tablet" ? "site-tablet" : "";
 
   return (
-    <div style={vars} className={`transition-colors duration-500 ${vpClass}`}>
+    <div style={vars} className={`transition-colors duration-500 ${vpClass} ${L.root}`} data-site-layout={layout}>
       {design.sections.filter((s) => !s.hidden || onSelect).map((s) => {
         const editing = !!onSelect;
         return (
           <section
             key={s.id}
-            style={{ ...bgStyle(s), opacity: s.hidden ? 0.35 : 1 }}
-            className={`${s.type === "header" || s.type === "footer" ? "py-6" : PAD[s.style.spacing]} ${editing ? "relative cursor-pointer outline-offset-[-3px] hover:outline hover:outline-2 hover:outline-[var(--site-accent)]" : ""} ${selectedId === s.id ? "outline outline-[3px] outline-[var(--site-accent)]" : ""}`}
+            style={{ ...bgStyle(s), opacity: s.hidden ? 0.35 : 1, borderColor: "color-mix(in srgb, var(--site-text) 14%, transparent)" }}
+            className={`${s.type === "header" || s.type === "footer" || s.type === "announcement" ? (s.type === "announcement" ? "py-3" : "py-6") : PAD[s.style.spacing]} ${s.type === "header" ? L.header : s.type !== "footer" && s.type !== "announcement" && s.type !== "promo" && s.type !== "hero" ? L.section : ""} ${editing ? "relative cursor-pointer outline-offset-[-3px] hover:outline hover:outline-2 hover:outline-[var(--site-accent)]" : ""} ${selectedId === s.id ? "outline outline-[3px] outline-[var(--site-accent)]" : ""}`}
+            data-section={s.type}
             onClick={editing ? (e) => { e.preventDefault(); onSelect!(s.id); } : undefined}
           >
             <div className={`mx-auto px-5 ${narrow ? "max-w-full" : `${WIDTH[t.contentWidth ?? "normal"]} md:px-8`}`}>

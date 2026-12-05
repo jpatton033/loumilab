@@ -316,6 +316,13 @@
       "when": 1796489373673,
       "tag": "0044_merchant_site_type",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796490215298,
+      "tag": "0045_sites_themes_and_sections",
+      "breakpoints": true
     }
   ]
 }
