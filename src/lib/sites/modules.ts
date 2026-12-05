@@ -26,7 +26,7 @@ export const SITES_MODULES: SitesModule[] = [
   { key: "invoicing", name: "Invoicing & Estimates", summary: "Services, job requests, estimates, invoices, deposits and payment links.", dependsOn: [], tools: ["jobs", "services", "schedule", "estimates"], sells: false },
   { key: "analytics", name: "Analytics", summary: "Visits, sales and activity for the modules you use.", dependsOn: [], tools: ["analytics"], sells: false },
   { key: "crm", name: "Customer Management", summary: "One customer list with tags, notes, history, import, export and merging.", dependsOn: [], tools: [], sells: false },
-  { key: "appointments", name: "Appointments", summary: "Booking calendars, availability, reminders and optional deposits.", dependsOn: [], tools: [], sells: false },
+  { key: "appointments", name: "Appointments", summary: "Bookable services, weekly hours and a booking page with no double booking.", dependsOn: [], tools: ["bookings"], sells: false },
   { key: "marketing", name: "Marketing", summary: "Email campaigns, signup forms and promotions with consent built in.", dependsOn: ["crm"], tools: [], sells: false },
   { key: "automation", name: "Workflow Automation", summary: "When something happens, do the next step automatically.", dependsOn: [], tools: [], sells: false },
   { key: "documents", name: "Documents", summary: "Organize and share business documents.", dependsOn: [], tools: [], sells: false },
@@ -64,7 +64,10 @@ export const defaultsForSiteType = (siteType?: string | null): ModuleState => {
 export const activeTools = (industryTools: ToolKey[], state: ModuleState): ToolKey[] => {
   const allowed = new Set<ToolKey>(CORE_TOOLS);
   for (const m of SITES_MODULES) if (state[m.key]) m.tools.forEach((t) => allowed.add(t));
-  return industryTools.filter((t) => allowed.has(t));
+  const tools = industryTools.filter((t) => allowed.has(t));
+  // Module-only tools (not tied to an industry) appear whenever their module is on.
+  if (state.appointments && !tools.includes("bookings")) tools.push("bookings");
+  return tools;
 };
 
 export const sellsAnything = (state: ModuleState) => SITES_MODULES.some((m) => m.sells && state[m.key]);

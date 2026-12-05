@@ -67,6 +67,7 @@ import { storePath } from "@/lib/orders/setup";
 import { useMerchantSetup } from "@/lib/orders/setup";
 import { useMerchantModules } from "@/lib/sites/useModules";
 const CustomersPanel = lazy(() => import("@/components/sites/CustomersPanel"));
+const AppointmentsPanel = lazy(() => import("@/components/sites/AppointmentsPanel"));
 import { activeTools } from "@/lib/sites/modules";
 import MerchantPromoCard from "@/components/orders/MerchantPromoCard";
 import FeeProgressCard from "@/components/orders/FeeProgressCard";
@@ -728,6 +729,12 @@ const Dashboard = () => {
                   <Button asChild size="sm" className="mt-4"><Link to="/sites/dashboard/modules">Open Modules</Link></Button>
                 </div>
               )
+            )}
+
+            {activeModule === "bookings" && merchant && (
+              <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+                <AppointmentsPanel merchantId={merchant.id} bookingUrl={setup?.slug ? `/orders/book/${setup.slug}` : undefined} />
+              </Suspense>
             )}
 
             {activeModule === "payments" && (

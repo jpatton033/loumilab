@@ -27,6 +27,7 @@ import RequireMerchant from "./components/orders/RequireMerchant";
 const OrdersDashboard = lazy(() => import("./pages/orders/Dashboard"));
 const OrdersWebsiteBuilder = lazy(() => import("./pages/orders/WebsiteBuilder"));
 import OrdersStorefront from "./pages/orders/Storefront";
+import OrdersBook from "./pages/orders/Book";
 import OrdersReceipt from "./pages/orders/Receipt";
 import OrdersQuoteView from "./pages/orders/QuoteView";
 import OrdersInvoiceView from "./pages/orders/InvoiceView";
@@ -153,6 +154,7 @@ const routes = (<>
           <Route path="/sites/dashboard" element={<RequireMerchant><OrdersDashboard /></RequireMerchant>} />
           <Route path="/sites/dashboard/modules" element={<RequireMerchant><SitesModules /></RequireMerchant>} />
           <Route path="/sites/dashboard/website" element={<RequireMerchant><OrdersWebsiteBuilder /></RequireMerchant>} />
+          <Route path="/orders/book/:slug" element={<OrdersBook />} />
           <Route path="/orders/store/:slug" element={<OrdersStorefront />} />
           <Route path="/orders/store/:slug/:page" element={<OrdersStorefront />} />
           <Route path="/orders/receipt/:token" element={<OrdersReceipt />} />

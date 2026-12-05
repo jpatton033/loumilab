@@ -8,4 +8,5 @@
 - [ ] Phase 5: domains (needs its own plan)
 - [x] Modules Stage 1: module registry, on/off with dependencies, adaptive dashboard, website-only publishing, admin controls, audit
 - [x] Modules Customer Management: one customer list (auto-linked from orders/jobs), tags, notes, timeline, CSV import/export, duplicate merging
-- [ ] Modules later stages: appointments, retail commerce, invoicing upgrade, analytics, marketing/automation, documents/security, domains (each needs its own plan)
+- [x] Modules Appointments: services, weekly hours + time zone, public booking page /orders/book/:slug, no double booking, auto-added to customers (reminders/deposits not yet)
+- [ ] Modules later stages: retail commerce, invoicing upgrade, analytics, marketing/automation, documents/security, domains (each needs its own plan)

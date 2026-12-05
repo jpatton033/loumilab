@@ -240,6 +240,164 @@ export type Database = {
         }
         Relationships: []
       }
+      appointment_availability: {
+        Row: {
+          end_time: string
+          id: string
+          merchant_id: string
+          start_time: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          end_time: string
+          id?: string
+          merchant_id: string
+          start_time: string
+          weekday: number
+        }
+        Update: {
+          end_time?: string
+          id?: string
+          merchant_id?: string
+          start_time?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_availability_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      appointment_types: {
+        Row: {
+          active: boolean
+          buffer_min: number
+          created_at: string
+          description: string | null
+          duration_min: number
+          id: string
+          merchant_id: string
+          name: string
+          price_cents: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          buffer_min?: number
+          created_at?: string
+          description?: string | null
+          duration_min?: number
+          id?: string
+          merchant_id: string
+          name: string
+          price_cents?: number | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          buffer_min?: number
+          created_at?: string
+          description?: string | null
+          duration_min?: number
+          id?: string
+          merchant_id?: string
+          name?: string
+          price_cents?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_types_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      appointments: {
+        Row: {
+          busy_until: string
+          created_at: string
+          customer_email: string | null
+          customer_id: string | null
+          customer_name: string
+          customer_phone: string | null
+          ends_at: string
+          id: string
+          merchant_id: string
+          notes: string | null
+          starts_at: string
+          status: string
+          type_id: string | null
+          type_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          busy_until: string
+          created_at?: string
+          customer_email?: string | null
+          customer_id?: string | null
+          customer_name: string
+          customer_phone?: string | null
+          ends_at: string
+          id?: string
+          merchant_id: string
+          notes?: string | null
+          starts_at: string
+          status?: string
+          type_id?: string | null
+          type_name: string
+          updated_at?: string
+        }
+        Update: {
+          busy_until?: string
+          created_at?: string
+          customer_email?: string | null
+          customer_id?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          ends_at?: string
+          id?: string
+          merchant_id?: string
+          notes?: string | null
+          starts_at?: string
+          status?: string
+          type_id?: string | null
+          type_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_type_id_fkey"
+            columns: ["type_id"]
+            isOneToOne: false
+            referencedRelation: "appointment_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -3501,6 +3659,7 @@ export type Database = {
           accepting_orders: boolean
           address_line1: string | null
           address_line2: string | null
+          booking_timezone: string
           business_name: string
           business_type: string | null
           city: string | null
@@ -3526,6 +3685,7 @@ export type Database = {
           accepting_orders?: boolean
           address_line1?: string | null
           address_line2?: string | null
+          booking_timezone?: string
           business_name: string
           business_type?: string | null
           city?: string | null
@@ -3550,6 +3710,7 @@ export type Database = {
           accepting_orders?: boolean
           address_line1?: string | null
           address_line2?: string | null
+          booking_timezone?: string
           business_name?: string
           business_type?: string | null
           city?: string | null
@@ -7179,6 +7340,25 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      appointments_book: {
+        Args: {
+          _email: string
+          _name: string
+          _notes: string
+          _phone: string
+          _slug: string
+          _starts: string
+          _type: string
+        }
+        Returns: Json
+      }
+      appointments_open_slots: {
+        Args: { _day: string; _slug: string; _type: string }
+        Returns: {
+          starts_at: string
+        }[]
+      }
+      appointments_public_info: { Args: { _slug: string }; Returns: Json }
       check_and_increment_rate_limit: {
         Args: { _key: string; _max_count: number; _window_seconds: number }
         Returns: boolean

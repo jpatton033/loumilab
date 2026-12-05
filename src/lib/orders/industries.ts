@@ -19,7 +19,8 @@ export type ModuleKey =
   | "schedule"
   | "estimates"
   | "payments"
-  | "analytics";
+  | "analytics"
+  | "bookings";
 
 export interface IndustryTerms {
   catalog: string;
@@ -82,6 +83,7 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   estimates: "Estimates",
   payments: "Payments",
   analytics: "Analytics",
+  bookings: "Bookings",
 };
 
 /** Which entitlement, if any, a module depends on. */
