@@ -39,4 +39,4 @@
 - Orders designs: storefront_designs + immutable versions, validated client+server; publish/restore via RPCs — script-free
 - Orders showcase, public preview and builder share builder/schema.ts + SiteRenderer; presets/sample sites only in builder/presets.ts — visitors' designs stay publishable.
 - Sites (ex-Orders) pages live under /sites; old /orders paths forward via LegacyOrdersRedirect; store/receipt/quote/invoice/sign-in/legal stay on /orders — keeps old links and payment returns working.
-- Custom-solutions messaging comes only from src/data/customSolutions.ts via the shared CustomSolutions component; every CTA goes to /custom?from=<allowlisted context>, leads land in custom_project_leads (merchant link set by DB trigger) and feature suggestions in feature_requests — one inquiry path, no paid work created automatically.
+- Custom-solutions copy lives only in src/data/customSolutions.ts (CustomSolutions component); CTAs go to /custom?from=<allowlisted key> — one inquiry path.
