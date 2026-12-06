@@ -62,7 +62,7 @@ const Pic = ({ src, alt, aspect = "aspect-[16/10]" }: { src: string; alt: string
 const floatItems: FloatItem[] = [
   { src: siteArch, label: "Architecture studio", to: "/services/website-development", pos: "left-[4%] top-[4%]", w: "w-[46%] sm:w-[30%]", depth: 0 },
   { src: siteFlorist, label: "Florist shop", to: "/services/website-development", pos: "left-[40%] top-[2%]", w: "w-[22%] sm:w-[14%]", depth: 2, aspect: "aspect-[4/5]" },
-  { src: merchantDash, label: "Loumilab Sites", to: "/sites", pos: "right-[4%] top-[8%]", w: "w-[40%] sm:w-[26%]", depth: 1 },
+  { src: merchantDash, label: "Loumilab Sites", to: "/sites", pos: "right-[4%] top-[8%]", w: "w-[40%] sm:w-[26%]", depth: 1, aspect: "aspect-[1914/732] !object-contain bg-ink" },
   { node: <MockDashboard />, label: "Custom software", to: "/services/custom-software", pos: "left-[28%] top-[30%]", w: "w-[58%] sm:w-[36%]", depth: 0 },
   { src: siteFashion, label: "Fashion retail", to: "/services/website-development", pos: "left-[2%] top-[38%]", w: "w-[24%] sm:w-[15%]", depth: 1, aspect: "aspect-[4/5]" },
   { src: siteMagazine, label: "Editorial magazine", to: "/services/website-development", pos: "right-[2%] top-[42%]", w: "w-[38%] sm:w-[24%]", depth: 2 },
@@ -192,7 +192,7 @@ const Index = () => {
             {siteExperiences.map((e) => (
               <li key={e.name}>
                 <Link to="/sites#create" className="group block" aria-label={`See the ${e.name} sample on Loumilab Sites`}>
-                  <div className="overflow-hidden rounded-xl border border-atmo-ivory/12"><img src={e.src} alt={`${e.sample}, a sample ${e.name.toLowerCase()} made with Loumilab Sites`} width={768} height={960} loading="lazy" decoding="async" className="aspect-[4/5] w-full bg-atmo-ivory/5 object-cover object-top transition-transform duration-700 motion-reduce:transition-none group-hover:scale-[1.02]" /></div>
+                  <div className="overflow-hidden rounded-xl border border-atmo-ivory/12"><img src={e.src} alt={`${e.sample}, a sample ${e.name.toLowerCase()} made with Loumilab Sites`} width={768} height={960} loading="lazy" decoding="async" className="aspect-[4/5] w-full bg-atmo-ivory/5 object-cover object-top" /></div>
                   <p className="mt-3 font-semibold text-atmo-ivory">{e.name}</p>
                   <p className="text-xs text-atmo-ivory-muted">Sample site: {e.sample}</p>
                 </Link>
@@ -202,7 +202,7 @@ const Index = () => {
           <div className="mt-12 grid gap-8 border-t border-atmo-ivory/12 pt-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
               <p className="font-hero text-3xl font-bold tracking-tight text-atmo-ivory lg:text-5xl">Modular by design.</p>
-              <p className="mt-2 max-w-xl text-atmo-ivory-muted">Start with a website. Add functionality as your business evolves. Build around what you need, not what a software package requires.</p>
+              <p className="mt-2 max-w-xl text-atmo-ivory-muted">Start with a website. Connect the tools you need. Expand as your business evolves.</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" asChild className="bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90"><Link to="/sites">Explore Sites</Link></Button>
