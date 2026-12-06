@@ -4,7 +4,8 @@ const CustomizeShowcase = lazy(() => import("@/components/orders/showcase/Custom
 const SiteShowcase = lazy(() => import("@/components/orders/showcase/SiteShowcase"));
 const SitesExperiences = lazy(() => import("@/components/orders/home/SitesExperiences"));
 const ModuleEcosystem = lazy(() => import("@/components/orders/home/ModuleEcosystem"));
-import { HOW_STEPS, HOME_PLAN_FEATURES, INDEPENDENCE } from "@/data/orders/homepage";
+const BusinessPaths = lazy(() => import("@/components/orders/home/ModuleEcosystem").then((m) => ({ default: m.BusinessPaths })));
+import { COMPARE, HOW_STEPS, HOME_PLAN_FEATURES, INDEPENDENCE, MODULAR_BENEFITS } from "@/data/orders/homepage";
 import CinematicOrdersHero from "@/components/orders/hero/CinematicOrdersHero";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
@@ -78,6 +79,7 @@ const Orders = () => {
           <a href="#designs" onClick={() => trackCtaClick("hero-secondary", "explore-designs")} className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-inverse/85 underline-offset-4 hover:text-inverse hover:underline">Explore designs <ArrowRight className="h-4 w-4" aria-hidden /></a>
         </div>
         <p className="mt-4 text-sm text-inverse/65">Free to start. No platform transaction fees.</p>
+        <p className="mt-8 font-hero text-base font-semibold text-inverse/90">Modular by design. Independent by nature.</p>
       </CinematicOrdersHero>
 
       <nav aria-label="Loumilab Sites" className="border-b border-atmo-ivory/10 bg-atmo-obsidian text-atmo-ivory">
@@ -100,6 +102,24 @@ const Orders = () => {
             <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Start with an experience designed around what you do. Customize it into something entirely your own.</p>
           </Reveal>
           <div className="mt-14"><MountWhenNear minHeight={640}><Suspense fallback={null}><SitesExperiences /></Suspense></MountWhenNear></div>
+        </div>
+      </section>
+
+      {/* 2b · Modular by design */}
+      <section id="features" aria-labelledby="eco-title" className={`${dark} scroll-mt-24 pb-20 lg:pb-28`}>
+        <Glow tone="teal" className="right-[-10%] top-1/4 h-[30rem] w-[30rem] opacity-40" />
+        <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
+          <Reveal className="max-w-3xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-atmo-ivory/60">Your business isn't one-size-fits-all. Your software shouldn't be either.</p>
+            <h2 id="eco-title" className={`${h2} mt-4`}>Modular by design.</h2>
+            <p className="mt-4 font-hero text-2xl font-semibold text-atmo-ivory/90">One foundation. More possibilities.</p>
+            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Start with a website. Add commerce, customer management, appointments, invoicing and other business tools as your needs evolve. Everything is designed to work together, so growing your business doesn't have to mean rebuilding your technology.</p>
+          </Reveal>
+          <ul className="mt-10 grid gap-x-8 gap-y-3 text-sm text-atmo-ivory/80 sm:grid-cols-2 lg:grid-cols-4">
+            {MODULAR_BENEFITS.map((b) => <li key={b} className="border-l border-atmo-ivory/25 pl-3">{b}</li>)}
+          </ul>
+          <div className="mt-14"><MountWhenNear minHeight={560}><Suspense fallback={null}><ModuleEcosystem /></Suspense></MountWhenNear></div>
+          <p className="mt-6 text-xs text-atmo-ivory/55">Availability is shown as it is today. Tools marked “Coming soon” can't be turned on or bought yet; Business Email and Domains are separate services.</p>
         </div>
       </section>
 
@@ -146,15 +166,28 @@ const Orders = () => {
         </div>
       </section>
 
-      {/* 6 · Modular ecosystem */}
-      <section id="features" aria-labelledby="eco-title" className={`${dark} scroll-mt-24 pb-24 lg:pb-32`}>
-        <Glow tone="teal" className="right-[-10%] top-1/4 h-[30rem] w-[30rem] opacity-40" />
+      {/* 6 · Business examples + comparison */}
+      <section aria-labelledby="paths-title" className={`${dark} pb-24 lg:pb-32`}>
         <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
           <Reveal className="max-w-2xl">
-            <h2 id="eco-title" className={h2}>Start with a website. Build a business.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Your business changes. Your software should be able to change with it. Add the tools you need, when you need them.</p>
+            <h2 id="paths-title" className={h2}>Different businesses. Different needs. One foundation.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Two businesses on Loumilab Sites don't need the same software. Pick an example to see how each one grows.</p>
           </Reveal>
-          <div className="mt-12"><MountWhenNear minHeight={560}><Suspense fallback={null}><ModuleEcosystem /></Suspense></MountWhenNear></div>
+          <div className="mt-12"><MountWhenNear minHeight={420}><Suspense fallback={null}><BusinessPaths /></Suspense></MountWhenNear></div>
+        </div>
+        <div className="section-container relative mt-24 border-t border-atmo-ivory/10 pt-20 lg:mt-32 lg:pt-28">
+          <Reveal className="max-w-3xl"><h2 id="compare-title" className={h2}>Your software should fit your business. Not the other way around.</h2></Reveal>
+          <div className="mt-12 grid gap-12 md:grid-cols-2">
+            <div>
+              <p className="text-xs uppercase tracking-[0.16em] text-atmo-ivory/50">A traditional software approach</p>
+              <ul className="mt-5 space-y-3 border-t border-atmo-ivory/12 pt-5 text-atmo-ivory/60">{COMPARE.traditional.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.16em] text-atmo-ivory/80">Loumilab's modular approach</p>
+              <ul className="mt-5 space-y-3 border-t border-atmo-ivory/40 pt-5 text-atmo-ivory">{COMPARE.modular.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+          </div>
+          <p className="mt-6 text-xs text-atmo-ivory/50">Some businesses will still use other software alongside Loumilab — and that's fine.</p>
           <p className="mt-14 max-w-3xl font-hero text-2xl font-semibold leading-snug text-atmo-ivory lg:text-4xl">More than a website. Less than everything you don't need.</p>
         </div>
       </section>
@@ -185,7 +218,7 @@ const Orders = () => {
         <div className="section-container border-t border-border pt-16 lg:pt-20">
           <Reveal className="max-w-2xl">
             <h2 id="pricing-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">Free to start. Built to grow.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">A website should be an opportunity, not another financial barrier.</p>
+            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">A website should be an opportunity, not another financial barrier. Your plan is the foundation; optional business tools let you shape the rest as you grow.</p>
           </Reveal>
           <div className="mt-12 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-3">
             {HOME_PLANS.map((p) => (
@@ -225,8 +258,8 @@ const Orders = () => {
       <section className={dark}>
         <Glow tone="midnight" className="left-1/2 top-1/3 h-[30rem] w-[30rem] -translate-x-1/2 opacity-50" />
         <div className="section-container relative px-6 pb-20 pt-32 text-center sm:px-12 lg:pb-28 lg:pt-40">
-          <Reveal><h2 className="font-hero text-[clamp(2.25rem,7vw,5rem)] font-semibold leading-[1] tracking-[-0.03em] text-atmo-ivory">Something of your own starts here.</h2></Reveal>
-          <Reveal delay={140}><p className="mx-auto mt-8 max-w-md text-lg text-inverse-muted">A website. A store. A creative idea. A growing business. Whatever you're building, make it yours.</p></Reveal>
+          <Reveal><h2 className="font-hero text-[clamp(2.25rem,7vw,5rem)] font-semibold leading-[1] tracking-[-0.03em] text-atmo-ivory">Start with what you need. Build what comes next.</h2></Reveal>
+          <Reveal delay={140}><p className="mx-auto mt-8 max-w-md text-lg text-inverse-muted">Create your website today. Connect more possibilities tomorrow.</p></Reveal>
           <Reveal delay={260} className="mt-10 flex flex-col items-center gap-3">
             <Button size="lg" asChild className="rounded-full bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90">
               <Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("closing", ORDERS_CTA.variant)}>{ORDERS_CTA.label} <ArrowRight size={18} /></Link>

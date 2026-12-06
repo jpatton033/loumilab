@@ -34,6 +34,10 @@ import storeBuilder from "@/assets/orders/screens/store-builder.jpg";
 import merchantDash from "@/assets/orders/screens/merchant-dashboard.jpg";
 import market from "@/assets/people/local/market.jpg";
 import scLocal from "@/assets/story/screens/local.jpg";
+import pvStore from "@/assets/sites-previews/store.webp.asset.json";
+import pvFood from "@/assets/sites-previews/food.webp.asset.json";
+import pvBusiness from "@/assets/sites-previews/business.webp.asset.json";
+import pvCreative from "@/assets/sites-previews/creative.webp.asset.json";
 
 const homeJsonLd = {
   "@context": "https://schema.org",
@@ -109,8 +113,8 @@ const family: { name: string; kind: string; title: string; line: string; tone: s
 ];
 
 const siteExperiences = [
-  { name: "Online Store", src: siteFashion }, { name: "Food & Ordering", src: floristOrder },
-  { name: "Business Website", src: siteLaw }, { name: "Creative Website", src: siteArch },
+  { name: "Online Store", src: pvStore.url, sample: "Northline" }, { name: "Food & Ordering", src: pvFood.url, sample: "Ember Kitchen" },
+  { name: "Business Website", src: pvBusiness.url, sample: "Brightside Cleaning" }, { name: "Creative Website", src: pvCreative.url, sample: "Ines Duarte Studio" },
 ];
 
 const workflow = ["Find workflows that waste time", "Cut software you don't need", "Improve the systems you have", "Automate repetitive steps", "Use AI only where it pays off", "Reduce AI and API spend"];
@@ -183,21 +187,22 @@ const Index = () => {
         <section id="sites-feature" className="section-container relative scroll-mt-24 pb-8 pt-24 lg:pt-32" aria-labelledby="sites-title">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-atmo-ivory-muted">Loumilab Sites</p>
           <Statement id="sites-title">Start with a website. Build a business.</Statement>
-          <Lede>Create your website, sell your products, showcase your work and connect the business tools you need — all within one evolving platform.</Lede>
+          <Lede>Create your website, sell your products, showcase your work and connect the business tools you need.</Lede>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {siteExperiences.map((e) => (
               <li key={e.name}>
-                <Link to="/sites#create" className="group block">
-                  <div className="overflow-hidden rounded-xl border border-atmo-ivory/12"><img src={e.src} alt={`Example ${e.name.toLowerCase()} made with Loumilab Sites`} loading="lazy" className="aspect-[4/5] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" /></div>
+                <Link to="/sites#create" className="group block" aria-label={`See the ${e.name} sample on Loumilab Sites`}>
+                  <div className="overflow-hidden rounded-xl border border-atmo-ivory/12"><img src={e.src} alt={`${e.sample}, a sample ${e.name.toLowerCase()} made with Loumilab Sites`} width={768} height={960} loading="lazy" decoding="async" className="aspect-[4/5] w-full bg-atmo-ivory/5 object-cover object-top transition-transform duration-700 motion-reduce:transition-none group-hover:scale-[1.02]" /></div>
                   <p className="mt-3 font-semibold text-atmo-ivory">{e.name}</p>
+                  <p className="text-xs text-atmo-ivory-muted">Sample site: {e.sample}</p>
                 </Link>
               </li>
             ))}
           </ul>
           <div className="mt-12 grid gap-8 border-t border-atmo-ivory/12 pt-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
-              <p className="font-hero text-3xl font-bold tracking-tight text-atmo-ivory lg:text-5xl">Free. $15. $29.</p>
-              <p className="mt-2 text-atmo-ivory-muted">Start where you are. Grow when you're ready. 0% Loumilab platform transaction fees; standard card processing applies.</p>
+              <p className="font-hero text-3xl font-bold tracking-tight text-atmo-ivory lg:text-5xl">Modular by design.</p>
+              <p className="mt-2 max-w-xl text-atmo-ivory-muted">Start with a website. Add functionality as your business evolves. Build around what you need, not what a software package requires.</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" asChild className="bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90"><Link to="/sites">Explore Sites</Link></Button>
@@ -247,6 +252,10 @@ const Index = () => {
                   <span className="mt-3 block text-sm text-atmo-ivory-muted">{f.line}</span>
                 </Link>
               ))}
+            </div>
+            <div className="mt-14 grid gap-6 border-t border-atmo-ivory/12 pt-10 lg:grid-cols-[1fr_1.4fr]">
+              <h3 className="font-hero text-2xl font-bold text-atmo-ivory lg:text-3xl">Technology should adapt to you.</h3>
+              <p className="max-w-2xl text-atmo-ivory-muted">We believe software should be built around the needs of people and businesses. Through connected functionality, flexible architecture and thoughtful design, we're working to make technology more useful without making it unnecessarily complicated.</p>
             </div>
           </div>
         </section>
