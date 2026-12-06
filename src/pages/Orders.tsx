@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
+import CustomSolutions from "@/components/brand/CustomSolutions";
+import { SITES_CUSTOM_EXAMPLES } from "@/data/customSolutions";
 import { MountWhenNear } from "@/components/orders/showcase/SitePreview";
 const CustomizeShowcase = lazy(() => import("@/components/orders/showcase/CustomizeShowcase"));
 const SiteShowcase = lazy(() => import("@/components/orders/showcase/SiteShowcase"));
@@ -120,6 +122,10 @@ const Orders = () => {
           </ul>
           <div className="mt-14"><MountWhenNear minHeight={560}><Suspense fallback={null}><ModuleEcosystem /></Suspense></MountWhenNear></div>
           <p className="mt-6 text-xs text-atmo-ivory/55">Availability is shown as it is today. Tools marked “Coming soon” can't be turned on or bought yet; Business Email and Domains are separate services.</p>
+          <CustomSolutions context="sites_home" variant="section" tone="dark" bare title="Modular by design. Custom when needed." items={SITES_CUSTOM_EXAMPLES} className="mt-16 pb-0 lg:pb-0" />
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {(["module_crm", "module_appointments", "module_commerce", "module_invoicing", "module_automation"] as const).map((k) => <CustomSolutions key={k} context={k} tone="dark" />)}
+          </div>
         </div>
       </section>
 

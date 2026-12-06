@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import CustomSolutions from "@/components/brand/CustomSolutions";
 import Layout from "@/components/Layout";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
@@ -234,6 +235,13 @@ export default function SpacesHome() {
             </div>
           </div>
         </section>
+
+        <CustomSolutions context="spaces" variant="section" tone="dark" items={[
+          "Self-service deployment — publish a static app yourself with Spaces today.",
+          "Custom software development — we build it with you, scoped separately.",
+          "Assisted deployment — help getting an existing project live, reviewed case by case.",
+          "Managed infrastructure — hosting needs beyond Spaces are evaluated individually.",
+        ]} />
 
         {/* 9 — Final CTA echoes the hero film */}
         <section className="relative isolate overflow-hidden py-36 text-center lg:py-52">

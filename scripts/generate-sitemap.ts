@@ -19,7 +19,7 @@ const staticEntries: Entry[] = [
   { path: "/products", changefreq: "weekly", priority: "0.8" },
   { path: "/sites", changefreq: "weekly", priority: "0.9" },
   { path: "/sites/get-started", changefreq: "monthly", priority: "0.8" },
-  { path: "/sites/custom", changefreq: "monthly", priority: "0.6" },
+  { path: "/custom", changefreq: "monthly", priority: "0.6" },
   { path: "/services/website-development", changefreq: "monthly", priority: "0.7" },
   { path: "/services/custom-software", changefreq: "monthly", priority: "0.7" },
   { path: "/services/ai-automation", changefreq: "monthly", priority: "0.7" },

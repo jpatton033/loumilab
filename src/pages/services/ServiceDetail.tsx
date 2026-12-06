@@ -4,6 +4,7 @@ import SEOHead from "@/components/SEOHead";
 import Reveal from "@/components/Reveal";
 import { BenefitTrio, ClosingCta, FlowHero } from "@/components/brand/flow/Flow";
 import { BusinessDomainSearch } from "@/components/domains/DomainPlacements";
+import CustomSolutions from "@/components/brand/CustomSolutions";
 import { getServicePage, servicePages } from "@/data/services";
 
 const ServiceDetail = () => {
@@ -91,6 +92,7 @@ const ServiceDetail = () => {
         </nav>
       )}
 
+      {s.slug === "domains" && <div className="section-container pb-16"><CustomSolutions context="managed" /></div>}
       <ClosingCta title={s.closing} cta={s.cta} tone="dark" />
     </Layout>
   );

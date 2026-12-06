@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { customHref } from "@/data/customSolutions";
+import { trackCustom } from "@/lib/tracking";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowLeft, Eye, EyeOff, GripVertical, History, Lock, Monitor, Palette, Plus, Redo2, Smartphone, Tablet, Trash2, Undo2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, GripVertical, History, Lock, Monitor, Palette, Plus, Redo2, Smartphone, Tablet, Trash2, Undo2, Lightbulb } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -308,6 +310,7 @@ const WebsiteBuilder = () => {
         </div>
         <Button variant="ghost" size="icon" aria-label="Undo" disabled={!past.length} onClick={undo}><Undo2 size={16} /></Button>
         <Button variant="ghost" size="icon" aria-label="Redo" disabled={!future.length} onClick={redo}><Redo2 size={16} /></Button>
+        <Button asChild variant="ghost" size="icon" title="Need something custom? Request specialized functionality, design help or an integration."><a href={customHref("site_studio")} target="_blank" rel="noopener" aria-label="Need something custom?" onClick={() => trackCustom("custom_solutions_cta_clicked", { source: "site_studio", product: "sites" })}><Lightbulb size={16} /></a></Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Version history"><History size={16} /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">

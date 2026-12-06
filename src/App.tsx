@@ -87,7 +87,7 @@ const TheDotIssue = lazy(() => import("./pages/thedot/Issue"));
 const TheDotUnsubscribe = lazy(() => import("./pages/thedot/Unsubscribe"));
 const AdminTheDot = lazy(() => import("./pages/admin/TheDot"));
 const AdminTheDotEditor = lazy(() => import("./pages/admin/TheDotEditor"));
-import OrdersCustomProject from "./pages/orders/CustomProject";
+import CustomRequest from "./pages/CustomRequest";
 import BusinessTools from "./pages/orders/tools/Index";
 import OrdersPricing from "./pages/orders/Pricing";
 const SitesThemes = lazy(() => import("./pages/sites/Themes"));
@@ -160,7 +160,8 @@ const routes = (<>
           <Route path="/orders/receipt/:token" element={<OrdersReceipt />} />
           <Route path="/orders/quote/:token" element={<OrdersQuoteView />} />
           <Route path="/orders/invoice/:token" element={<OrdersInvoiceView />} />
-          <Route path="/sites/custom" element={<OrdersCustomProject />} />
+          <Route path="/sites/custom" element={<Navigate to="/custom?from=sites_home" replace />} />
+          <Route path="/custom" element={<CustomRequest />} />
           <Route path="/sites/pricing" element={<OrdersPricing />} />
           <Route path="/sites/compare/:slug" element={<OrdersCompare />} />
           <Route path="/sites/tools" element={<BusinessTools />} />

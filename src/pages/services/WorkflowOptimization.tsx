@@ -1,4 +1,6 @@
 import heroWorkflow from "@/assets/heroes/workflow.jpg";
+import CustomSolutions from "@/components/brand/CustomSolutions";
+import { WORKFLOW_OUTCOMES } from "@/data/customSolutions";
 import { PageHero } from "@/components/brand/flow/Flow";
 import { useState } from "react";
 import { z } from "zod";
@@ -388,6 +390,8 @@ const WorkflowOptimization = () => {
           </div>
         </div>
       </section>
+
+      <CustomSolutions context="workflow" variant="section" items={WORKFLOW_OUTCOMES} />
 
       {/* Inquiry */}
       <section id="inquiry" className="section-padding scroll-mt-24">

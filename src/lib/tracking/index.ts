@@ -280,3 +280,21 @@ export const trackSitePublished = (params: Record<string, string | number> = {})
   if (!allowed() || !googleLoaded) return;
   window.dataLayer?.push({ event: "site_published", ...params });
 };
+
+export type CustomEvent =
+  | "custom_solutions_viewed"
+  | "custom_solutions_cta_clicked"
+  | "custom_inquiry_started"
+  | "custom_inquiry_submitted"
+  | "feature_request_submitted";
+
+/** Custom-solutions events (GTM only). Params must be short context labels, never free text. */
+export const trackCustom = (event: CustomEvent, params: Record<string, string> = {}) => {
+  if (!allowed() || !googleLoaded) return;
+  const safe: Record<string, string> = {};
+  for (const k of ["source", "product", "module", "category"]) {
+    const v = params[k];
+    if (typeof v === "string") safe[k] = v.slice(0, 60);
+  }
+  window.dataLayer?.push({ event, ...safe });
+};

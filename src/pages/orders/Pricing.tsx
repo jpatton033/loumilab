@@ -1,4 +1,5 @@
 import heroPricing from "@/assets/heroes/pricing.jpg";
+import CustomSolutions from "@/components/brand/CustomSolutions";
 import { PageHero, ClosingCta } from "@/components/brand/flow/Flow";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
@@ -80,6 +81,8 @@ const OrdersPricing = () => (
         ))}
       </div>
     </section>
+
+    <CustomSolutions context="sites_pricing" variant="closing" />
 
     <ClosingCta tone="dark" title="Start with a website. Build a business." lede={ORDERS_CTA.support} cta={{ label: ORDERS_CTA.label, to: ORDERS_CTA.href, onClick: () => trackCtaClick("pricing_page", ORDERS_CTA.variant) }} />
   </Layout>

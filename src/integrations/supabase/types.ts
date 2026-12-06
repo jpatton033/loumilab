@@ -492,9 +492,11 @@ export type Database = {
           build_goal: string
           business_name: string
           business_type: string | null
+          category: string | null
           contact_name: string
           created_at: string
           desired_features: string | null
+          desired_outcome: string | null
           email: string
           existing_software: string | null
           existing_website: string | null
@@ -503,10 +505,16 @@ export type Database = {
           internal_notes: string | null
           launch_timeframe: string | null
           location_count: string | null
+          merchant_id: string | null
           monthly_order_volume: string | null
           orders_account_email: string | null
           phone: string | null
           project_description: string
+          request_kind: string
+          reusable_candidate: boolean
+          source_module: string | null
+          source_page: string | null
+          source_product: string | null
           status: Database["public"]["Enums"]["custom_lead_status"]
           storefront_url: string | null
           updated_at: string
@@ -516,12 +524,14 @@ export type Database = {
           additional_notes?: string | null
           attachment_paths?: string[]
           budget_range?: string | null
-          build_goal: string
-          business_name: string
+          build_goal?: string
+          business_name?: string
           business_type?: string | null
+          category?: string | null
           contact_name: string
           created_at?: string
           desired_features?: string | null
+          desired_outcome?: string | null
           email: string
           existing_software?: string | null
           existing_website?: string | null
@@ -530,10 +540,16 @@ export type Database = {
           internal_notes?: string | null
           launch_timeframe?: string | null
           location_count?: string | null
+          merchant_id?: string | null
           monthly_order_volume?: string | null
           orders_account_email?: string | null
           phone?: string | null
           project_description: string
+          request_kind?: string
+          reusable_candidate?: boolean
+          source_module?: string | null
+          source_page?: string | null
+          source_product?: string | null
           status?: Database["public"]["Enums"]["custom_lead_status"]
           storefront_url?: string | null
           updated_at?: string
@@ -545,9 +561,11 @@ export type Database = {
           build_goal?: string
           business_name?: string
           business_type?: string | null
+          category?: string | null
           contact_name?: string
           created_at?: string
           desired_features?: string | null
+          desired_outcome?: string | null
           email?: string
           existing_software?: string | null
           existing_website?: string | null
@@ -556,10 +574,16 @@ export type Database = {
           internal_notes?: string | null
           launch_timeframe?: string | null
           location_count?: string | null
+          merchant_id?: string | null
           monthly_order_volume?: string | null
           orders_account_email?: string | null
           phone?: string | null
           project_description?: string
+          request_kind?: string
+          reusable_candidate?: boolean
+          source_module?: string | null
+          source_page?: string | null
+          source_product?: string | null
           status?: Database["public"]["Enums"]["custom_lead_status"]
           storefront_url?: string | null
           updated_at?: string
@@ -1406,6 +1430,52 @@ export type Database = {
           id?: string
           token?: string
           used_at?: string | null
+        }
+        Relationships: []
+      }
+      feature_requests: {
+        Row: {
+          created_at: string
+          current_process: string | null
+          desired_outcome: string | null
+          existing_software: string | null
+          id: string
+          internal_notes: string | null
+          merchant_id: string | null
+          needed: string | null
+          problem: string
+          source_module: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          current_process?: string | null
+          desired_outcome?: string | null
+          existing_software?: string | null
+          id?: string
+          internal_notes?: string | null
+          merchant_id?: string | null
+          needed?: string | null
+          problem: string
+          source_module?: string | null
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          current_process?: string | null
+          desired_outcome?: string | null
+          existing_software?: string | null
+          id?: string
+          internal_notes?: string | null
+          merchant_id?: string | null
+          needed?: string | null
+          problem?: string
+          source_module?: string | null
+          status?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -7943,6 +8013,10 @@ export type Database = {
         | "in_development"
         | "completed"
         | "declined"
+        | "under_review"
+        | "requirements"
+        | "awaiting_approval"
+        | "closed"
       fulfilment_type: "pickup" | "delivery"
       invoice_status: "draft" | "sent" | "paid" | "void"
       job_status:
@@ -8132,6 +8206,10 @@ export const Constants = {
         "in_development",
         "completed",
         "declined",
+        "under_review",
+        "requirements",
+        "awaiting_approval",
+        "closed",
       ],
       fulfilment_type: ["pickup", "delivery"],
       invoice_status: ["draft", "sent", "paid", "void"],

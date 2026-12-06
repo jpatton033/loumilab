@@ -28,16 +28,31 @@ const csvCell = (v: unknown) => {
 };
 
 const STATUSES = [
-  "new",
-  "contacted",
-  "discovery",
-  "proposal",
-  "approved",
-  "in_development",
-  "completed",
-  "declined",
+  "new", "under_review", "discovery", "requirements", "proposal", "awaiting_approval",
+  "approved", "in_development", "completed", "closed", "contacted", "declined",
 ] as const;
 type LeadStatus = (typeof STATUSES)[number];
+const STATUS_LABEL: Record<LeadStatus, string> = {
+  new: "New", under_review: "Under review", discovery: "Discovery scheduled", requirements: "Requirements gathering",
+  proposal: "Proposal prepared", awaiting_approval: "Awaiting approval", approved: "Accepted", in_development: "In development",
+  completed: "Completed", closed: "Closed", contacted: "Contacted (legacy)", declined: "Declined (legacy)",
+};
+const KINDS = ["custom_development", "integration", "reusable_module", "managed_service", "feature_request"] as const;
+const KIND_LABEL: Record<string, string> = {
+  custom_development: "Custom development", integration: "Integration request", reusable_module: "Potential reusable module",
+  managed_service: "Managed service inquiry", feature_request: "General feature request",
+};
+
+interface FeatureReq { id: string; problem: string; needed: string | null; current_process: string | null; existing_software: string | null; desired_outcome: string | null; status: string; merchant_id: string | null; created_at: string }
+const useFeatureRequests = () =>
+  useQuery({
+    queryKey: ["admin", "feature-requests"],
+    queryFn: async (): Promise<FeatureReq[]> => {
+      const { data, error } = await supabase.from("feature_requests").select("*").order("created_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      return (data ?? []) as FeatureReq[];
+    },
+  });
 
 
 
@@ -65,6 +80,14 @@ interface Lead {
   status: LeadStatus;
   internal_notes: string | null;
   created_at: string;
+  source_page: string | null;
+  source_product: string | null;
+  source_module: string | null;
+  category: string | null;
+  request_kind: string;
+  desired_outcome: string | null;
+  reusable_candidate: boolean;
+  merchant_id: string | null;
 }
 
 const useLeads = () =>
@@ -87,6 +110,9 @@ const AdminCustomProjects = () => {
   const [statusFilter, setStatusFilter] = useState<"all" | LeadStatus>("all");
   const [selected, setSelected] = useState<Lead | null>(null);
   const [notes, setNotes] = useState("");
+  const { data: features = [] } = useFeatureRequests();
+  const similar = (lead: Lead) =>
+    leads.filter((l) => l.id !== lead.id && l.category && l.category === lead.category && (l.source_module ?? "") === (lead.source_module ?? "")).length;
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -161,7 +187,7 @@ const AdminCustomProjects = () => {
   return (
     <AdminShell
       title="Custom Projects"
-      description="Custom build requests from the Orders pricing page and consultation links."
+      description="Custom development requests from across Loumilab, plus merchant feature suggestions."
       actions={
         <Button variant="outline" size="sm" onClick={exportCsv} disabled={visible.length === 0}>
           <Download size={14} /> Export CSV
@@ -188,7 +214,7 @@ const AdminCustomProjects = () => {
             <SelectItem value="all">All statuses</SelectItem>
             {STATUSES.map((s) => (
               <SelectItem key={s} value={s}>
-                {s.charAt(0).toUpperCase() + s.slice(1)}
+                {STATUS_LABEL[s]}
               </SelectItem>
             ))}
           </SelectContent>
@@ -207,7 +233,7 @@ const AdminCustomProjects = () => {
                 <TableHead>Business</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>What they want</TableHead>
-                <TableHead>Budget</TableHead>
+                <TableHead>Source</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Received</TableHead>
               </TableRow>
@@ -221,9 +247,12 @@ const AdminCustomProjects = () => {
                     <p className="text-xs text-muted-foreground">{lead.email}</p>
                   </TableCell>
                   <TableCell className="max-w-64 truncate text-muted-foreground">{lead.build_goal}</TableCell>
-                  <TableCell className="text-sm">{lead.budget_range ?? "—"}</TableCell>
+                  <TableCell className="text-sm">
+                    <p>{lead.category ?? "—"}</p>
+                    <p className="text-xs text-muted-foreground">{[lead.source_product, lead.source_module].filter(Boolean).join(" · ") || "—"}{lead.reusable_candidate ? " · reusable?" : ""}</p>
+                  </TableCell>
                   <TableCell>
-                    <Badge variant={lead.status === "new" ? "default" : "outline"}>{lead.status}</Badge>
+                    <Badge variant={lead.status === "new" ? "default" : "outline"}>{STATUS_LABEL[lead.status] ?? lead.status}</Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {new Date(lead.created_at).toLocaleDateString()}
@@ -234,6 +263,23 @@ const AdminCustomProjects = () => {
           </Table>
         )}
       </div>
+
+      <section className="mt-10">
+        <h2 className="font-display text-lg font-semibold">Feature requests ({features.length})</h2>
+        <p className="text-sm text-muted-foreground">Free suggestions from merchants. Never treated as paid work.</p>
+        <ul className="mt-4 divide-y divide-border rounded-3xl border border-border bg-card">
+          {features.length === 0 && <li className="p-5 text-sm text-muted-foreground">No feature requests yet.</li>}
+          {features.map((f) => (
+            <li key={f.id} className="p-5 text-sm">
+              <p className="font-medium">{f.problem}</p>
+              {f.needed && <p className="mt-1 text-muted-foreground">Needs: {f.needed}</p>}
+              {f.current_process && <p className="mt-1 text-muted-foreground">Today: {f.current_process}</p>}
+              {f.desired_outcome && <p className="mt-1 text-muted-foreground">Outcome: {f.desired_outcome}</p>}
+              <p className="mt-2 text-xs text-muted-foreground">{new Date(f.created_at).toLocaleDateString()} · {f.status}{f.merchant_id ? " · linked business" : ""}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <Sheet open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
@@ -249,6 +295,10 @@ const AdminCustomProjects = () => {
                 <Row label="Orders account" value={selected.orders_account_email} />
                 <Row label="Storefront" value={selected.storefront_url} />
                 <Row label="Business type" value={selected.business_type} />
+                <Row label="Project type" value={selected.category} />
+                <Row label="Came from" value={[selected.source_page, selected.source_product, selected.source_module].filter(Boolean).join(" · ") || null} />
+                <Row label="Signed-in business" value={selected.merchant_id ? "Yes (linked)" : null} />
+                <Row label="Similar requests" value={String(similar(selected))} />
                 <Row label="Locations" value={selected.location_count} />
                 <Row label="Monthly order volume" value={selected.monthly_order_volume} />
               </div>
@@ -256,6 +306,7 @@ const AdminCustomProjects = () => {
               <div className="space-y-4 rounded-2xl border border-border p-4">
                 <Block label="Wants built" value={selected.build_goal} />
                 <Block label="Description" value={selected.project_description} />
+                <Block label="Desired outcome" value={selected.desired_outcome} />
                 <Block label="Desired features" value={selected.desired_features} />
                 <Block label="Existing website" value={selected.existing_website} />
                 <Block label="Existing software" value={selected.existing_software} />
@@ -286,6 +337,21 @@ const AdminCustomProjects = () => {
                 </div>
               )}
 
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <Label>Request type</Label>
+                  <Select value={selected.request_kind} onValueChange={(v) => { update.mutate({ lead: selected, patch: { request_kind: v } }); setSelected({ ...selected, request_kind: v }); }}>
+                    <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
+                    <SelectContent>{KINDS.map((k) => <SelectItem key={k} value={k}>{KIND_LABEL[k]}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <label className="mt-7 flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={selected.reusable_candidate} onChange={(e) => { update.mutate({ lead: selected, patch: { reusable_candidate: e.target.checked } }); setSelected({ ...selected, reusable_candidate: e.target.checked }); }} />
+                  Possible reusable module
+                </label>
+              </div>
+              <p className="text-xs text-muted-foreground">Nothing here creates a project, invoice or subscription. Reusing work from a customer-funded project needs their agreement.</p>
+
               <div>
                 <Label>Status</Label>
                 <Select
@@ -301,7 +367,7 @@ const AdminCustomProjects = () => {
                   <SelectContent>
                     {STATUSES.map((s) => (
                       <SelectItem key={s} value={s}>
-                        {s.charAt(0).toUpperCase() + s.slice(1)}
+                        {STATUS_LABEL[s]}
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -35,6 +35,8 @@ import merchantDash from "@/assets/orders/screens/merchant-dashboard.jpg";
 import market from "@/assets/people/local/market.jpg";
 import scLocal from "@/assets/story/screens/local.jpg";
 import pvStore from "@/assets/sites-previews/store.webp.asset.json";
+import { HOME_HIGHLIGHTS, customHref } from "@/data/customSolutions";
+import { trackCustom } from "@/lib/tracking";
 import pvFood from "@/assets/sites-previews/food.webp.asset.json";
 import pvBusiness from "@/assets/sites-previews/business.webp.asset.json";
 import pvCreative from "@/assets/sites-previews/creative.webp.asset.json";
@@ -216,9 +218,15 @@ const Index = () => {
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
               <Kicker n="01">Loumilab Studio</Kicker>
-              <Statement id="build-title">Technology with a purpose.</Statement>
-              <Lede>We help businesses identify unnecessary complexity, improve how their systems work and build technology around what they actually need.</Lede>
-              <Link to="/services" className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-atmo-ivory hover:underline">Explore Studio <ArrowRight size={14} aria-hidden /></Link>
+              <Statement id="build-title">If it doesn't exist, let's build it.</Statement>
+              <Lede>From specialized business applications and internal tools to custom SaaS platforms and connected systems, we develop software around what you're trying to accomplish.</Lede>
+              <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-atmo-ivory/75">
+                {HOME_HIGHLIGHTS.map((h) => <li key={h} className="border-l border-atmo-ivory/20 pl-3">{h}</li>)}
+              </ul>
+              <div className="mt-6 flex flex-wrap gap-x-6">
+                <Link to="/services" onClick={() => trackCustom("custom_solutions_cta_clicked", { source: "home", product: "loumilab" })} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-atmo-ivory hover:underline">Explore custom solutions <ArrowRight size={14} aria-hidden /></Link>
+                <Link to={customHref("home")} onClick={() => trackCustom("custom_solutions_cta_clicked", { source: "home", product: "loumilab" })} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-atmo-ivory/80 hover:underline">Tell us what you're building <ArrowRight size={14} aria-hidden /></Link>
+              </div>
               <EditorialImage src={stairLight} alt="Light falling across a concrete stairwell" w={1600} h={1008} className="mt-10 hidden aspect-[4/3] rounded-3xl lg:block" fade="bottom" />
             </div>
             <ol className="lg:col-span-7">

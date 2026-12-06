@@ -1,4 +1,6 @@
 import heroSolutions from "@/assets/heroes/solutions.jpg";
+import CustomSolutions from "@/components/brand/CustomSolutions";
+import { STUDIO_CAPABILITIES } from "@/data/customSolutions";
 import { PageHero } from "@/components/brand/flow/Flow";
 import { ClosingCta } from "@/components/brand/flow/Flow";
 import Layout from "@/components/Layout";
@@ -172,6 +174,7 @@ const Services = () => (
       </div>
     </section>
 
+    <CustomSolutions context="studio" variant="section" items={STUDIO_CAPABILITIES.map(([t, d]) => `${t} — ${d}`)} />
     <ClosingCta tone="dark" title="Tell us what you're building." cta={{ label: "Start a Project", to: "/contact" }} />
   </Layout>
 );

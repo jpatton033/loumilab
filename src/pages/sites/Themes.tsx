@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import CustomSolutions from "@/components/brand/CustomSolutions";
 import { useNavigate } from "react-router-dom";
 import heroImg from "@/assets/heroes/pricing.jpg";
 import Layout from "@/components/Layout";
@@ -62,6 +63,7 @@ const Themes = () => {
             );
           })}
         </div>
+        <CustomSolutions context="sites_themes" variant="section" className="mt-8" />
       </section>
       <ClosingCta title="Make it yours." lede="Pick a theme now or later. Every theme works on every plan." cta={{ label: "Create your site", to: "/sites/get-started" }} tone="dark" />
     </Layout>

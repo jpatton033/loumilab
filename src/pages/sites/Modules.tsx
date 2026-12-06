@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import SEOHead from "@/components/SEOHead";
+import FeatureRequest from "@/components/sites/FeatureRequest";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { useMyMerchant } from "@/lib/orders/commerce";
@@ -58,6 +59,8 @@ const Modules = () => {
             );
           })}
         </ul>
+
+        <FeatureRequest />
 
         <section className="mt-14">
           <h2 className="font-hero text-xl font-semibold">History.</h2>
