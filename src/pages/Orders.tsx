@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import { pricingHeading, pricingPlans } from "@/data/orders/pricing";
 import { COMPETITORS } from "@/data/orders/competitors";
 import { Glow } from "@/components/brand/atmosphere";
-import dashboardShot from "@/assets/orders/screens/merchant-dashboard-4x3.jpg";
 
 const ordersJsonLd = [
   {
@@ -205,7 +204,7 @@ const Orders = () => {
             <h2 id="hiw-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">How Loumilab Sites works.</h2>
             <p className="mt-4 text-muted-foreground">Design first. You only create an account when you're ready to publish.</p>
           </Reveal>
-          <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <div className="mt-12 max-w-2xl">
             <ol className="grid gap-6 border-t border-border pt-8">
               {HOW_STEPS.map((s, i) => (
                 <li key={s.t} className="grid grid-cols-[2.5rem_1fr] gap-2">
@@ -214,7 +213,6 @@ const Orders = () => {
                 </li>
               ))}
             </ol>
-            <img src={dashboardShot} alt="The Loumilab Sites dashboard with today's revenue and a queue of orders" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-xl border border-border object-cover shadow-xl" />
           </div>
         </div>
       </section>
