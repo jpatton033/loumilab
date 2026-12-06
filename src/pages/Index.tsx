@@ -34,12 +34,9 @@ import storeBuilder from "@/assets/orders/screens/store-builder.jpg";
 import merchantDash from "@/assets/orders/screens/merchant-dashboard.jpg";
 import market from "@/assets/people/local/market.jpg";
 import scLocal from "@/assets/story/screens/local.jpg";
-import pvStore from "@/assets/sites-previews/store.webp.asset.json";
+import { MarketingSiteScreenshot, type MarketingSiteKey } from "@/components/orders/showcase/MarketingSiteScreenshot";
 import { HOME_HIGHLIGHTS, customHref } from "@/data/customSolutions";
 import { trackCustom } from "@/lib/tracking";
-import pvFood from "@/assets/sites-previews/food.webp.asset.json";
-import pvBusiness from "@/assets/sites-previews/business.webp.asset.json";
-import pvCreative from "@/assets/sites-previews/creative.webp.asset.json";
 
 const homeJsonLd = {
   "@context": "https://schema.org",
@@ -114,9 +111,9 @@ const family: { name: string; kind: string; title: string; line: string; tone: s
   { name: "Senti", kind: "Research", title: "Explore how we understand.", line: "Research into language, information, historical context and human understanding.", tone: "copper", to: "/senti" },
 ];
 
-const siteExperiences = [
-  { name: "Online Store", src: pvStore.url, sample: "Northline" }, { name: "Food & Ordering", src: pvFood.url, sample: "Ember Kitchen" },
-  { name: "Business Website", src: pvBusiness.url, sample: "Brightside Cleaning" }, { name: "Creative Website", src: pvCreative.url, sample: "Ines Duarte Studio" },
+const siteExperiences: { name: string; site: MarketingSiteKey; sample: string }[] = [
+  { name: "Online Store", site: "streetwear", sample: "Northline" }, { name: "Food & Ordering", site: "catering", sample: "Ember Kitchen" },
+  { name: "Business Website", site: "home", sample: "Fieldwork Architecture" }, { name: "Creative Website", site: "creative", sample: "Ines Duarte Studio" },
 ];
 
 const workflow = ["Find workflows that waste time", "Cut software you don't need", "Improve the systems you have", "Automate repetitive steps", "Use AI only where it pays off", "Reduce AI and API spend"];
@@ -194,7 +191,7 @@ const Index = () => {
             {siteExperiences.map((e) => (
               <li key={e.name}>
                 <Link to="/sites#create" className="group block" aria-label={`See the ${e.name} sample on Loumilab Sites`}>
-                  <div className="overflow-hidden rounded-xl border border-atmo-ivory/12"><img src={e.src} alt={`${e.sample}, a sample ${e.name.toLowerCase()} made with Loumilab Sites`} width={768} height={960} loading="lazy" decoding="async" className="aspect-[4/5] w-full bg-atmo-ivory/5 object-cover object-top" /></div>
+                  <div className="overflow-hidden rounded-xl border border-atmo-ivory/12"><MarketingSiteScreenshot site={e.site} /></div>
                   <p className="mt-3 font-semibold text-atmo-ivory">{e.name}</p>
                   <p className="text-xs text-atmo-ivory-muted">Sample site: {e.sample}</p>
                 </Link>

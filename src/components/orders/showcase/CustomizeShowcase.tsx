@@ -78,7 +78,7 @@ export default function CustomizeShowcase() {
         className="h-[480px] overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-atmo-ivory sm:h-[580px]">
         <div key={`${site.key}-${viewport}`} ref={inner} className={cn(!reduced && "animate-in fade-in duration-700")}
           style={{ transform: `translateY(-${pan}px)`, transition: pan ? "transform 4s cubic-bezier(0.4,0,0.2,1)" : "none" }}>
-          <SitePreview design={design} storeName={site.storeName} products={site.products} viewport={viewport} />
+          <SitePreview design={design} storeName={site.storeName} store={site.store} products={site.products} viewport={viewport} />
         </div>
       </div>
 

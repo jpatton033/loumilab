@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION, validateDesign, newSectionId, type Design, type HeroLayout, type Section, type SectionStyle, type SectionType, type Theme } from "./schema";
+import { SCHEMA_VERSION, validateDesign, newSectionId, type Design, type HeroLayout, type Section, type SectionStyle, type SectionType, type SitePage, type Theme } from "./schema";
 import { findTemplate, templateForIndustry } from "./templates";
 import cake from "@/assets/orders/bake-cake.jpg";
 import cupcakes from "@/assets/orders/bake-cupcakes.jpg";
@@ -16,14 +16,17 @@ import salonHero from "@/assets/orders/showcase/salon-stylist.jpg";
 import braids from "@/assets/orders/svc-salon-braids.jpg";
 import silk from "@/assets/orders/svc-salon-silk.jpg";
 import cut from "@/assets/orders/svc-salon-cut.jpg";
-import cleanHero from "@/assets/orders/showcase/cleaning-living-room.jpg";
-import cleanStandard from "@/assets/orders/svc-clean-standard.jpg";
-import cleanDeep from "@/assets/orders/svc-clean-deep.jpg";
-import cleanMove from "@/assets/orders/svc-clean-move.jpg";
 import installation from "@/assets/orders/showcase/studio-installation.jpg";
 import flower from "@/assets/orders/flower-arrangement.jpg";
 import bouquet from "@/assets/orders/flower-bouquet.jpg";
 import flowerGift from "@/assets/orders/flower-gift.jpg";
+import archHero from "@/assets/story/home/arch-light.jpg";
+import archFacade from "@/assets/story/home/facade-grid.jpg";
+import archStair from "@/assets/atmosphere/stair-light.jpg";
+import creativeProcess from "@/assets/story/home/layouts-hands.jpg";
+import creativeFlorist from "@/assets/story/home/florist-order.jpg";
+import creativeObject from "@/assets/story/home/sculpture-dot.jpg";
+import archCourtyard from "@/assets/sites-previews/fieldwork-courtyard.webp.asset.json";
 
 /**
  * One design system for the public preview, the showcase and the merchant builder.
@@ -96,10 +99,18 @@ export const readableOn = (hex: string) => {
 const st = (s: Partial<SectionStyle> = {}): SectionStyle => ({ background: "base", align: "left", spacing: "normal", ...s });
 const sec = (type: SectionType, props: Section["props"] = {}, style: Partial<SectionStyle> = {}): Section => ({ id: newSectionId(type), type, props, style: st(style) });
 
-export interface ShowcaseSite { key: string; label: string; storeName: string; template: string; design: () => Design; products: SampleProduct[] }
-export interface SampleProduct { id: string; name: string; price: string; image?: string }
+export interface ShowcaseSite {
+  key: string; label: string; storeName: string; template: string; design: () => Design; products: SampleProduct[];
+  store?: { monogram?: string; hours?: string; pickupInfo?: string; location?: string };
+}
+export interface SampleProduct {
+  id: string; name: string; price: string; image?: string;
+  /** Sample-only merchandising details; live merchant cards keep their own data. */
+  category?: string; description?: string; action?: string;
+}
 
-const p = (name: string, price: string, image?: string): SampleProduct => ({ id: name, name, price, image });
+const p = (name: string, price: string, image?: string, details: Pick<SampleProduct, "category" | "description" | "action"> = {}): SampleProduct => ({ id: name, name, price, image, ...details });
+const samplePage = (slug: string, title: string, kind: SitePage["kind"], sections: Section[]): SitePage => ({ id: `page-${slug}`, slug, title, kind, sections });
 
 export const SHOWCASE: ShowcaseSite[] = [
   { key: "bakery", label: "Modern bakery", storeName: "Mae's Bakehouse", template: "bakery",
@@ -108,35 +119,83 @@ export const SHOWCASE: ShowcaseSite[] = [
       theme: { background: "#f7f1e8", surface: "#ede2d2", text: "#2c241c", muted: "#7d6e5e", accent: "#8a4b2a", accentText: "#ffffff", headingFont: "Cormorant Garamond", bodyFont: "DM Sans", radius: "soft", headingScale: "lg", buttonStyle: "solid", contentWidth: "normal" },
       sections: [sec("header", {}, { align: "center" }), sec("hero", { heading: "Baked this morning, for you", body: "Custom cakes and small-batch treats for pickup.", cta: "Start your order", image: bakeryCounter, layout: "split" }, { spacing: "airy" }),
         sec("featured", { heading: "This week", count: 3 }, { background: "surface" }), sec("products", { heading: "Order online" }), sec("footer", {}, { background: "inverse" })] }) },
-  { key: "streetwear", label: "Streetwear & apparel", storeName: "NORTHLINE", template: "retail",
-    products: [p("Heavyweight tee", "$38", tee), p("Custom print hoodie", "$72", printHoodie), p("Logo cap", "$28", cap)],
+  { key: "streetwear", label: "Editorial commerce", storeName: "NORTHLINE", template: "retail",
+    store: { monogram: "N/", location: "Brooklyn, New York" },
+    products: [
+      p("Heavyweight tee", "$38", tee, { category: "Edition 04 · Core", description: "240 GSM cotton. Boxy cut, garment washed.", action: "Add to cart" }),
+      p("Custom print hoodie", "$72", printHoodie, { category: "Edition 04 · Limited", description: "Heavyweight fleece with an original front print.", action: "Add to cart" }),
+      p("Logo cap", "$28", cap, { category: "Accessories", description: "Six-panel cotton twill. Adjustable fit.", action: "Add to cart" }),
+    ],
     design: () => ({ version: SCHEMA_VERSION, template: "retail",
-      theme: { background: "#0b0b0b", surface: "#191919", text: "#f4f4f0", muted: "#9d9d98", accent: "#f4f4f0", accentText: "#0b0b0b", headingFont: "Syne", bodyFont: "Space Grotesk", radius: "none", headingScale: "lg", buttonStyle: "solid", contentWidth: "wide" },
+      theme: { layout: "essential", background: "#0b0b0b", surface: "#191919", text: "#f4f4f0", muted: "#9d9d98", accent: "#f4f4f0", accentText: "#0b0b0b", headingFont: "Syne", bodyFont: "Space Grotesk", radius: "none", headingScale: "lg", buttonStyle: "solid", contentWidth: "wide" },
       sections: [sec("header"), sec("hero", { heading: "DROP 04 IS LIVE", body: "Custom prints, heavyweight blanks, made locally.", cta: "Shop the drop", image: streetHero, layout: "full" }),
-        sec("promo", { body: "Free local pickup on every order." }, { background: "accent", align: "center", spacing: "compact" }), sec("products", { heading: "New arrivals" }), sec("footer", {}, { background: "surface" })] }) },
-  { key: "catering", label: "Catering & food", storeName: "Ember Kitchen", template: "food",
-    products: [p("Wings party tray", "$95", wings), p("Baked mac & cheese pan", "$64", mac), p("Chicken alfredo tray", "$78", alfredo)],
-    design: () => ({ ...findTemplate("food").build(), sections: [sec("header"),
-      sec("hero", { heading: "Catering that feeds a crowd", body: "Trays, meal prep and pop-up specials. Pickup or delivery.", cta: "See the menu", image: buffet, layout: "split" }, { spacing: "airy" }),
-      sec("products", { heading: "Menu" }), sec("hours", { heading: "Pickup & delivery", body: "Order by Thursday for weekend events.\nDelivery within 15 miles." }, { background: "surface" }), sec("footer", {}, { background: "inverse" })] }) },
+        sec("promo", { body: "Free local pickup on every order." }, { background: "accent", align: "center", spacing: "compact" }), sec("products", { heading: "New arrivals" }, { spacing: "compact" }), sec("footer", {}, { background: "surface" })],
+      pages: [
+        samplePage("about", "About", "about", [sec("about", { heading: "Independent by design", body: "NORTHLINE makes small-run apparel in Brooklyn. Original prints, substantial fabrics and no unnecessary seasons." })]),
+        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Talk to the studio", body: "Questions about sizing, pickup or a custom run.", email: "studio@northline.example" })]),
+      ] }) },
+  { key: "catering", label: "Modern hospitality", storeName: "Ember Kitchen", template: "food",
+    store: { monogram: "EK", location: "Atlanta, Georgia", hours: "Tuesday–Sunday · 11am–8pm" },
+    products: [
+      p("Ember wings party tray", "$95", wings, { category: "Party trays · serves 8–10", description: "Smoked wings, burnt-honey glaze and herb ranch.", action: "Add to order" }),
+      p("Baked mac & cheese", "$64", mac, { category: "Sides · serves 8", description: "Three-cheese blend with a toasted herb crumb.", action: "Add to order" }),
+      p("Chicken alfredo tray", "$78", alfredo, { category: "Mains · serves 8", description: "Roasted chicken, rigatoni and parmesan cream.", action: "Add to order" }),
+    ],
+    design: () => ({ version: SCHEMA_VERSION, template: "food",
+      theme: { layout: "local", background: "#f7f0e4", surface: "#eadcc6", text: "#2b2119", muted: "#786555", accent: "#9a4027", accentText: "#fffaf2", headingFont: "Cormorant Garamond", bodyFont: "DM Sans", radius: "soft", headingScale: "md", buttonStyle: "solid", contentWidth: "wide" },
+      sections: [sec("announcement", { body: "Pickup in Atlanta · Local delivery · Order by Thursday for the weekend" }, { background: "accent", spacing: "compact" }), sec("header"),
+        sec("hero", { heading: "Gather around something good.", body: "Seasonal trays and generous food for the people you love. Made in our kitchen, ready for your table.", cta: "Order for pickup", image: buffet, layout: "split" }, { spacing: "compact" }),
+        sec("products", { heading: "The gathering menu" }, { spacing: "compact" }),
+        sec("hours", { heading: "Pickup & delivery", body: "Tuesday–Sunday · 11am–8pm\nPickup in Atlanta · Delivery within 15 miles\nOrder by Thursday for weekend events." }, { background: "surface", spacing: "compact" }), sec("footer", {}, { background: "inverse" })],
+      pages: [
+        samplePage("menu", "Menu", "menu", [sec("about", { heading: "The gathering menu", body: "Party trays, generous sides and seasonal specials. Choose pickup or local delivery at checkout." })]),
+        samplePage("our-kitchen", "Our kitchen", "about", [sec("about", { heading: "Cooked with care", body: "Ember Kitchen is an independent Atlanta kitchen making food for gatherings of every size." })]),
+        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Plan your gathering", email: "hello@emberkitchen.example", phone: "(404) 555-0148" })]),
+      ] }) },
   { key: "beauty", label: "Beauty & personal care", storeName: "Crown Studio", template: "beauty",
     products: [p("Knotless braids", "$180", braids), p("Silk press", "$85", silk), p("Cut & style", "$55", cut)],
     design: () => ({ version: SCHEMA_VERSION, template: "beauty",
       theme: { background: "#f6f1ec", surface: "#ebe1d8", text: "#2f2622", muted: "#857468", accent: "#5c3d34", accentText: "#ffffff", headingFont: "Playfair Display", bodyFont: "Outfit", radius: "round", headingScale: "md", buttonStyle: "pill", contentWidth: "normal" },
       sections: [sec("header", {}, { align: "center" }), sec("hero", { heading: "Care that feels like you", body: "Braids, silk presses and styling by appointment.", cta: "Book a service", image: salonHero, layout: "centered" }, { align: "center", spacing: "airy" }),
         sec("products", { heading: "Services" }, { align: "center" }), sec("footer", {}, { background: "inverse", align: "center" })] }) },
-  { key: "home", label: "Home services", storeName: "Brightside Cleaning", template: "home",
-    products: [p("Standard clean", "from $120", cleanStandard), p("Deep clean", "from $220", cleanDeep), p("Move-out clean", "from $260", cleanMove)],
-    design: () => ({ ...findTemplate("home").build(), sections: [sec("header"),
-      sec("hero", { heading: "A cleaner home, on your schedule", body: "Insured, background-checked teams. Book in minutes.", cta: "Request a quote", image: cleanHero, layout: "split" }),
-      sec("services", { heading: "Why neighbors choose us", items: [{ title: "Insured", text: "Fully insured and bonded." }, { title: "On time", text: "Two-hour arrival windows." }, { title: "Guaranteed", text: "We come back if it isn't right." }] }, { background: "surface" }),
-      sec("products", { heading: "Services & pricing" }), sec("footer", {}, { background: "inverse" })] }) },
-  { key: "creative", label: "Creative professional", storeName: "Ines Duarte Studio", template: "minimal",
-    products: [p("Event centerpiece", "from $120", flower), p("Seasonal bouquet", "$85", bouquet), p("Gift arrangement", "$65", flowerGift)],
+  { key: "home", label: "Architecture studio", storeName: "Fieldwork Architecture", template: "home",
+    store: { monogram: "F/A", location: "Portland, Maine · Working throughout New England" },
+    products: [
+      p("Residential consultation", "from $350", undefined, { category: "Homes & renovations", description: "A focused session on site, scope, feasibility and next steps." }),
+      p("Interior direction", "Custom proposal", undefined, { category: "Interior architecture", description: "Material, lighting and spatial direction for one room or a whole home." }),
+      p("Commercial concept", "Custom proposal", undefined, { category: "Workplaces & hospitality", description: "An early design concept shaped around your place and operation." }),
+    ],
+    design: () => ({ version: SCHEMA_VERSION, template: "home",
+      theme: { layout: "editorial", background: "#f3f1eb", surface: "#e2ded4", text: "#202722", muted: "#6d746b", accent: "#4d5e4e", accentText: "#ffffff", headingFont: "Libre Baskerville", bodyFont: "Work Sans", radius: "none", headingScale: "md", buttonStyle: "outline", contentWidth: "wide" },
+      sections: [sec("header"), sec("hero", { heading: "Spaces with a sense of place.", body: "Fieldwork is an independent architecture studio designing enduring homes, interiors and civic spaces across New England.", cta: "Discuss a project", image: archHero, layout: "split" }, { spacing: "compact" }),
+        sec("services", { heading: "A considered practice", items: [{ title: "Residential architecture", text: "New homes, thoughtful additions and careful renovations." }, { title: "Interior architecture", text: "Material, light and detail composed as one experience." }, { title: "Cultural & commercial", text: "Places for gathering, working and public life." }] }, { background: "surface", spacing: "compact" }),
+        sec("gallery", { heading: "Selected projects", images: [archFacade, archStair, archCourtyard.url] }, { spacing: "compact" }),
+        sec("contact", { heading: "Start a conversation", body: "Tell us about your site, your ambitions and where you are in the process.", email: "studio@fieldwork.example", phone: "(207) 555-0162" }, { spacing: "compact" }),
+        sec("products", { heading: "Ways to work with us" }, { background: "surface", spacing: "compact" }), sec("footer", { body: "Fieldwork Architecture · Portland, Maine" }, { background: "inverse" })],
+      pages: [
+        samplePage("projects", "Projects", "portfolio", [sec("portfolio", { heading: "Selected work", images: [archFacade, archStair, archCourtyard.url] })]),
+        samplePage("studio", "Studio", "about", [sec("about", { heading: "Architecture grounded in context", body: "We are a small team of architects and designers. Our work begins with listening: to the land, to the people who will use it and to the life already there." })]),
+        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Discuss a project", email: "studio@fieldwork.example", phone: "(207) 555-0162" })]),
+      ] }) },
+  { key: "creative", label: "Independent portfolio", storeName: "Ines Duarte Studio", template: "minimal",
+    store: { monogram: "ID", location: "New York · Available worldwide" },
+    products: [
+      p("Event centerpiece", "from $120", flower, { category: "Floral commissions", description: "Seasonal arrangements composed for your table, room and occasion." }),
+      p("Seasonal bouquet", "$85", bouquet, { category: "Studio collection", description: "A hand-tied study in season, texture and color." }),
+      p("Gift arrangement", "$65", flowerGift, { category: "Objects & editions", description: "Flowers and small objects gathered into a considered gift." }),
+    ],
     design: () => ({ version: SCHEMA_VERSION, template: "minimal",
-      theme: { background: "#f4f3f0", surface: "#e7e5e0", text: "#0f0f0f", muted: "#666560", accent: "#0f0f0f", accentText: "#f4f3f0", headingFont: "DM Serif Display", bodyFont: "Work Sans", radius: "none", headingScale: "lg", buttonStyle: "outline", contentWidth: "wide" },
-      sections: [sec("header"), sec("hero", { heading: "Objects, flowers and quiet spaces", body: "Design studio taking commissions for 2027.", cta: "View work", image: installation, layout: "full" }),
-        sec("products", { heading: "Commissions" }, { background: "surface" }), sec("footer", {}, { background: "inverse" })] }) },
+      theme: { layout: "studio", background: "#f4f3ef", surface: "#e6e2da", text: "#171715", muted: "#6d6a63", accent: "#a84931", accentText: "#ffffff", headingFont: "DM Serif Display", bodyFont: "Work Sans", radius: "none", headingScale: "lg", buttonStyle: "outline", contentWidth: "wide" },
+      sections: [sec("header"), sec("hero", { heading: "Form, ritual and living installations.", body: "Ines Duarte is a multidisciplinary artist working across floral sculpture, objects and spatial composition.", cta: "View selected work", image: installation, layout: "full" }, { spacing: "compact" }),
+        sec("portfolio", { heading: "Selected work · 2024–2026", images: [creativeProcess, creativeFlorist, creativeObject] }, { spacing: "compact" }),
+        sec("about", { heading: "A practice in attention", body: "The studio brings together natural material, research and quiet forms. Each project begins with observation and ends with something made for its particular place." }, { background: "surface", spacing: "compact" }),
+        sec("contact", { heading: "Commissions & collaborations", body: "For installations, editorial work and selected private commissions.", email: "studio@inesduarte.example" }, { spacing: "compact" }),
+        sec("products", { heading: "Studio commissions" }, { spacing: "compact" }), sec("footer", { body: "Ines Duarte Studio · New York" }, { background: "inverse" })],
+      pages: [
+        samplePage("work", "Work", "portfolio", [sec("portfolio", { heading: "Selected projects", images: [installation, creativeProcess, creativeFlorist] })]),
+        samplePage("about", "About", "about", [sec("about", { heading: "Ines Duarte", body: "Artist and designer working across floral sculpture, objects and spaces." })]),
+        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Start a conversation", body: "Commissions, collaborations and studio visits by appointment.", email: "studio@inesduarte.example" })]),
+      ] }) },
 ];
 
 /** Starting point for the public "Make it yours" preview. */

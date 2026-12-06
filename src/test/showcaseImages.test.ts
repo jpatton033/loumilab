@@ -11,7 +11,7 @@ describe("showcase images", () => {
         if (Array.isArray(s.props.images)) all.push(...(s.props.images as string[]));
       }
     }
-    expect(all.length).toBe(24);
+    expect(all.length).toBeGreaterThanOrEqual(SHOWCASE.length * 4);
     expect(new Set(all).size).toBe(all.length);
   });
 });

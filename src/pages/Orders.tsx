@@ -152,7 +152,7 @@ const Orders = () => {
             <h2 id="designs-title" className={h2}>A starting point. Not a limitation.</h2>
             <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Real sample websites, built with the same designs you edit. Every one can be personalized in Site Studio.</p>
           </Reveal>
-          <div className="mt-12"><MountWhenNear minHeight={700}><Suspense fallback={null}><SiteShowcase /></Suspense></MountWhenNear></div>
+          <div className="mt-12"><MountWhenNear minHeight={1100}><Suspense fallback={null}><SiteShowcase /></Suspense></MountWhenNear></div>
           <Link to="/sites/themes" onClick={() => trackSites("theme_explored", { from: "gallery" })} className="mt-8 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-atmo-ivory hover:underline">See every theme <ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </div>
       </section>

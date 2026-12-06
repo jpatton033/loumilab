@@ -54,7 +54,7 @@ const Themes = () => {
                 <figure>
                   <div className="max-h-[560px] overflow-hidden rounded-3xl border border-border shadow-sm" aria-label={`${th.name} theme sample`}>
                     <div className="pointer-events-none origin-top">
-                      <SiteRenderer design={design} store={{ name: sample.storeName }} renderProducts={() => <Products items={sample.products} />} />
+                      <SiteRenderer design={design} store={{ ...sample.store, name: sample.storeName }} renderProducts={() => <Products items={sample.products} />} />
                     </div>
                   </div>
                   <figcaption className="mt-3 text-xs text-muted-foreground">Sample business: {sample.storeName} · not a real store</figcaption>

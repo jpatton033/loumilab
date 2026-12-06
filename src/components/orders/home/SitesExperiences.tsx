@@ -1,19 +1,18 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EXPERIENCES } from "@/data/orders/homepage";
-import { SHOWCASE } from "@/lib/orders/builder/presets";
-import { SitePreview } from "@/components/orders/showcase/SitePreview";
+import { MarketingSiteScreenshot, SITE_SCREENSHOTS, type MarketingSiteKey } from "@/components/orders/showcase/MarketingSiteScreenshot";
 import { trackSites, trackCtaClick } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 
-/** Four website experiences, each previewed with a real sample design from the shared renderer. */
+/** Four website experiences, shown with still captures of the real sample designs. */
 export default function SitesExperiences() {
   const [active, setActive] = useState(0);
   const exp = EXPERIENCES[active];
-  const site = useMemo(() => SHOWCASE.find((s) => s.key === exp.showcase) ?? SHOWCASE[0], [exp.showcase]);
-  const design = useMemo(() => site.design(), [site]);
+  const site = exp.showcase as MarketingSiteKey;
+  const sample = SITE_SCREENSHOTS[site];
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
       <div>
@@ -38,11 +37,11 @@ export default function SitesExperiences() {
           </Button>
         </div>
       </div>
-      <div className="relative">
-        <div className="h-[30rem] overflow-hidden rounded-xl lg:h-[36rem]">
-          <SitePreview key={site.key} design={design} storeName={site.storeName} products={site.products} viewport="desktop" className="animate-fade-in" />
+      <div className="relative self-start">
+        <div className="overflow-hidden rounded-xl border border-atmo-ivory/15">
+          <MarketingSiteScreenshot key={site} site={site} eager />
         </div>
-        <p className="mt-3 text-xs text-atmo-ivory/55">Sample site: {site.storeName}. Every experience is a starting point — add tools as you grow.</p>
+        <p className="mt-3 text-xs text-atmo-ivory/55">Sample site: {sample.sample}. Every experience is a starting point — add tools as you grow.</p>
       </div>
     </div>
   );
