@@ -81,7 +81,8 @@ export const usePublishedDesign = (slug?: string) =>
     queryFn: async (): Promise<Design | null> => {
       const { data, error } = await supabase.rpc("get_public_storefront_design", { _slug: slug as string });
       if (error || !data) return null;
-      const parsed = validateDesign(data);
+      // Publish already enforced the products rule for sellers; non-selling sites may omit it.
+      const parsed = validateDesign(data, { sells: false });
       return parsed.success ? parsed.data : null;
     },
   });
