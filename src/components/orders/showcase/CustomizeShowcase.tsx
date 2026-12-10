@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 import { SitePreview } from "./SitePreview";
 
 const INTERVAL = 5500;
+// Samples shown in the "Make it yours" slideshow (the bakery sample is left out).
+const SLIDES = SHOWCASE.filter((s) => s.key !== "bakery");
 
 const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
   <button type="button" aria-pressed={on} onClick={onClick}
@@ -32,18 +34,18 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
  */
 export default function CustomizeShowcase() {
   const [i, setI] = useState(0);
-  const [designs, setDesigns] = useState<Design[]>(() => SHOWCASE.map((s) => s.design()));
+  const [designs, setDesigns] = useState<Design[]>(() => SLIDES.map((s) => s.design()));
   const [paused, setPaused] = useState(false);
   const [viewport, setViewport] = useState<"desktop" | "mobile">(() => (typeof window !== "undefined" && window.innerWidth < 768 ? "mobile" : "desktop"));
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const touch = useRef<number | null>(null);
   const navigate = useNavigate();
-  const site = SHOWCASE[i];
+  const site = SLIDES[i];
   const design = designs[i];
   const t = design.theme;
 
   // Each sample is a still view of its top screen; nothing scrolls inside the frame.
-  const go = useCallback((d: number) => setI((v) => (v + d + SHOWCASE.length) % SHOWCASE.length), []);
+  const go = useCallback((d: number) => setI((v) => (v + d + SLIDES.length) % SLIDES.length), []);
   useEffect(() => {
     if (paused || reduced) return;
     const id = window.setTimeout(() => go(1), INTERVAL);
@@ -52,7 +54,7 @@ export default function CustomizeShowcase() {
 
   // Any customization stops the rotation so visitors keep what they made.
   const edit = (fn: (d: Design) => Design) => { setPaused(true); setDesigns((all) => all.map((d, j) => (j === i ? fn(d) : d))); };
-  const reset = () => setDesigns((all) => all.map((d, j) => (j === i ? SHOWCASE[i].design() : d)));
+  const reset = () => setDesigns((all) => all.map((d, j) => (j === i ? SLIDES[i].design() : d)));
   const start = () => { setPendingDesign(design); trackCtaClick("showcase", ORDERS_CTA.variant); navigate(ORDERS_CTA.href); };
   const ctl = "rounded-full border-atmo-ivory/25 bg-transparent text-atmo-ivory hover:bg-atmo-ivory/10";
 
@@ -61,7 +63,7 @@ export default function CustomizeShowcase() {
       onKeyDown={(e) => { if (e.target instanceof HTMLElement && e.target.closest("[data-preview]")) { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); } }}
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); touch.current = null; }}>
-      <div data-preview tabIndex={0} aria-label={`${i + 1} of ${SHOWCASE.length}: ${site.label}`}
+      <div data-preview tabIndex={0} aria-label={`${i + 1} of ${SLIDES.length}: ${site.label}`}
         className="h-[480px] overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-atmo-ivory sm:h-[580px]">
         <div key={`${site.key}-${viewport}`} className={cn(!reduced && "animate-in fade-in duration-700")}>
           <SitePreview design={design} storeName={site.storeName} store={site.store} products={site.products} viewport={viewport} />
@@ -72,7 +74,7 @@ export default function CustomizeShowcase() {
         <p className="text-xs uppercase tracking-[0.2em] text-atmo-ivory/60">Sample website · {site.label}</p>
         <div className="flex items-center gap-2">
           <div className="mr-1 hidden items-center gap-1.5 sm:flex" role="tablist" aria-label="Choose a sample website">
-            {SHOWCASE.map((s, j) => (
+            {SLIDES.map((s, j) => (
               <button key={s.key} type="button" role="tab" aria-selected={j === i} aria-label={s.label} onClick={() => setI(j)}
                 className={cn("h-2 rounded-full transition-all", j === i ? "w-6 bg-dot" : "w-2 bg-atmo-ivory/35")} />
             ))}
