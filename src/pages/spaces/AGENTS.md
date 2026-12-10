@@ -1,0 +1,1 @@
+- Spaces: apps owned by workspace (kind personal/team/org), created_by = creator only; docs/spaces-architecture.md.

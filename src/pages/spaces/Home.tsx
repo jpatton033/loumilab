@@ -28,6 +28,13 @@ const demos = [
   { name: "Inventory Manager", category: "Operations", desc: "Track inventory levels, monitor stock movement, and manage product records.", img: libInventory, alt: "Inventory manager with stock summary tiles, product table and stock movements" },
 ];
 
+const ecosystem = [
+  { name: "Spaces Personal", for: "Individuals, creators and developers", status: "Available in beta", live: true, body: "Deploy static apps, keep them private or share a link, track versions and export everything." },
+  { name: "Spaces Teams", for: "Small businesses and departments", status: "Partly available", live: true, body: "Shared workspaces and member invites work today. Team ownership and shared libraries are in development." },
+  { name: "Spaces Enterprise", for: "Organizations that need oversight", status: "In development", live: false, body: "Planned: organization-wide administration, ownership that outlasts any one employee, approvals and audit trails." },
+  { name: "Spaces Library", for: "Discovery and reuse", status: "In development", live: false, body: "Your private workspace Library exists today. Planned: shared organizational libraries and reusable apps." },
+];
+
 const ivory = "text-[hsl(var(--spaces-ivory))]";
 const muted = "text-[hsl(var(--spaces-ivory-muted))]";
 const line = "border-[hsl(var(--spaces-ivory)/0.12)]";
@@ -38,8 +45,8 @@ const btnGhost = `border-[hsl(var(--spaces-ivory)/0.3)] bg-transparent ${ivory} 
 export default function SpacesHome() {
   return (
     <Layout>
-      <SEOHead title="Loumilab Spaces | The home for software built anywhere" path="/spaces"
-        description="Deploy, own, share and maintain your applications — regardless of how or where they were created. Passport, portable export and a private Library." />
+      <SEOHead title="Loumilab Spaces | Innovation can originate anywhere" path="/spaces"
+        description="Give people the freedom to build the software they need, and organizations the infrastructure to manage it. Deploy, share and own apps built anywhere." />
 
       <div className="spaces-theme relative overflow-x-clip">
         {/* 1 — Create */}
@@ -47,10 +54,10 @@ export default function SpacesHome() {
           <SpacesHeroFilm />
           <div className="section-container flex min-h-[100svh] flex-col justify-end pb-20 pt-32 lg:pb-28">
             <div className="max-w-3xl">
-              <p className="mb-6 text-xs font-semibold uppercase tracking-[0.18em] text-[hsl(var(--spaces-ivory)/0.7)]">Loumilab Spaces · Built by People</p>
-              <h1 className={`font-hero text-5xl font-semibold leading-[1.0] tracking-tight sm:text-7xl lg:text-8xl ${ivory}`}>Create without limits.</h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[hsl(var(--spaces-ivory)/0.85)] sm:text-xl">Build anywhere. Own what you build. Run it with Spaces.</p>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-[hsl(var(--spaces-ivory)/0.6)]">Loumilab Spaces is a home for deploying, preserving, sharing, and managing software built anywhere.</p>
+              <p className="mb-6 text-xs font-semibold uppercase tracking-[0.18em] text-[hsl(var(--spaces-ivory)/0.7)]">Loumilab Spaces · A Loumilab initiative</p>
+              <h1 className={`font-hero text-5xl font-semibold leading-[1.0] tracking-tight sm:text-7xl lg:text-8xl ${ivory}`}>Innovation can originate anywhere.</h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[hsl(var(--spaces-ivory)/0.85)] sm:text-xl">Give people the freedom to build the software they need. Give organizations the infrastructure to manage it.</p>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-[hsl(var(--spaces-ivory)/0.6)]">Spaces is being developed to simplify how software is deployed, shared, and utilized — from individual applications to collaborative organizational environments.</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                 <Button size="lg" asChild className={btnPrimary}><Link to="/spaces/app">Get Started</Link></Button>
                 <Button size="lg" variant="outline" asChild className={btnGhost}><a href="#problem">Explore Spaces</a></Button>
@@ -219,6 +226,54 @@ export default function SpacesHome() {
           </div>
         </section>
 
+        {/* Foundation — people, platform independence, ecosystem, governance vision */}
+        <section className="relative py-24 lg:py-32" aria-labelledby="sp-people">
+          <div className="section-container grid gap-12 lg:grid-cols-12">
+            <h2 id="sp-people" className={`font-hero text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:col-span-6 ${ivory}`}>The people doing the work should have the power to build the tools.</h2>
+            <div className={`space-y-5 text-lg leading-relaxed lg:col-span-5 lg:col-start-8 ${muted}`}>
+              <p>For decades, people adapted their work around the software they were given. That is changing. The person closest to a problem can now create the software that solves it.</p>
+              <p>Spaces exists so that software can live somewhere safe once it's made — shared with the right people, owned by the right people, and kept running.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className={`relative border-t ${line} py-24 lg:py-32`} aria-labelledby="sp-anywhere">
+          <div className="section-container max-w-4xl">
+            <h2 id="sp-anywhere" className={`font-hero text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl ${ivory}`}>Build anywhere. Operate in Spaces.</h2>
+            <p className={`mt-6 text-lg leading-relaxed ${muted}`}>Use the editor, framework or AI tool you prefer. Spaces doesn't need to own how software is made — it gives finished work a place to be deployed, shared and maintained, and you can export it whenever you want.</p>
+          </div>
+        </section>
+
+        <section className={`relative border-t ${line} py-24 lg:py-32`} aria-labelledby="sp-ecosystem">
+          <div className="section-container">
+            <h2 id="sp-ecosystem" className={`max-w-3xl font-hero text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl ${ivory}`}>One infrastructure. Different possibilities.</h2>
+            <p className={`mt-6 max-w-2xl text-lg ${muted}`}>Four experiences on one account, one application model and one design language.</p>
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {ecosystem.map((e) => (
+                <article key={e.name} className={`rounded-3xl border ${line} bg-[hsl(var(--spaces-ivory)/0.03)] p-7`}>
+                  <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${e.live ? ivory : muted}`}>{e.status}</p>
+                  <h3 className={`mt-4 font-hero text-2xl font-semibold ${ivory}`}>{e.name}.</h3>
+                  <p className={`mt-1 text-sm ${muted}`}>{e.for}</p>
+                  <p className={`mt-5 text-sm leading-relaxed text-[hsl(var(--spaces-ivory)/0.8)]`}>{e.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className={`relative border-t ${line} py-24 lg:py-32`} aria-labelledby="sp-control">
+          <div className="section-container grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${muted}`}>Where Spaces is heading</p>
+              <h2 id="sp-control" className={`mt-4 font-hero text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl ${ivory}`}>Innovation without losing control.</h2>
+            </div>
+            <div className={`space-y-5 text-lg leading-relaxed lg:col-span-5 lg:col-start-8 ${muted}`}>
+              <p>Decentralized innovation. Centralized governance. Our long-term goal is for employees to build freely while organizations keep ownership, security and continuity — so a useful tool doesn't disappear when the person who made it moves on.</p>
+              <p className="text-base">Organization ownership, approvals and policies are in development and not available yet.</p>
+            </div>
+          </div>
+        </section>
+
         {/* Who it's for + pricing — intimate, minimal */}
         <section className="relative py-24 lg:py-32">
           <div className="section-container relative grid items-center gap-14 lg:grid-cols-12">
@@ -248,9 +303,10 @@ export default function SpacesHome() {
           <img src={poster.url} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[hsl(var(--spaces-obsidian))] via-[hsl(var(--spaces-obsidian)/0.55)] to-[hsl(var(--spaces-obsidian))]" />
           <Scene variant="overlap" className="section-container">
-            <h2 className={`mx-auto max-w-4xl font-hero text-5xl font-semibold leading-[1.03] tracking-tight lg:text-7xl ${ivory}`}>What you build should remain yours.</h2>
+            <h2 className={`mx-auto max-w-4xl font-hero text-5xl font-semibold leading-[1.03] tracking-tight lg:text-7xl ${ivory}`}>Software should adapt to people.</h2>
             <Button size="lg" asChild className={`mt-10 ${btnPrimary}`}><Link to="/spaces/app">Get Started</Link></Button>
-            <p className={`mt-8 text-sm ${muted}`}>Built by People. Powered by Possibility.</p>
+            <p className={`mx-auto mt-6 max-w-xl ${muted}`}>Not the other way around. What you build should remain yours.</p>
+            <p className={`mt-8 text-sm ${muted}`}>Spaces. A Loumilab initiative.</p>
           </Scene>
         </section>
       </div>

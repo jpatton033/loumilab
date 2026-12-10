@@ -379,6 +379,13 @@
       "when": 1796872011474,
       "tag": "0053_sites_addon_features",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796872542318,
+      "tag": "0054_spaces_workspace_kind",
+      "breakpoints": true
     }
   ]
 }

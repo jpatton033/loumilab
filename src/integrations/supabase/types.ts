@@ -7364,6 +7364,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          kind: string
           name: string
           owner_id: string
         }
@@ -7371,12 +7372,14 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          kind?: string
           name: string
           owner_id: string
         }
         Update: {
           created_at?: string
           id?: string
+          kind?: string
           name?: string
           owner_id?: string
         }

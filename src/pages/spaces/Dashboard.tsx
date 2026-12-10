@@ -125,7 +125,7 @@ function Library({ ws, uid }: { ws: Ws; uid: string }) {
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Library · {ws.role}</p><h1 className="mt-2 font-hero text-4xl font-semibold text-foreground">{ws.name}.</h1></div>
+        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Library · {ws.kind === "personal" ? "Personal" : ws.kind === "team" ? "Team" : "Organization"} workspace · {ws.role}</p><h1 className="mt-2 font-hero text-4xl font-semibold text-foreground">{ws.name}.</h1></div>
         {canCreate && <Button onClick={() => setOpen(true)}>New app</Button>}
       </div>
       <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm">
