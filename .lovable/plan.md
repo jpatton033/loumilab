@@ -12,6 +12,7 @@ Basic Commerce Free · Food & Ordering Free · Basic Customer Management Free ·
 ## Phase 1 — Pricing and add-on billing
 - Update the shared price list and every place it shows (Module Center, pricing page, compare table, homepage).
 - Charging starts at launch (decided). Add-on checkout: monthly Stripe add-on items on the merchant's existing plan subscription; turning a paid add-on on starts checkout, turning it off removes it at period end. Access is granted only from the payment confirmation, never from the browser.
+- Existing merchants using Appointments or Invoicing pay like everyone (decided): they get an email and dashboard notice, then the add-on turns off until paid; their bookings, invoices and data are kept, never deleted.
 - Billing page: current plan, add-ons, monthly total, cancel.
 
 ## Phase 2 — Split the "advanced" tiers
