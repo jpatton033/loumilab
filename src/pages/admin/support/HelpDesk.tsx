@@ -13,6 +13,7 @@ import {
   useSupportLevel,
   useTicket,
   useTickets,
+  isPriority,
 } from "@/lib/support/queries";
 import { ALL_SCOPES, SCOPE_LABELS, type SupportScope } from "@/lib/support/rules";
 
@@ -44,7 +45,7 @@ const Queue = () => {
               <li key={t.id}>
                 <Link to={`/admin/support/${t.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-secondary">
                   <div>
-                    <p className="font-medium">{t.subject}</p>
+                    <p className="font-medium">{isPriority(t) && <span className="mr-2 rounded-full bg-foreground px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-background">Priority · Pro</span>}{t.subject}</p>
                     <p className="text-xs text-muted-foreground">{t.merchants?.business_name ?? "Merchant"} · {t.topic} · {fmt(t.updated_at)}</p>
                   </div>
                   <span className="rounded-full border border-border px-2.5 py-0.5 text-xs">{LABEL[t.status]}</span>

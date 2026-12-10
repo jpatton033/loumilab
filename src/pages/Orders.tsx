@@ -120,7 +120,7 @@ const Orders = () => {
             {MODULAR_BENEFITS.map((b) => <li key={b} className="border-l border-atmo-ivory/25 pl-3">{b}</li>)}
           </ul>
           <div className="mt-14"><MountWhenNear minHeight={560}><Suspense fallback={null}><ModuleEcosystem /></Suspense></MountWhenNear></div>
-          <p className="mt-6 text-xs text-atmo-ivory/55">Availability is shown as it is today. Tools marked “Coming soon” can't be turned on or bought yet; Business Email and Domains are separate services.</p>
+          <p className="mt-6 text-xs text-atmo-ivory/55">Business Email and Domains are separate services.</p>
           <CustomSolutions context="sites_home" variant="section" tone="dark" bare title="Modular by design. Custom when needed." items={SITES_CUSTOM_EXAMPLES} className="mt-16 pb-0 lg:pb-0" />
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {(["module_crm", "module_appointments", "module_commerce", "module_invoicing", "module_automation"] as const).map((k) => <CustomSolutions key={k} context={k} tone="dark" />)}

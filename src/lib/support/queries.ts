@@ -27,7 +27,7 @@ export interface Ticket {
   assignee_id: string | null;
   created_at: string;
   updated_at: string;
-  merchants?: { business_name: string } | null;
+  merchants?: { business_name: string; plan_slug?: string | null } | null;
 }
 export interface TicketMessage {
   id: string;
@@ -61,13 +61,17 @@ export const useTickets = (merchantId?: string) =>
   useQuery({
     queryKey: ["support", "tickets", merchantId ?? "all"],
     queryFn: async (): Promise<Ticket[]> => {
-      let q = db.from("support_tickets").select("*, merchants(business_name)").order("updated_at", { ascending: false }).limit(200);
+      let q = db.from("support_tickets").select("*, merchants(business_name, plan_slug)").order("updated_at", { ascending: false }).limit(200);
       if (merchantId) q = q.eq("merchant_id", merchantId);
       const { data, error } = await q;
       if (error) throw error;
-      return data ?? [];
+      // Pro merchants get priority support: their open requests sort first.
+      return [...(data ?? [])].sort((a, b) => Number(isPriority(b)) - Number(isPriority(a)));
     },
   });
+
+/** Pro (and legacy business/custom) plans include priority support. */
+export const isPriority = (t: Pick<Ticket, "merchants">) => ["pro", "business", "custom"].includes(t.merchants?.plan_slug ?? "");
 
 export const useTicket = (id?: string) =>
   useQuery({
@@ -75,7 +79,7 @@ export const useTicket = (id?: string) =>
     enabled: !!id,
     queryFn: async () => {
       const [t, m] = await Promise.all([
-        db.from("support_tickets").select("*, merchants(business_name)").eq("id", id).maybeSingle(),
+        db.from("support_tickets").select("*, merchants(business_name, plan_slug)").eq("id", id).maybeSingle(),
         db.from("support_ticket_messages").select("id, author_kind, body, created_at").eq("ticket_id", id).order("created_at"),
       ]);
       if (t.error) throw t.error;

@@ -50,7 +50,7 @@ const OrdersPricing = () => (
           ["Delivery and service charges", "Set by you, kept by you."],
           ["Taxes and tips", "Collected for you. Tips are yours."],
           ["Subscription", "Free, $15 or $29 per month."],
-          ["Business tools", "Optional. Many are free; paid tools are coming soon."],
+          ["Business tools", "Optional. Many are free; paid tools are billed monthly and can be cancelled anytime."],
         ].map(([t, b]) => (
           <li key={t} className="rounded-3xl border border-border bg-card p-5"><p className="font-semibold">{t}</p><p className="mt-1 text-sm text-muted-foreground">{b}</p></li>
         ))}

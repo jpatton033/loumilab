@@ -45,7 +45,7 @@ export const BUSINESS_PATHS: { id: string; name: string; start: string; steps: s
 ];
 /** Steps that map to a catalog module (for availability). Others are always-included website basics or future work. */
 export const STEP_MODULE: Record<string, SitesModuleKey | "included" | "soon"> = {
-  "Customer inquiries": "included", "Online payments": "included", "Pickup and delivery": "food", "Advanced inventory": "soon", "Automated follow-ups": "automation",
+  "Customer inquiries": "included", "Online payments": "included", "Pickup and delivery": "food", "Advanced inventory": "advanced_commerce", "Automated follow-ups": "automation",
   "Customer Management": "crm", Appointments: "appointments", "Invoicing & Estimates": "invoicing", Marketing: "marketing", Analytics: "analytics", "Workflow Automation": "automation", "Food & Ordering": "food",
 };
 
@@ -65,8 +65,8 @@ export const HOW_STEPS = [
 /** Homepage plan summaries. `soon` items are shown as coming soon, never as included. */
 export const HOME_PLAN_FEATURES: Record<string, { t: string; soon?: boolean }[]> = {
   launch: [{ t: "10 custom pages" }, { t: "10 products" }, { t: "Website hosting" }, { t: "Standard themes and Site Studio" }, { t: "Basic Commerce" }, { t: "Food & Ordering" }, { t: "Basic Customer Management" }],
-  starter: [{ t: "100 custom pages" }, { t: "100 products" }, { t: "Everything in Free" }, { t: "Advanced customization" }, { t: "Remove Loumilab branding", soon: true }, { t: "Enhanced SEO", soon: true }, { t: "Enhanced website analytics", soon: true }],
-  business: [{ t: "Unlimited custom pages, within fair-use limits" }, { t: "1,000 products" }, { t: "Everything in Plus" }, { t: "Advanced Commerce" }, { t: "Advanced Analytics" }, { t: "Website version history" }, { t: "Priority support", soon: true }],
+  starter: [{ t: "100 custom pages" }, { t: "100 products" }, { t: "Everything in Free" }, { t: "Advanced customization" }, { t: "Remove Loumilab branding" }, { t: "Enhanced SEO" }, { t: "Enhanced website analytics" }],
+  business: [{ t: "Unlimited custom pages, within fair-use limits" }, { t: "1,000 products" }, { t: "Everything in Plus" }, { t: "Advanced Commerce" }, { t: "Advanced Analytics" }, { t: "Website version history" }, { t: "Priority support" }],
 };
 
 export const INDEPENDENCE = [
