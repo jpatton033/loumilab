@@ -22,7 +22,7 @@ export const SitePreview = ({ design, storeName, products, viewport, className, 
           const list = featured ? products.slice(0, featured) : products;
           if (!list.length && emptyText) return <p className="rounded-xl border border-dashed p-6 text-center text-sm opacity-60" style={{ borderColor: "currentColor" }}>{emptyText}</p>;
           return (
-            <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
+            <div className={`grid gap-5 sm:grid-cols-2 ${list.length === 4 ? "lg:grid-cols-4" : "md:grid-cols-3"}`}>
               {list.map((p) => (
                 <article key={p.id} className="flex h-full flex-col overflow-hidden" style={siteCardStyle}>
                   {p.image && <img src={p.image} alt="" loading="eager" className="aspect-[4/3] w-full object-cover" />}

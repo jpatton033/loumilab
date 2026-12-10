@@ -6,10 +6,14 @@ import { useModuleCatalog } from "@/lib/sites/useModules";
 import { trackSites } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 import dashboardShot from "@/assets/orders/screens/merchant-dashboard-4x3.jpg";
+import avaraShot from "@/assets/sites-previews/avara-site.webp.asset.json";
 
 type Avail = ReturnType<typeof useModuleCatalog>["data"];
 const statusOf = (t: EcoTool, avail: Avail) => t.service ? "Service" : t.module && avail?.[t.module] === "available" ? "Available" : "Coming soon";
-const SCREENS: Partial<Record<string, string>> = { Commerce: dashboardShot, "Food & Ordering": dashboardShot };
+const SCREENS: Partial<Record<string, { src: string; alt: string; fit: string }>> = {
+  Commerce: { src: avaraShot.url, alt: "Avara, a sample fashion store made with Loumilab Sites", fit: "h-auto" },
+  "Food & Ordering": { src: dashboardShot, alt: "The Loumilab Sites dashboard showing orders", fit: "aspect-[4/3] object-cover" },
+};
 
 /** Website at the centre; pick a tool to see what it does. Availability comes only from the live module catalog. Nothing here is purchasable. */
 export default function ModuleEcosystem() {
@@ -48,7 +52,7 @@ export default function ModuleEcosystem() {
           <div><dt className="text-atmo-ivory/55">For example</dt><dd className="mt-1 text-atmo-ivory/90">{t.example}</dd></div>
         </dl>
         {SCREENS[t.label] && status === "Available" && (
-          <img src={SCREENS[t.label]} alt="The Loumilab Sites dashboard showing orders" loading="lazy" decoding="async" className="mt-7 aspect-[4/3] w-full rounded-xl border border-atmo-ivory/12 object-cover" />
+          <img src={SCREENS[t.label].src} alt={SCREENS[t.label].alt} loading="lazy" decoding="async" className={`mt-7 w-full rounded-xl border border-atmo-ivory/12 ${SCREENS[t.label].fit}`} />
         )}
         {t.service && <Link to={t.service} className="mt-7 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-atmo-ivory hover:underline">About {t.label} <ArrowRight className="h-4 w-4" aria-hidden /></Link>}
         {status === "Coming soon" && <p className="mt-7 text-xs text-atmo-ivory/55">In development. Not available to turn on or buy yet.</p>}

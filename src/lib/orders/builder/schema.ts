@@ -32,7 +32,7 @@ export const LOCKED_SECTIONS: SectionType[] = ["products"];
 
 export const FONTS = [
   "Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Libre Baskerville",
-  "Syne", "Space Grotesk", "Manrope", "DM Sans", "Work Sans", "Outfit",
+  "Syne", "Space Grotesk", "Manrope", "DM Sans", "Work Sans", "Outfit", "Newsreader", "Inter",
 ] as const;
 
 export const HERO_LAYOUTS = ["split", "full", "centered"] as const;
@@ -76,6 +76,15 @@ export const sectionSchema = z.object({
     heading: text(140).optional(),
     body: text(2000).optional(),
     cta: text(40).optional(),
+    /** Optional refinements (all sections that show them); older designs simply omit them. */
+    eyebrow: text(60).optional(),
+    cta2: text(40).optional(),
+    info: text(160).optional(),
+    linkLabel: text(40).optional(),
+    tagline: text(60).optional(),
+    headerCta: text(30).optional(),
+    overlay: z.number().int().min(0).max(80).optional(),
+    focus: z.enum(["center", "top", "bottom", "left", "right"]).optional(),
     image: image.optional(),
     images: z.array(image).max(12).optional(),
     items: z.array(item).max(24).optional(),

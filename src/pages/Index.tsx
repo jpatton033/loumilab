@@ -112,8 +112,8 @@ const family: { name: string; kind: string; title: string; line: string; tone: s
 ];
 
 const siteExperiences: { name: string; site: MarketingSiteKey; sample: string }[] = [
-  { name: "Online Store", site: "streetwear", sample: "Northline" }, { name: "Food & Ordering", site: "catering", sample: "Ember Kitchen" },
-  { name: "Business Website", site: "home", sample: "Fieldwork Architecture" }, { name: "Creative Website", site: "creative", sample: "Ines Duarte Studio" },
+  { name: "Online Store", site: "streetwear", sample: "Veridian" }, { name: "Food & Ordering", site: "catering", sample: "Hearth & Grain" },
+  { name: "Business Website", site: "home", sample: "Northline Studio" }, { name: "Creative Website", site: "creative", sample: "Elara Hayes" },
 ];
 
 const workflow = ["Find workflows that waste time", "Cut software you don't need", "Improve the systems you have", "Automate repetitive steps", "Use AI only where it pays off", "Reduce AI and API spend"];

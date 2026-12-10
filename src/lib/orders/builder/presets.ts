@@ -4,29 +4,33 @@ import cake from "@/assets/orders/bake-cake.jpg";
 import cupcakes from "@/assets/orders/bake-cupcakes.jpg";
 import cookies from "@/assets/orders/bake-cookies.jpg";
 import bakeryCounter from "@/assets/orders/showcase/bakery-counter.jpg";
-import streetHero from "@/assets/orders/showcase/streetwear-hoodie-model.jpg";
-import tee from "@/assets/orders/showcase/streetwear-tee.jpg";
-import printHoodie from "@/assets/orders/showcase/streetwear-print-hoodie.jpg";
-import cap from "@/assets/orders/showcase/streetwear-cap.jpg";
-import buffet from "@/assets/orders/showcase/catering-buffet.jpg";
-import wings from "@/assets/orders/dish-wings.jpg";
-import mac from "@/assets/orders/dish-mac.jpg";
-import alfredo from "@/assets/orders/dish-alfredo.jpg";
 import salonHero from "@/assets/orders/showcase/salon-stylist.jpg";
 import braids from "@/assets/orders/svc-salon-braids.jpg";
 import silk from "@/assets/orders/svc-salon-silk.jpg";
 import cut from "@/assets/orders/svc-salon-cut.jpg";
-import installation from "@/assets/orders/showcase/studio-installation.jpg";
-import flower from "@/assets/orders/flower-arrangement.jpg";
-import bouquet from "@/assets/orders/flower-bouquet.jpg";
-import flowerGift from "@/assets/orders/flower-gift.jpg";
-import archHero from "@/assets/story/home/arch-light.jpg";
-import archFacade from "@/assets/story/home/facade-grid.jpg";
-import archStair from "@/assets/atmosphere/stair-light.jpg";
-import creativeProcess from "@/assets/story/home/layouts-hands.jpg";
-import creativeFlorist from "@/assets/story/home/florist-order.jpg";
-import creativeObject from "@/assets/story/home/sculpture-dot.jpg";
-import archCourtyard from "@/assets/sites-previews/fieldwork-courtyard.webp.asset.json";
+import veridianHeroImg from "@/assets/sites-samples/veridian-hero.webp.asset.json";
+import veridianSweaterImg from "@/assets/sites-samples/veridian-sweater.webp.asset.json";
+import veridianShirtImg from "@/assets/sites-samples/veridian-shirt.webp.asset.json";
+import veridianTrouserImg from "@/assets/sites-samples/veridian-trouser.webp.asset.json";
+import veridianBagImg from "@/assets/sites-samples/veridian-bag.webp.asset.json";
+import avaraHeroImg from "@/assets/sites-samples/avara-hero.webp.asset.json";
+import avaraSweaterImg from "@/assets/sites-samples/avara-sweater.webp.asset.json";
+import avaraCoatImg from "@/assets/sites-samples/avara-coat.webp.asset.json";
+import avaraToteImg from "@/assets/sites-samples/avara-tote.webp.asset.json";
+import avaraScarfImg from "@/assets/sites-samples/avara-scarf.webp.asset.json";
+import hearthHeroImg from "@/assets/sites-samples/hearth-hero.webp.asset.json";
+import hearthSalmonImg from "@/assets/sites-samples/hearth-salmon.webp.asset.json";
+import hearthRigatoniImg from "@/assets/sites-samples/hearth-rigatoni.webp.asset.json";
+import hearthSteakImg from "@/assets/sites-samples/hearth-steak.webp.asset.json";
+import hearthPizzaImg from "@/assets/sites-samples/hearth-pizza.webp.asset.json";
+import northlineHeroImg from "@/assets/sites-samples/northline-hero.webp.asset.json";
+import northlineRidgeImg from "@/assets/sites-samples/northline-ridge.webp.asset.json";
+import northlineMapleImg from "@/assets/sites-samples/northline-maple.webp.asset.json";
+import northlineGroveImg from "@/assets/sites-samples/northline-grove.webp.asset.json";
+import elaraHeroImg from "@/assets/sites-samples/elara-hero.webp.asset.json";
+import elaraHighlandsImg from "@/assets/sites-samples/elara-highlands.webp.asset.json";
+import elaraPeopleImg from "@/assets/sites-samples/elara-people.webp.asset.json";
+import elaraFragmentsImg from "@/assets/sites-samples/elara-fragments.webp.asset.json";
 
 /**
  * One design system for the public preview, the showcase and the merchant builder.
@@ -119,38 +123,62 @@ export const SHOWCASE: ShowcaseSite[] = [
       theme: { background: "#f7f1e8", surface: "#ede2d2", text: "#2c241c", muted: "#7d6e5e", accent: "#8a4b2a", accentText: "#ffffff", headingFont: "Cormorant Garamond", bodyFont: "DM Sans", radius: "soft", headingScale: "lg", buttonStyle: "solid", contentWidth: "normal" },
       sections: [sec("header", {}, { align: "center" }), sec("hero", { heading: "Baked this morning, for you", body: "Custom cakes and small-batch treats for pickup.", cta: "Start your order", image: bakeryCounter, layout: "split" }, { spacing: "airy" }),
         sec("featured", { heading: "This week", count: 3 }, { background: "surface" }), sec("products", { heading: "Order online" }), sec("footer", {}, { background: "inverse" })] }) },
-  { key: "streetwear", label: "Editorial commerce", storeName: "NORTHLINE", template: "retail",
-    store: { monogram: "N/", location: "Brooklyn, New York" },
+  { key: "streetwear", label: "Refined essentials", storeName: "VERIDIAN", template: "retail",
+    store: { monogram: "", location: "Portland, Oregon" },
     products: [
-      p("Heavyweight tee", "$38", tee, { category: "Edition 04 · Core", description: "240 GSM cotton. Boxy cut, garment washed.", action: "Add to cart" }),
-      p("Custom print hoodie", "$72", printHoodie, { category: "Edition 04 · Limited", description: "Heavyweight fleece with an original front print.", action: "Add to cart" }),
-      p("Logo cap", "$28", cap, { category: "Accessories", description: "Six-panel cotton twill. Adjustable fit.", action: "Add to cart" }),
+      p("Ribbed Crew Sweater", "$128.00", veridianSweaterImg.url, { category: "Apparel" }),
+      p("Relaxed Linen Shirt", "$118.00", veridianShirtImg.url, { category: "Apparel" }),
+      p("Wide Leg Trouser", "$148.00", veridianTrouserImg.url, { category: "Apparel" }),
+      p("Leather Shoulder Bag", "$198.00", veridianBagImg.url, { category: "Accessories" }),
     ],
     design: () => ({ version: SCHEMA_VERSION, template: "retail",
-      theme: { layout: "essential", background: "#0b0b0b", surface: "#191919", text: "#f4f4f0", muted: "#9d9d98", accent: "#f4f4f0", accentText: "#0b0b0b", headingFont: "Syne", bodyFont: "Space Grotesk", radius: "none", headingScale: "lg", buttonStyle: "solid", contentWidth: "wide" },
-      sections: [sec("header"), sec("hero", { heading: "DROP 04 IS LIVE", body: "Custom prints, heavyweight blanks, made locally.", cta: "Shop the drop", image: streetHero, layout: "full" }),
-        sec("promo", { body: "Free local pickup on every order." }, { background: "accent", align: "center", spacing: "compact" }), sec("products", { heading: "New arrivals" }, { spacing: "compact" }), sec("footer", {}, { background: "surface" })],
+      theme: { layout: "essential", background: "#f1ede6", surface: "#e7e1d7", text: "#1b1a17", muted: "#6f6a61", accent: "#1b1a17", accentText: "#f6f3ee", headingFont: "Newsreader", bodyFont: "Newsreader", radius: "none", headingScale: "lg", buttonStyle: "solid", contentWidth: "wide" },
+      sections: [sec("announcement", { body: "Free shipping on orders $100+" }, { background: "inverse", spacing: "compact" }), sec("header"),
+        sec("hero", { eyebrow: "The Essentials", heading: "Refined pieces for everyday life.", body: "A curated collection of modern essentials crafted for style, function and longevity.", cta: "Shop the Collection →", image: veridianHeroImg.url, layout: "split" }, { background: "surface", spacing: "compact" }),
+        sec("products", { heading: "New Arrivals", linkLabel: "View All" }, { spacing: "compact" }),
+        sec("about", { eyebrow: "Our approach", heading: "Fewer, better things.", body: "Natural fibers, honest construction and pieces designed to be worn for years, not seasons." }, { background: "surface", spacing: "compact" }),
+        sec("footer", { body: "Veridian · Thoughtful essentials" }, { background: "inverse" })],
       pages: [
-        samplePage("about", "About", "about", [sec("about", { heading: "Independent by design", body: "NORTHLINE makes small-run apparel in Brooklyn. Original prints, substantial fabrics and no unnecessary seasons." })]),
-        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Talk to the studio", body: "Questions about sizing, pickup or a custom run.", email: "studio@northline.example" })]),
+        samplePage("journal", "Journal", "about", [sec("about", { heading: "Journal", body: "Notes on materials, care and the makers behind each collection." })]),
+        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Customer care", body: "Sizing, orders and returns.", email: "care@veridian.example" })]),
       ] }) },
-  { key: "catering", label: "Modern hospitality", storeName: "Ember Kitchen", template: "food",
-    store: { monogram: "EK", location: "Atlanta, Georgia", hours: "Tuesday–Sunday · 11am–8pm" },
+  { key: "fashion", label: "Fashion collection", storeName: "Avara", template: "retail",
+    store: { monogram: "", location: "Los Angeles, California" },
     products: [
-      p("Ember wings party tray", "$95", wings, { category: "Party trays · serves 8–10", description: "Smoked wings, burnt-honey glaze and herb ranch.", action: "Add to order" }),
-      p("Baked mac & cheese", "$64", mac, { category: "Sides · serves 8", description: "Three-cheese blend with a toasted herb crumb.", action: "Add to order" }),
-      p("Chicken alfredo tray", "$78", alfredo, { category: "Mains · serves 8", description: "Roasted chicken, rigatoni and parmesan cream.", action: "Add to order" }),
+      p("Ridge Knit Sweater", "$128.00", avaraSweaterImg.url),
+      p("Haven Wool Coat", "$298.00", avaraCoatImg.url),
+      p("Vale Leather Tote", "$198.00", avaraToteImg.url),
+      p("Linden Wool Scarf", "$86.00", avaraScarfImg.url),
+    ],
+    design: () => ({ version: SCHEMA_VERSION, template: "retail",
+      theme: { layout: "essential", background: "#f1ece6", surface: "#e6ddd2", text: "#1d1915", muted: "#6e655b", accent: "#1d1915", accentText: "#f6f1ea", headingFont: "Newsreader", bodyFont: "Outfit", radius: "none", headingScale: "lg", buttonStyle: "outline", contentWidth: "wide" },
+      sections: [sec("header"),
+        sec("hero", { eyebrow: "New Collection", heading: "The Autumn Drop", body: "Refined essentials for the season ahead.", cta: "Shop the Collection →", image: avaraHeroImg.url, layout: "full", overlay: 55, focus: "right" }, { spacing: "compact" }),
+        sec("products", { heading: "Featured", linkLabel: "View All Products" }, { spacing: "compact" }),
+        sec("footer", { body: "Avara · Los Angeles" }, { background: "inverse" })],
+      pages: [
+        samplePage("collections", "Collections", "custom", [sec("about", { heading: "Collections", body: "Autumn knitwear, outerwear and leather goods in small runs." })]),
+        samplePage("about", "About", "about", [sec("about", { heading: "About Avara", body: "Quiet, considered clothing made to be lived in." })]),
+      ] }) },
+  { key: "catering", label: "Kitchen & market", storeName: "Hearth & Grain", template: "food",
+    store: { monogram: "", location: "123 Maple Avenue, Rivermere", hours: "Open daily · 11:00 AM – 9:00 PM" },
+    products: [
+      p("Herb-Crusted Salmon", "$26.00", hearthSalmonImg.url, { description: "Atlantic salmon, seasonal greens, lemon herb butter", action: "+" }),
+      p("Roasted Tomato Rigatoni", "$19.00", hearthRigatoniImg.url, { description: "Slow-roasted tomatoes, garlic, basil, Parmesan", action: "+" }),
+      p("Grilled Flat Iron", "$28.00", hearthSteakImg.url, { description: "Herb-marinated, roasted potatoes, chimichurri", action: "+" }),
+      p("Margherita Pizza", "$18.00", hearthPizzaImg.url, { description: "San Marzano tomatoes, fresh mozzarella, basil, olive oil", action: "+" }),
     ],
     design: () => ({ version: SCHEMA_VERSION, template: "food",
-      theme: { layout: "local", background: "#f7f0e4", surface: "#eadcc6", text: "#2b2119", muted: "#786555", accent: "#9a4027", accentText: "#fffaf2", headingFont: "Cormorant Garamond", bodyFont: "DM Sans", radius: "soft", headingScale: "md", buttonStyle: "solid", contentWidth: "wide" },
-      sections: [sec("announcement", { body: "Pickup in Atlanta · Local delivery · Order by Thursday for the weekend" }, { background: "accent", spacing: "compact" }), sec("header"),
-        sec("hero", { heading: "Gather around something good.", body: "Seasonal trays and generous food for the people you love. Made in our kitchen, ready for your table.", cta: "Order for pickup", image: buffet, layout: "split" }, { spacing: "compact" }),
-        sec("products", { heading: "The gathering menu" }, { spacing: "compact" }),
-        sec("hours", { heading: "Pickup & delivery", body: "Tuesday–Sunday · 11am–8pm\nPickup in Atlanta · Delivery within 15 miles\nOrder by Thursday for weekend events." }, { background: "surface", spacing: "compact" }), sec("footer", {}, { background: "inverse" })],
+      theme: { layout: "essential", background: "#f8f2ea", surface: "#f1e7da", text: "#2a1d16", muted: "#7a685a", accent: "#a2421f", accentText: "#fff8f1", headingFont: "Libre Baskerville", bodyFont: "Newsreader", radius: "soft", headingScale: "md", buttonStyle: "solid", contentWidth: "wide" },
+      sections: [sec("header", { tagline: "Kitchen + Market" }),
+        sec("hero", { eyebrow: "Seasonal Kitchen", heading: "Fresh Ingredients. Inspired Favorites.", body: "A neighborhood restaurant and market celebrating seasonal food, local producers and good company.", cta: "Order for Pickup", cta2: "Order for Delivery", info: "Open Today 11:00 AM – 9:00 PM  |  123 Maple Avenue, Rivermere", image: hearthHeroImg.url, layout: "split" }, { background: "surface", spacing: "compact" }),
+        sec("products", { heading: "Featured Dishes", linkLabel: "View Full Menu" }, { spacing: "compact" }),
+        sec("hours", { heading: "Pickup & delivery", body: "Open daily · 11:00 AM – 9:00 PM\nPickup at the market counter · Local delivery within 5 miles" }, { background: "surface", spacing: "compact" }),
+        sec("footer", { body: "Hearth & Grain · Kitchen + Market" }, { background: "inverse" })],
       pages: [
-        samplePage("menu", "Menu", "menu", [sec("about", { heading: "The gathering menu", body: "Party trays, generous sides and seasonal specials. Choose pickup or local delivery at checkout." })]),
-        samplePage("our-kitchen", "Our kitchen", "about", [sec("about", { heading: "Cooked with care", body: "Ember Kitchen is an independent Atlanta kitchen making food for gatherings of every size." })]),
-        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Plan your gathering", email: "hello@emberkitchen.example", phone: "(404) 555-0148" })]),
+        samplePage("menu", "Menu", "menu", [sec("about", { heading: "Menu", body: "Small plates, salads, mains, pizza, sides, desserts and beverages." })]),
+        samplePage("our-story", "Our Story", "about", [sec("about", { heading: "Our story", body: "A neighborhood kitchen and market built around local producers." })]),
+        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Visit us", email: "hello@hearthandgrain.example", phone: "(555) 014-2290" })]),
       ] }) },
   { key: "beauty", label: "Beauty & personal care", storeName: "Crown Studio", template: "beauty",
     products: [p("Knotless braids", "$180", braids), p("Silk press", "$85", silk), p("Cut & style", "$55", cut)],
@@ -158,43 +186,46 @@ export const SHOWCASE: ShowcaseSite[] = [
       theme: { background: "#f6f1ec", surface: "#ebe1d8", text: "#2f2622", muted: "#857468", accent: "#5c3d34", accentText: "#ffffff", headingFont: "Playfair Display", bodyFont: "Outfit", radius: "round", headingScale: "md", buttonStyle: "pill", contentWidth: "normal" },
       sections: [sec("header", {}, { align: "center" }), sec("hero", { heading: "Care that feels like you", body: "Braids, silk presses and styling by appointment.", cta: "Book a service", image: salonHero, layout: "centered" }, { align: "center", spacing: "airy" }),
         sec("products", { heading: "Services" }, { align: "center" }), sec("footer", {}, { background: "inverse", align: "center" })] }) },
-  { key: "home", label: "Architecture studio", storeName: "Fieldwork Architecture", template: "home",
-    store: { monogram: "F/A", location: "Portland, Maine · Working throughout New England" },
+  { key: "home", label: "Architecture studio", storeName: "Northline Studio", template: "home",
+    store: { monogram: "", location: "Bend, Oregon" },
     products: [
-      p("Residential consultation", "from $350", undefined, { category: "Homes & renovations", description: "A focused session on site, scope, feasibility and next steps." }),
-      p("Interior direction", "Custom proposal", undefined, { category: "Interior architecture", description: "Material, lighting and spatial direction for one room or a whole home." }),
-      p("Commercial concept", "Custom proposal", undefined, { category: "Workplaces & hospitality", description: "An early design concept shaped around your place and operation." }),
+      p("Design consultation", "from $350", undefined, { category: "Early-stage guidance", description: "Site, scope, feasibility and next steps in one focused session." }),
+      p("Residential architecture", "Custom proposal", undefined, { category: "New homes & renovations", description: "Full design services from concept through construction." }),
+      p("Interior architecture", "Custom proposal", undefined, { category: "Interiors", description: "Material, lighting and spatial direction for a room or a whole home." }),
     ],
     design: () => ({ version: SCHEMA_VERSION, template: "home",
-      theme: { layout: "editorial", background: "#f3f1eb", surface: "#e2ded4", text: "#202722", muted: "#6d746b", accent: "#4d5e4e", accentText: "#ffffff", headingFont: "Libre Baskerville", bodyFont: "Work Sans", radius: "none", headingScale: "md", buttonStyle: "outline", contentWidth: "wide" },
-      sections: [sec("header"), sec("hero", { heading: "Spaces with a sense of place.", body: "Fieldwork is an independent architecture studio designing enduring homes, interiors and civic spaces across New England.", cta: "Discuss a project", image: archHero, layout: "split" }, { spacing: "compact" }),
-        sec("services", { heading: "A considered practice", items: [{ title: "Residential architecture", text: "New homes, thoughtful additions and careful renovations." }, { title: "Interior architecture", text: "Material, light and detail composed as one experience." }, { title: "Cultural & commercial", text: "Places for gathering, working and public life." }] }, { background: "surface", spacing: "compact" }),
-        sec("gallery", { heading: "Selected projects", images: [archFacade, archStair, archCourtyard.url] }, { spacing: "compact" }),
-        sec("contact", { heading: "Start a conversation", body: "Tell us about your site, your ambitions and where you are in the process.", email: "studio@fieldwork.example", phone: "(207) 555-0162" }, { spacing: "compact" }),
-        sec("products", { heading: "Ways to work with us" }, { background: "surface", spacing: "compact" }), sec("footer", { body: "Fieldwork Architecture · Portland, Maine" }, { background: "inverse" })],
+      theme: { layout: "essential", background: "#ece8e1", surface: "#e2ddd4", text: "#1e211d", muted: "#676a62", accent: "#262a24", accentText: "#f2efe9", headingFont: "Newsreader", bodyFont: "Newsreader", radius: "none", headingScale: "lg", buttonStyle: "solid", contentWidth: "wide" },
+      sections: [sec("header", { tagline: "Architecture / Interiors", headerCta: "Inquire" }),
+        sec("hero", { heading: "Architecture for modern living.", body: "Thoughtful spaces that connect people, place and everyday life.", cta: "View Projects →", image: northlineHeroImg.url, layout: "full", overlay: 50, focus: "right" }, { spacing: "compact" }),
+        sec("services", { heading: "Design, from space to detail.", items: [{ title: "Architecture", text: "Custom residential and commercial design." }, { title: "Interiors", text: "Refined, livable spaces that feel intentional." }, { title: "Planning", text: "Site analysis, feasibility and spatial planning." }, { title: "Consultation", text: "Early-stage guidance and design consultation." }] }, { spacing: "compact" }),
+        sec("portfolio", { heading: "Selected Projects", linkLabel: "View All Projects", images: [northlineRidgeImg.url, northlineMapleImg.url, northlineGroveImg.url], items: [{ title: "Ridge House", text: "Residential / Mountain" }, { title: "Maple Residence", text: "Residential / Interiors" }, { title: "The Grove", text: "Residential / Modern" }] }, { spacing: "compact" }),
+        sec("products", { heading: "Ways to work with us" }, { background: "surface", spacing: "compact" }),
+        sec("contact", { heading: "Let’s talk about your project.", body: "Northline Studio is a design practice focused on architecture, interiors and place. Whether you’re in the early stages or ready to build, we’d love to hear about your ideas.", cta: "Inquire →", email: "studio@northline.example" }, { background: "inverse", spacing: "airy" }),
+        sec("footer", { body: "Northline Studio · Architecture / Interiors" }, { background: "inverse" })],
       pages: [
-        samplePage("projects", "Projects", "portfolio", [sec("portfolio", { heading: "Selected work", images: [archFacade, archStair, archCourtyard.url] })]),
-        samplePage("studio", "Studio", "about", [sec("about", { heading: "Architecture grounded in context", body: "We are a small team of architects and designers. Our work begins with listening: to the land, to the people who will use it and to the life already there." })]),
-        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Discuss a project", email: "studio@fieldwork.example", phone: "(207) 555-0162" })]),
+        samplePage("projects", "Projects", "portfolio", [sec("about", { heading: "Projects", body: "Homes, interiors and places across the Pacific Northwest." })]),
+        samplePage("services", "Services", "services", [sec("about", { heading: "Services", body: "Architecture, interiors, planning and consultation." })]),
+        samplePage("studio", "Studio", "about", [sec("about", { heading: "The Studio", body: "We work closely with our clients to create spaces that are considered, enduring and uniquely their own." })]),
       ] }) },
-  { key: "creative", label: "Independent portfolio", storeName: "Ines Duarte Studio", template: "minimal",
-    store: { monogram: "ID", location: "New York · Available worldwide" },
+  { key: "creative", label: "Photography portfolio", storeName: "Elara Hayes", template: "minimal",
+    store: { monogram: "", location: "Big Sur, California · Available worldwide" },
     products: [
-      p("Event centerpiece", "from $120", flower, { category: "Floral commissions", description: "Seasonal arrangements composed for your table, room and occasion." }),
-      p("Seasonal bouquet", "$85", bouquet, { category: "Studio collection", description: "A hand-tied study in season, texture and color." }),
-      p("Gift arrangement", "$65", flowerGift, { category: "Objects & editions", description: "Flowers and small objects gathered into a considered gift." }),
+      p("Fine art print", "from $120", undefined, { category: "Prints", description: "Archival pigment prints, signed and numbered." }),
+      p("Portrait session", "from $450", undefined, { category: "Commissions", description: "On location, with edited selects delivered in two weeks." }),
+      p("Editorial commission", "Custom quote", undefined, { category: "Editorial", description: "Assignments for brands, magazines and travel stories." }),
     ],
     design: () => ({ version: SCHEMA_VERSION, template: "minimal",
-      theme: { layout: "studio", background: "#f4f3ef", surface: "#e6e2da", text: "#171715", muted: "#6d6a63", accent: "#a84931", accentText: "#ffffff", headingFont: "DM Serif Display", bodyFont: "Work Sans", radius: "none", headingScale: "lg", buttonStyle: "outline", contentWidth: "wide" },
-      sections: [sec("header"), sec("hero", { heading: "Form, ritual and living installations.", body: "Ines Duarte is a multidisciplinary artist working across floral sculpture, objects and spatial composition.", cta: "View selected work", image: installation, layout: "full" }, { spacing: "compact" }),
-        sec("portfolio", { heading: "Selected work · 2024–2026", images: [creativeProcess, creativeFlorist, creativeObject] }, { spacing: "compact" }),
-        sec("about", { heading: "A practice in attention", body: "The studio brings together natural material, research and quiet forms. Each project begins with observation and ends with something made for its particular place." }, { background: "surface", spacing: "compact" }),
-        sec("contact", { heading: "Commissions & collaborations", body: "For installations, editorial work and selected private commissions.", email: "studio@inesduarte.example" }, { spacing: "compact" }),
-        sec("products", { heading: "Studio commissions" }, { spacing: "compact" }), sec("footer", { body: "Ines Duarte Studio · New York" }, { background: "inverse" })],
+      theme: { layout: "essential", background: "#f0ede8", surface: "#e5e0d8", text: "#151513", muted: "#6b6861", accent: "#151513", accentText: "#f5f2ed", headingFont: "Newsreader", bodyFont: "Inter", radius: "none", headingScale: "lg", buttonStyle: "outline", contentWidth: "wide" },
+      sections: [sec("header", { tagline: "Photography" }),
+        sec("hero", { eyebrow: "Photography / Visual Art", heading: "Places, People and the In Between", body: "A visual exploration of landscape, culture and everyday life.", cta: "View Selected Work →", image: elaraHeroImg.url, layout: "full", overlay: 50, focus: "center" }, { spacing: "compact" }),
+        sec("portfolio", { heading: "Selected Projects", linkLabel: "View All Work", images: [elaraHighlandsImg.url, elaraPeopleImg.url, elaraFragmentsImg.url], items: [{ title: "Highlands", text: "Landscape" }, { title: "People & Place", text: "Portrait" }, { title: "Fragments", text: "Editorial" }] }, { spacing: "compact" }),
+        sec("products", { heading: "Prints & commissions" }, { background: "surface", spacing: "compact" }),
+        sec("contact", { heading: "Commissions & collaborations", body: "For editorial assignments, portraits and print enquiries.", email: "studio@elarahayes.example" }, { spacing: "compact" }),
+        sec("footer", { body: "Elara Hayes Photography" }, { background: "inverse" })],
       pages: [
-        samplePage("work", "Work", "portfolio", [sec("portfolio", { heading: "Selected projects", images: [installation, creativeProcess, creativeFlorist] })]),
-        samplePage("about", "About", "about", [sec("about", { heading: "Ines Duarte", body: "Artist and designer working across floral sculpture, objects and spaces." })]),
-        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Start a conversation", body: "Commissions, collaborations and studio visits by appointment.", email: "studio@inesduarte.example" })]),
+        samplePage("work", "Work", "portfolio", [sec("about", { heading: "Work", body: "Landscape, portrait and editorial series." })]),
+        samplePage("about", "About", "about", [sec("about", { heading: "About", body: "Photographer working between the coast and the city." })]),
+        samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Contact", email: "studio@elarahayes.example" })]),
       ] }) },
 ];
 

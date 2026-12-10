@@ -50,10 +50,13 @@ const ImagePick = ({ merchantId, value, onChange }: { merchantId: string; value?
 const HAS: Record<string, (keyof Section["props"])[]> = {
   hero: ["heading", "body", "cta", "image"], about: ["heading", "body", "image"], products: ["heading"],
   featured: ["heading", "count"], services: ["heading", "items"], gallery: ["heading", "images"], promo: ["body"],
-  testimonials: ["heading", "items"], faq: ["heading", "items"], contact: ["heading", "body", "email", "phone"],
+  testimonials: ["heading", "items"], faq: ["heading", "items"], contact: ["heading", "body", "cta", "email", "phone"],
   hours: ["heading", "body"], footer: ["body"], header: [],
-  announcement: ["body"], portfolio: ["heading", "images"], steps: ["heading", "items"], countdown: ["heading", "body"],
+  announcement: ["body"], portfolio: ["heading", "images", "items"], steps: ["heading", "items"], countdown: ["heading", "body"],
 };
+
+const EYEBROW = ["hero", "about", "products", "featured", "services", "gallery", "portfolio", "contact"];
+const LINKED = ["products", "featured", "services", "gallery", "portfolio"];
 
 export { Seg, Field };
 
@@ -62,7 +65,7 @@ export const SectionSettings = ({ section, merchantId, caps, onChange }: { secti
   const set = (patch: Partial<Section["props"]>) => onChange({ ...section, props: { ...p, ...patch } });
   const style = (patch: Partial<Section["style"]>) => onChange({ ...section, style: { ...section.style, ...patch } });
   const fields = HAS[section.type];
-  const itemLabel = section.type === "testimonials" ? ["Name", "Quote"] : section.type === "faq" ? ["Question", "Answer"] : ["Title", "Description"];
+  const itemLabel = section.type === "testimonials" ? ["Name", "Quote"] : section.type === "faq" ? ["Question", "Answer"] : section.type === "portfolio" ? ["Project name (matches photo order)", "Category"] : ["Title", "Description"];
 
   return (
     <div className="space-y-5">
@@ -103,6 +106,23 @@ export const SectionSettings = ({ section, merchantId, caps, onChange }: { secti
           </div>
         </Field>
       )}
+      <details className="rounded-2xl border border-border p-3 [&[open]>summary]:mb-4">
+        <summary className="cursor-pointer text-sm font-medium">More options</summary>
+        <div className="space-y-4">
+          {section.type === "header" && <>
+            <Field label="Line under your name"><Input aria-label="Line under your name" placeholder="Kitchen + Market" value={p.tagline ?? ""} maxLength={60} onChange={(e) => set({ tagline: e.target.value || undefined })} /></Field>
+            <Field label="Header button"><Input aria-label="Header button" placeholder="Inquire" value={p.headerCta ?? ""} maxLength={30} onChange={(e) => set({ headerCta: e.target.value || undefined })} /></Field>
+          </>}
+          {EYEBROW.includes(section.type) && <Field label="Small label above the heading"><Input aria-label="Small label above the heading" placeholder="New collection" value={p.eyebrow ?? ""} maxLength={60} onChange={(e) => set({ eyebrow: e.target.value || undefined })} /></Field>}
+          {LINKED.includes(section.type) && <Field label="Link beside the heading"><Input aria-label="Link beside the heading" placeholder="View all" value={p.linkLabel ?? ""} maxLength={40} onChange={(e) => set({ linkLabel: e.target.value || undefined })} /></Field>}
+          {section.type === "hero" && <>
+            <Field label="Second button"><Input aria-label="Second button" placeholder="Order for delivery" value={p.cta2 ?? ""} maxLength={40} onChange={(e) => set({ cta2: e.target.value || undefined })} /></Field>
+            <Field label="Info line"><Input aria-label="Info line" placeholder="Open today 11am–9pm · 123 Main St" value={p.info ?? ""} maxLength={160} onChange={(e) => set({ info: e.target.value || undefined })} /></Field>
+            <Field label="Photo focus"><Seg value={p.focus ?? "center"} onChange={(v) => set({ focus: v })} options={[["center", "Center"], ["left", "Left"], ["right", "Right"], ["top", "Top"], ["bottom", "Bottom"]]} /></Field>
+            {(p.layout ?? "split") === "full" && <Field label="Darken photo behind text"><Seg value={String(p.overlay ?? "auto") as "auto"} onChange={(v) => set({ overlay: v === "auto" ? undefined : Number(v) })} options={[["auto", "Auto"], ["20", "Light"], ["45", "Medium"], ["65", "Strong"]] as ["auto", string][]} /></Field>}
+          </>}
+        </div>
+      </details>
       <div className="space-y-4 border-t border-border pt-5">
         <Field label="Background"><Seg value={section.style.background} onChange={(v) => style({ background: v })} options={[["base", "Page"], ["surface", "Soft"], ["accent", "Accent"], ["inverse", "Dark"]]} /></Field>
         <Field label="Alignment"><Seg value={section.style.align} onChange={(v) => style({ align: v })} options={[["left", "Left"], ["center", "Center"]]} /></Field>

@@ -130,6 +130,21 @@ const Items = ({ items, cols = 2 }: { items: { title?: string; text?: string }[]
   </div>
 );
 
+const Eyebrow = ({ text }: { text?: string }) => text ? <p className="mb-4 text-xs font-medium uppercase tracking-[0.28em] opacity-75">{text}</p> : null;
+
+/** Eyebrow, heading and an optional "View all" link on the right. */
+const Head = ({ p, size, center }: { p: Section["props"]; size?: number; center?: boolean }) => {
+  if (!p.heading && !p.eyebrow) return null;
+  return (
+    <div className={`flex flex-wrap items-end gap-4 ${center ? "justify-center text-center" : "justify-between"}`}>
+      <div><Eyebrow text={p.eyebrow} />{p.heading && <H size={size}>{p.heading}</H>}</div>
+      {p.linkLabel && !center && <span className="text-sm font-medium underline-offset-4 hover:underline">{p.linkLabel} →</span>}
+    </div>
+  );
+};
+
+const FOCUS: Record<string, string> = { center: "center", top: "center top", bottom: "center bottom", left: "left center", right: "right center" };
+
 const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: SiteStoreInfo; renderProducts: Props["renderProducts"]; nav: NavInfo }) => {
   const p = s.props;
   const center = s.style.align === "center";
@@ -138,22 +153,33 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
       return (
         <div className={`flex flex-wrap items-center gap-3 ${center ? "justify-center" : ""}`}>
           {store.logoUrl ? <img src={store.logoUrl} alt="" className="h-10 w-10 object-cover" style={{ borderRadius: "var(--site-radius)" }} />
-            : <span className="flex h-10 w-10 items-center justify-center text-sm font-bold" style={{ background: "var(--site-accent)", color: "var(--site-accent-text)", borderRadius: "var(--site-radius)" }}>{store.monogram ?? store.name.slice(0, 2).toUpperCase()}</span>}
-          <span className="text-lg font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{store.name}</span>
+            : store.monogram === "" ? null : <span className="flex h-10 w-10 items-center justify-center text-sm font-bold" style={{ background: "var(--site-accent)", color: "var(--site-accent-text)", borderRadius: "var(--site-radius)" }}>{store.monogram ?? store.name.slice(0, 2).toUpperCase()}</span>}
+          <span className="leading-tight"><span className="block text-lg font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{store.name}</span>
+            {p.tagline && <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.24em] opacity-70">{p.tagline}</span>}</span>
           {nav.href && nav.header.length > 1 && <NavLinks links={nav.header} nav={nav} className="site-nav ml-auto flex flex-wrap justify-end gap-x-5 gap-y-1 text-sm" />}
+          {p.headerCta && <span className={`${nav.href && nav.header.length > 1 ? "" : "ml-auto"} px-4 py-2 text-xs font-semibold`} style={siteButtonStyle}>{p.headerCta}</span>}
         </div>
       );
     case "hero": {
       const layout = p.layout ?? (center && !p.image ? "centered" : "split");
-      const btn = p.cta && <a href="#order" className="mt-8 inline-block w-fit px-6 py-3 text-sm font-semibold" style={siteButtonStyle}>{p.cta}</a>;
+      const btn = (p.cta || p.cta2 || p.info) && (
+        <>
+          {(p.cta || p.cta2) && <div className={`mt-8 flex flex-wrap gap-3 ${center ? "justify-center" : ""}`}>
+            {p.cta && <a href="#order" className="inline-block w-fit px-6 py-3 text-sm font-semibold" style={layout === "full" ? { border: "1px solid #ffffff", color: "#ffffff", borderRadius: "var(--site-radius)" } : siteButtonStyle}>{p.cta}</a>}
+            {p.cta2 && <a href="#order" className="inline-block w-fit border px-6 py-3 text-sm font-semibold" style={{ borderColor: "currentColor", borderRadius: "var(--site-btn-radius, var(--site-radius))" }}>{p.cta2}</a>}
+          </div>}
+          {p.info && <p className="mt-6 text-sm opacity-80">{p.info}</p>}
+        </>
+      );
+      const pos = FOCUS[p.focus ?? "center"];
       const h1 = <h1 className="font-semibold leading-[1.02] tracking-tight" style={{ color: "inherit", fontFamily: "var(--site-heading)", fontSize: "calc(clamp(2.4rem, 6vw, 4.2rem) * var(--site-hscale))" }}>{p.heading || store.name}</h1>;
       if (layout === "full") {
         return (
           <div className="relative -mx-5 overflow-hidden md:-mx-8" style={{ borderRadius: "var(--site-radius)" }}>
-            {p.image && <img src={p.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-            <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.6))" }} />
-            <div className={`relative flex min-h-[26rem] flex-col justify-end p-8 md:p-12 ${center ? "items-center text-center" : ""}`} style={{ color: "#ffffff" }}>
-              {h1}
+            {p.image && <img src={p.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: pos }} />}
+            <div className="absolute inset-0" style={{ background: p.overlay === undefined ? "linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.6))" : `linear-gradient(90deg, rgba(0,0,0,${p.overlay / 100}), rgba(0,0,0,${p.overlay / 250}))` }} />
+            <div className={`relative flex min-h-[26rem] flex-col p-8 md:p-12 ${p.overlay === undefined ? "justify-end" : "min-h-[30rem] justify-center"} ${center ? "items-center text-center" : ""}`} style={{ color: "#ffffff" }}>
+              <Eyebrow text={p.eyebrow} />{h1}
               {p.body && <p className="mt-5 max-w-xl text-lg leading-relaxed opacity-90">{p.body}</p>}
               {btn}
             </div>
@@ -163,7 +189,7 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
       if (layout === "centered") {
         return (
           <div className="mx-auto max-w-3xl text-center">
-            {h1}
+            <Eyebrow text={p.eyebrow} />{h1}
             {p.body && <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed opacity-80">{p.body}</p>}
             {btn}
             {p.image && <img src={p.image} alt="" className="mt-12 aspect-[16/9] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />}
@@ -173,11 +199,11 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
       return (
         <div className={`grid items-center gap-10 ${p.image ? "md:grid-cols-2" : ""} ${center ? "text-center" : ""}`}>
           <div className={center && !p.image ? "mx-auto max-w-2xl" : ""}>
-            {h1}
+            <Eyebrow text={p.eyebrow} />{h1}
             {p.body && <p className="mt-5 max-w-xl text-lg leading-relaxed opacity-80" style={center ? { marginInline: "auto" } : undefined}>{p.body}</p>}
             {btn}
           </div>
-          {p.image && <img src={p.image} alt="" className="aspect-[4/3] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />}
+          {p.image && <img src={p.image} alt="" className="aspect-[4/3] w-full object-cover" style={{ borderRadius: "var(--site-radius)", objectPosition: pos }} />}
         </div>
       );
     }
@@ -185,27 +211,31 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
       return (
         <div className={`grid gap-10 ${p.image ? "md:grid-cols-2" : ""} ${center ? "text-center" : ""}`}>
           <div className={center ? "mx-auto max-w-2xl" : "max-w-2xl"}>
-            {p.heading && <H>{p.heading}</H>}
+            <Eyebrow text={p.eyebrow} />{p.heading && <H>{p.heading}</H>}
             {p.body && <p className="mt-5 whitespace-pre-line leading-relaxed opacity-80">{p.body}</p>}
           </div>
           {p.image && <img src={p.image} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />}
         </div>
       );
     case "products":
-      return <div id="order" className={center ? "text-center" : ""}>{p.heading && <H>{p.heading}</H>}<div className="mt-8 text-left">{renderProducts({ heading: p.heading })}</div></div>;
+      return <div id="order" className={center ? "text-center" : ""}><Head p={p} center={center} /><div className="mt-8 text-left">{renderProducts({ heading: p.heading })}</div></div>;
     case "featured":
-      return <div className={center ? "text-center" : ""}>{p.heading && <H size={0.85}>{p.heading}</H>}<div className="mt-8 text-left">{renderProducts({ featured: p.count ?? 3 })}</div></div>;
+      return <div className={center ? "text-center" : ""}><Head p={p} size={0.85} center={center} /><div className="mt-8 text-left">{renderProducts({ featured: p.count ?? 3 })}</div></div>;
     case "services":
     case "testimonials":
     case "faq":
       return (
         <div className={center ? "text-center" : ""}>
-          {p.heading && <H>{p.heading}</H>}
+          <Head p={p} center={center} />
           {s.type === "faq" ? (
             <div className="mx-auto mt-8 max-w-3xl divide-y text-left" style={{ borderColor: "color-mix(in srgb, currentColor 15%, transparent)" }}>
               {(p.items ?? []).map((it, i) => (
                 <details key={i} className="group py-4"><summary className="cursor-pointer font-semibold">{it.title}</summary><p className="mt-2 text-sm opacity-80">{it.text}</p></details>
               ))}
+            </div>
+          ) : s.type === "services" && (p.items?.length ?? 0) === 4 ? (
+            <div className="mt-10 grid gap-8 border-t pt-8 text-left sm:grid-cols-2 lg:grid-cols-4" style={{ borderColor: "color-mix(in srgb, currentColor 15%, transparent)" }}>
+              {(p.items ?? []).map((it, i) => <div key={i}><p className="text-lg font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{it.title}</p><p className="mt-2 text-sm leading-relaxed opacity-75">{it.text}</p></div>)}
             </div>
           ) : <Items items={p.items ?? []} cols={s.type === "services" && (p.items?.length ?? 0) >= 3 ? 3 : 2} />}
         </div>
@@ -225,11 +255,20 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
     case "portfolio":
       return (
         <div className={center ? "text-center" : ""}>
-          {p.heading && <H>{p.heading}</H>}
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <Head p={p} center={center} />
+          {(p.items?.length ?? 0) > 0 ? (
+            <div className="mt-8 grid gap-5 text-left md:grid-cols-3">
+              {(p.images ?? []).map((src, i) => (
+                <figure key={i}>
+                  <img src={src} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />
+                  {p.items?.[i] && <figcaption className="mt-3"><span className="block font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{p.items[i].title}</span><span className="mt-1 block text-[10px] uppercase tracking-[0.2em] opacity-65">{p.items[i].text}</span></figcaption>}
+                </figure>
+              ))}
+            </div>
+          ) : <div className="mt-8 grid gap-4 md:grid-cols-2">
             {(p.images ?? []).map((src, i) => <img key={i} src={src} alt="" loading="lazy" className={`w-full object-cover ${i % 3 === 0 ? "aspect-[4/5] md:row-span-2 md:h-full" : "aspect-[4/3]"}`} style={{ borderRadius: "var(--site-radius)" }} />)}
             {(p.images ?? []).length === 0 && <p className="col-span-full text-sm opacity-60">Add your best work.</p>}
-          </div>
+          </div>}
         </div>
       );
     case "steps":
@@ -260,8 +299,9 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
     case "contact":
       return (
         <div className={center ? "text-center" : ""}>
-          {p.heading && <H>{p.heading}</H>}
-          {p.body && <p className="mt-4 opacity-80">{p.body}</p>}
+          <Eyebrow text={p.eyebrow} />{p.heading && <H>{p.heading}</H>}
+          {p.body && <p className="mt-4 max-w-xl opacity-80" style={center ? { marginInline: "auto" } : undefined}>{p.body}</p>}
+          {p.cta && <span className="mt-6 inline-block border px-5 py-2.5 text-sm font-semibold" style={{ borderColor: "currentColor", borderRadius: "var(--site-radius)" }}>{p.cta}</span>}
           <div className="mt-6 space-y-1 text-sm">
             {p.email && <p>{p.email}</p>}
             {p.phone && <p>{p.phone}</p>}
