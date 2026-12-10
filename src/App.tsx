@@ -49,6 +49,9 @@ const AdminPromotions = lazy(() => import("./pages/admin/Promotions"));
 const AdminSpacesOfficial = lazy(() => import("./pages/admin/SpacesOfficial"));
 const AdminSitesModules = lazy(() => import("./pages/admin/SitesModules"));
 const SitesModules = lazy(() => import("./pages/sites/Modules"));
+const SitesAddon = lazy(() => import("./pages/sites/Addon"));
+const SitesSubscribe = lazy(() => import("./pages/sites/Subscribe"));
+const SitesUnsubscribe = lazy(() => import("./pages/sites/Unsubscribe"));
 const SentiHome = lazy(() => import("./pages/senti/Home"));
 const SentiLab = lazy(() => import("./pages/senti/Lab"));
 const SentiResearch = lazy(() => import("./pages/senti/Research"));
@@ -153,6 +156,9 @@ const routes = (<>
           <Route path="/sites/get-started" element={<OrdersGetStarted />} />
           <Route path="/sites/dashboard" element={<RequireMerchant><OrdersDashboard /></RequireMerchant>} />
           <Route path="/sites/dashboard/modules" element={<RequireMerchant><SitesModules /></RequireMerchant>} />
+          <Route path="/sites/dashboard/addons/:key" element={<RequireMerchant><SitesAddon /></RequireMerchant>} />
+          <Route path="/orders/subscribe/:slug" element={<SitesSubscribe />} />
+          <Route path="/sites/unsubscribe/:token" element={<SitesUnsubscribe />} />
           <Route path="/sites/dashboard/website" element={<RequireMerchant><OrdersWebsiteBuilder /></RequireMerchant>} />
           <Route path="/orders/book/:slug" element={<OrdersBook />} />
           <Route path="/orders/store/:slug" element={<OrdersStorefront />} />

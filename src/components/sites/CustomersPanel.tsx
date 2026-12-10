@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,7 +18,7 @@ type Customer = {
 const money = (c: number) => (c / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
 
-export default function CustomersPanel({ merchantId, label = "Customer" }: { merchantId: string; label?: string }) {
+export default function CustomersPanel({ merchantId, label = "Customer", crm = false }: { merchantId: string; label?: string; crm?: boolean }) {
   const qc = useQueryClient();
   const [q, setQ] = useState(""); const [tag, setTag] = useState<string | null>(null);
   const [sort, setSort] = useState<"recent" | "spent">("recent");
@@ -58,6 +59,7 @@ export default function CustomersPanel({ merchantId, label = "Customer" }: { mer
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-display font-semibold">{label}s</p>
+          <Link to={crm ? "/sites/dashboard/addons/crm" : "/sites/dashboard/modules"} className="text-xs text-muted-foreground underline-offset-4 hover:underline">{crm ? "Open CRM pipeline →" : "Add CRM for a pipeline and follow-ups →"}</Link>
           <p className="text-sm text-muted-foreground">{all.length} total. Orders and job requests add people here automatically.</p>
         </div>
         <div className="flex flex-wrap gap-2">

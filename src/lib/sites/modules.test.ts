@@ -16,6 +16,14 @@ describe("Sites modules", () => {
   it("coming-soon modules can't be turned on", () => {
     expect(canToggle("crm", true, {}, avail)).toBe("Coming soon");
   });
+  it("paid add-ons are off by default for new sites", () => {
+    expect(defaultsForSiteType("business").invoicing).toBeUndefined();
+  });
+  it("Advanced Commerce needs Commerce, Advanced Analytics needs Analytics", () => {
+    const all = { ...avail, advanced_commerce: "available", advanced_analytics: "available" } as const;
+    expect(canToggle("advanced_commerce", true, {}, all)).toMatch(/Commerce/);
+    expect(canToggle("advanced_analytics", true, {}, all)).toMatch(/Analytics/);
+  });
   it("website types start with the right modules", () => {
     expect(defaultsForSiteType("store")).toMatchObject({ commerce: true, food: false });
     expect(defaultsForSiteType("food")).toMatchObject({ commerce: true, food: true });
@@ -26,7 +34,7 @@ describe("Sites modules", () => {
   it("dashboard shows only tools from enabled modules", () => {
     const tools = ["orders", "menu", "customers", "estimates", "analytics"] as const;
     expect(activeTools([...tools], { invoicing: true })).toEqual(["customers", "estimates"]);
-    expect(activeTools([...tools], defaultsForSiteType("food"))).toEqual([...tools]);
+    expect(activeTools([...tools], defaultsForSiteType("food"))).toEqual(["orders", "menu", "customers", "analytics"]);
   });
   it("products section is required only when the site sells", () => {
     const d = SHOWCASE[0].design();

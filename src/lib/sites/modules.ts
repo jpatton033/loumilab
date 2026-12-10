@@ -38,6 +38,9 @@ export const SITES_MODULES: SitesModule[] = [
 /** Monthly price in cents (mirrors MODULE_PRICES in _shared/sitesPlans.ts). */
 export { MODULE_PRICES, isPaidModule } from "../../../supabase/functions/_shared/sitesPlans";
 
+/** Add-ons with their own workspace at /sites/dashboard/addons/:key. */
+export const ADDON_SCREENS: SitesModuleKey[] = ["marketing", "documents", "automation", "security", "crm", "advanced_commerce", "advanced_analytics"];
+
 /** Always-available tools, part of the core platform. */
 export const CORE_TOOLS: ToolKey[] = ["customers"];
 
@@ -62,7 +65,7 @@ export const canToggle = (key: SitesModuleKey, enable: boolean, state: ModuleSta
 /** Starting modules for a website type (mirrors the sites_default_modules trigger). */
 export const defaultsForSiteType = (siteType?: string | null): ModuleState => {
   const t = siteType ?? "food";
-  return { commerce: t === "food" || t === "store", food: t === "food", invoicing: true, analytics: true };
+  return { commerce: t === "food" || t === "store", food: t === "food", analytics: true };
 };
 
 /** Dashboard tools to show, in the industry's order, limited to enabled modules. */

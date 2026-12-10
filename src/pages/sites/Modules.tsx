@@ -9,7 +9,7 @@ import { useMyMerchant } from "@/lib/orders/commerce";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SITES_MODULES, MODULE_PRICES, isPaidModule, canToggle, findModule, type SitesModuleKey } from "@/lib/sites/modules";
+import { ADDON_SCREENS, SITES_MODULES, MODULE_PRICES, isPaidModule, canToggle, findModule, type SitesModuleKey } from "@/lib/sites/modules";
 import { addonAction, useAddonSubscriptions, useMerchantModules, useModuleCatalog, useModuleHistory, useSetModule } from "@/lib/sites/useModules";
 import { SEPARATELY_PRICED } from "../../../supabase/functions/_shared/sitesPlans";
 
@@ -92,6 +92,7 @@ const Modules = () => {
                       {sub.cancel_at_period_end ? `Cancelled — ends ${sub.current_period_end ? day(sub.current_period_end) : "soon"}.` : `Paid${sub.current_period_end ? ` · renews ${day(sub.current_period_end)}` : ""}.`}
                       <Button variant="link" size="sm" className="h-auto p-0 text-xs" disabled={busy === m.key} onClick={() => bill(sub.cancel_at_period_end ? "resume" : "cancel", m.key)}>{sub.cancel_at_period_end ? "Keep it" : "Cancel add-on"}</Button>
                     </p>); })()}
+                  {on && ADDON_SCREENS.includes(m.key) && <Button asChild size="sm" variant="outline" className="mt-3"><Link to={`/sites/dashboard/addons/${m.key}`}>Open {m.name}</Link></Button>}
                   {!soon && !on && isPaidModule(m.key) && !paidFor(m.key) && <p className="mt-2 text-xs text-muted-foreground">Turning it on opens secure checkout.</p>}
                 </div>
                 <Switch aria-label={`${m.name} ${on ? "on" : "off"}`} checked={on} disabled={!mods || soon || locked || setModule.isPending || busy === m.key} onCheckedChange={(v) => toggle(m.key, v)} />

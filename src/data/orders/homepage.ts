@@ -66,7 +66,7 @@ export const HOW_STEPS = [
 export const HOME_PLAN_FEATURES: Record<string, { t: string; soon?: boolean }[]> = {
   launch: [{ t: "10 custom pages" }, { t: "10 products" }, { t: "Website hosting" }, { t: "Standard themes and Site Studio" }, { t: "Basic Commerce" }, { t: "Food & Ordering" }, { t: "Basic Customer Management" }],
   starter: [{ t: "100 custom pages" }, { t: "100 products" }, { t: "Everything in Free" }, { t: "Advanced customization" }, { t: "Remove Loumilab branding", soon: true }, { t: "Enhanced SEO", soon: true }, { t: "Enhanced website analytics", soon: true }],
-  business: [{ t: "Unlimited custom pages, within fair-use limits" }, { t: "1,000 products" }, { t: "Everything in Plus" }, { t: "Advanced Commerce", soon: true }, { t: "Advanced Analytics", soon: true }, { t: "Website version history" }, { t: "Priority support", soon: true }],
+  business: [{ t: "Unlimited custom pages, within fair-use limits" }, { t: "1,000 products" }, { t: "Everything in Plus" }, { t: "Advanced Commerce" }, { t: "Advanced Analytics" }, { t: "Website version history" }, { t: "Priority support", soon: true }],
 };
 
 export const INDEPENDENCE = [

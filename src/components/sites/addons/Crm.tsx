@@ -13,7 +13,7 @@ export default function Crm({ merchantId }: { merchantId: string }) {
     const { data, error } = await supabase.from("merchant_customers").select("id,name,email,pipeline_stage,follow_up_on,deal_value_cents").eq("merchant_id", merchantId).is("merged_into", null).is("archived_at", null).order("last_activity_at", { ascending: false, nullsFirst: false }).limit(500);
     if (error) throw error; return data ?? [];
   } });
-  const save = async (id: string, patch: Record<string, unknown>) => {
+  const save = async (id: string, patch: { pipeline_stage?: string | null; follow_up_on?: string | null; deal_value_cents?: number | null }) => {
     const { error } = await supabase.from("merchant_customers").update(patch).eq("id", id);
     if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["crm-pipeline", merchantId] });
   };
