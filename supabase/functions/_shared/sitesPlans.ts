@@ -34,7 +34,7 @@ const FREE_MODULES = ["commerce", "food", "customers", "analytics"];
 export const SITES_PLANS: Record<SitesPlanSlug, SitesPlan> = {
   free: {
     slug: "free", name: "Free", monthlyPriceCents: 0, platformFeeBps: 0,
-    limits: { websites: 1, customPages: 10, products: 10, mediaBytes: 250 * MB, staffAccounts: 1 },
+    limits: { websites: 1, customPages: 5, products: 10, mediaBytes: 250 * MB, staffAccounts: 1 },
     removeBranding: false, includedModules: FREE_MODULES,
   },
   plus: {

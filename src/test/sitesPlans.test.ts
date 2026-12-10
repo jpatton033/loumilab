@@ -14,7 +14,7 @@ describe("Sites plans", () => {
     expect([SITES_PLANS.free, SITES_PLANS.plus, SITES_PLANS.pro].map((p) => p.limits.products)).toEqual([10, 100, 1000]);
   });
   it("allows 10 / 100 / unlimited custom pages", () => {
-    expect([SITES_PLANS.free, SITES_PLANS.plus, SITES_PLANS.pro].map((p) => p.limits.customPages)).toEqual([10, 100, null]);
+    expect([SITES_PLANS.free, SITES_PLANS.plus, SITES_PLANS.pro].map((p) => p.limits.customPages)).toEqual([5, 100, null]);
   });
   it("counts a product with 15 variants as one product", () => {
     expect(countProducts([{ id: "shirt", variants: Array(15).fill({}) }])).toBe(1);
