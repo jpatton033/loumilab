@@ -6,7 +6,7 @@ import type { ModuleKey as ToolKey } from "@/lib/orders/industries";
  * business's on/off state, and the sites_set_module RPC re-checks every rule here.
  */
 export type SitesModuleKey =
-  | "commerce" | "food" | "invoicing" | "analytics" | "crm" | "appointments"
+  | "commerce" | "food" | "advanced_commerce" | "invoicing" | "analytics" | "advanced_analytics" | "crm" | "appointments"
   | "marketing" | "automation" | "documents" | "security";
 
 export interface SitesModule {
@@ -21,17 +21,22 @@ export interface SitesModule {
 }
 
 export const SITES_MODULES: SitesModule[] = [
-  { key: "commerce", name: "Commerce", summary: "Products, cart, checkout, payments, pickup and order management.", dependsOn: [], tools: ["orders", "products", "payments"], sells: true },
+  { key: "commerce", name: "Basic Commerce", summary: "Products, cart, checkout, payments, pickup and order management.", dependsOn: [], tools: ["orders", "products", "payments"], sells: true },
   { key: "food", name: "Food & Ordering", summary: "Menus, scheduled ordering, pickup and delivery, tipping and prep summaries.", dependsOn: ["commerce"], tools: ["orders", "menu", "payments"], sells: true },
+  { key: "advanced_commerce", name: "Advanced Commerce", summary: "Collections, discount codes, low-stock alerts and sales by product.", dependsOn: ["commerce"], tools: [], sells: false },
+  { key: "crm", name: "CRM", summary: "Lead pipeline, follow-up dates and segments on top of your customer list.", dependsOn: [], tools: [], sells: false },
+  { key: "appointments", name: "Appointments & Scheduling", summary: "Bookable services, weekly hours and a booking page with no double booking.", dependsOn: [], tools: ["bookings"], sells: false },
   { key: "invoicing", name: "Invoicing & Estimates", summary: "Services, job requests, estimates, invoices, deposits and payment links.", dependsOn: [], tools: ["jobs", "services", "schedule", "estimates"], sells: false },
-  { key: "analytics", name: "Analytics", summary: "Visits, sales and activity for the modules you use.", dependsOn: [], tools: ["analytics"], sells: false },
-  { key: "crm", name: "Customer Management", summary: "One customer list with tags, notes, history, import, export and merging.", dependsOn: [], tools: [], sells: false },
-  { key: "appointments", name: "Appointments", summary: "Bookable services, weekly hours and a booking page with no double booking.", dependsOn: [], tools: ["bookings"], sells: false },
-  { key: "marketing", name: "Marketing", summary: "Email campaigns, signup forms and promotions with consent built in.", dependsOn: ["crm"], tools: [], sells: false },
+  { key: "marketing", name: "Marketing", summary: "Signup forms, email campaigns to opted-in customers and promotions.", dependsOn: [], tools: [], sells: false },
   { key: "automation", name: "Workflow Automation", summary: "When something happens, do the next step automatically.", dependsOn: [], tools: [], sells: false },
-  { key: "documents", name: "Documents", summary: "Organize and share business documents.", dependsOn: [], tools: [], sells: false },
-  { key: "security", name: "Cybersecurity", summary: "Website, domain and account security checks.", dependsOn: [], tools: [], sells: false },
+  { key: "analytics", name: "Analytics", summary: "Visits, sales and activity for the modules you use.", dependsOn: [], tools: ["analytics"], sells: false },
+  { key: "advanced_analytics", name: "Advanced Analytics", summary: "Trends over time, period comparisons and CSV exports.", dependsOn: ["analytics"], tools: [], sells: false },
+  { key: "documents", name: "Documents", summary: "Store business files and share them with customers through expiring links.", dependsOn: [], tools: [], sells: false },
+  { key: "security", name: "Cybersecurity", summary: "Domain, email and website security checks with a plain-language report.", dependsOn: [], tools: [], sells: false },
 ];
+
+/** Monthly price in cents (mirrors MODULE_PRICES in _shared/sitesPlans.ts). */
+export { MODULE_PRICES, isPaidModule } from "../../../supabase/functions/_shared/sitesPlans";
 
 /** Always-available tools, part of the core platform. */
 export const CORE_TOOLS: ToolKey[] = ["customers"];

@@ -29,7 +29,7 @@ export const SAFETY_PAGE_CAP = 2000;
 /** Variants per product; variants never count as separate products. */
 export const MAX_VARIANTS_PER_PRODUCT = 100;
 
-const FREE_MODULES = ["commerce", "food_ordering", "customers"];
+const FREE_MODULES = ["commerce", "food", "customers", "analytics"];
 
 export const SITES_PLANS: Record<SitesPlanSlug, SitesPlan> = {
   free: {
@@ -83,18 +83,31 @@ export interface SitesModulePrice {
 
 export const MODULE_PRICES: SitesModulePrice[] = [
   { key: "commerce", name: "Basic Commerce", monthlyPriceCents: 0, forSale: true },
-  { key: "food_ordering", name: "Food & Ordering", monthlyPriceCents: 0, forSale: true },
+  { key: "food", name: "Food & Ordering", monthlyPriceCents: 0, forSale: true },
   { key: "customers", name: "Basic Customer Management", monthlyPriceCents: 0, forSale: true },
-  { key: "advanced_crm", name: "Advanced CRM", monthlyPriceCents: 900, forSale: false },
-  { key: "appointments", name: "Appointments", monthlyPriceCents: 900, forSale: false },
-  { key: "invoicing", name: "Invoicing & Estimates", monthlyPriceCents: 700, forSale: false },
-  { key: "advanced_commerce", name: "Advanced Commerce", monthlyPriceCents: 900, forSale: false },
-  { key: "advanced_analytics", name: "Advanced Analytics", monthlyPriceCents: 700, forSale: false },
-  { key: "documents", name: "Documents", monthlyPriceCents: 900, forSale: false },
-  { key: "marketing", name: "Marketing", monthlyPriceCents: 1500, forSale: false },
-  { key: "automation", name: "Workflow Automation", monthlyPriceCents: 1900, forSale: false },
-  { key: "cybersecurity", name: "Cybersecurity", monthlyPriceCents: 1900, forSale: false },
+  { key: "analytics", name: "Analytics", monthlyPriceCents: 0, forSale: true },
+  { key: "advanced_commerce", name: "Advanced Commerce", monthlyPriceCents: 900, forSale: true },
+  { key: "crm", name: "CRM", monthlyPriceCents: 900, forSale: true },
+  { key: "appointments", name: "Appointments & Scheduling", monthlyPriceCents: 900, forSale: true },
+  { key: "invoicing", name: "Invoicing & Estimates", monthlyPriceCents: 700, forSale: true },
+  { key: "marketing", name: "Marketing", monthlyPriceCents: 1500, forSale: true },
+  { key: "automation", name: "Workflow Automation", monthlyPriceCents: 1900, forSale: true },
+  { key: "advanced_analytics", name: "Advanced Analytics", monthlyPriceCents: 700, forSale: true },
+  { key: "documents", name: "Documents", monthlyPriceCents: 900, forSale: true },
+  /** "From $19": the base tier; larger tiers are quoted. */
+  { key: "security", name: "Cybersecurity", monthlyPriceCents: 1900, forSale: true },
 ];
+
+/** Priced elsewhere (Business Email, Domains) or by quote (Custom Software). */
+export const SEPARATELY_PRICED = [
+  { name: "Business Email", note: "Separately priced", href: "/services/business-email" },
+  { name: "Business Domains", note: "Separately priced", href: "/services/domains" },
+  { name: "Custom Software & Modules", note: "Custom quote", href: "/custom" },
+];
+
+/** Paid add-ons (mirrors sites_module_is_paid in the database). */
+export const isPaidModule = (key: string) => (MODULE_PRICES.find((m) => m.key === key)?.monthlyPriceCents ?? 0) > 0;
+
 
 export function moduleStatus(plan: SitesPlanSlug, key: string): ModuleStatus {
   const m = MODULE_PRICES.find((x) => x.key === key);

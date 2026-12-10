@@ -716,9 +716,9 @@ const Dashboard = () => {
                     description="See repeat customers, lifetime value and who to follow up with."
                   />
                 </div>
-              ) : siteMods?.state.crm && merchant ? (
+              ) : merchant ? (
                 <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
-                  <CustomersPanel merchantId={merchant.id} label={terms.customer} />
+                  <CustomersPanel merchantId={merchant.id} label={terms.customer} crm={!!siteMods?.state.crm} />
                 </Suspense>
               ) : (
                 <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8">

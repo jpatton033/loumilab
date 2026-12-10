@@ -444,6 +444,91 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_rules: {
+        Row: {
+          action: string
+          active: boolean
+          config: NonNullable<Json>
+          created_at: string
+          id: string
+          merchant_id: string
+          name: string
+          trigger_event: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          active?: boolean
+          config?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          merchant_id: string
+          name: string
+          trigger_event: string
+        }
+        Update: {
+          action?: string
+          active?: boolean
+          config?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          merchant_id?: string
+          name?: string
+          trigger_event?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_rules_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_runs: {
+        Row: {
+          created_at: string
+          id: string
+          merchant_id: string
+          ref_id: string | null
+          result: string
+          rule_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          merchant_id: string
+          ref_id?: string | null
+          result: string
+          rule_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          merchant_id?: string
+          ref_id?: string | null
+          result?: string
+          rule_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_runs_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "automation_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_submissions: {
         Row: {
           budget: string | null
@@ -2556,6 +2641,96 @@ export type Database = {
         }
         Relationships: []
       }
+      marketing_campaigns: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          merchant_id: string
+          recipient_count: number
+          sent_at: string | null
+          status: string
+          subject: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          merchant_id: string
+          recipient_count?: number
+          sent_at?: string | null
+          status?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          merchant_id?: string
+          recipient_count?: number
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_campaigns_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_subscribers: {
+        Row: {
+          consent_at: string
+          created_at: string
+          email: string
+          id: string
+          merchant_id: string
+          name: string | null
+          source: string
+          unsubscribe_token: string
+          unsubscribed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          consent_at?: string
+          created_at?: string
+          email: string
+          id?: string
+          merchant_id: string
+          name?: string | null
+          source?: string
+          unsubscribe_token?: string
+          unsubscribed_at?: string | null
+        }
+        Update: {
+          consent_at?: string
+          created_at?: string
+          email?: string
+          id?: string
+          merchant_id?: string
+          name?: string | null
+          source?: string
+          unsubscribe_token?: string
+          unsubscribed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_subscribers_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       merchant_agreements: {
         Row: {
           accepted_at: string
@@ -2741,8 +2916,10 @@ export type Database = {
           address: string | null
           archived_at: string | null
           created_at: string
+          deal_value_cents: number | null
           email: string | null
           email_norm: string | null
+          follow_up_on: string | null
           id: string
           last_activity_at: string | null
           merchant_id: string
@@ -2751,6 +2928,7 @@ export type Database = {
           notes: string | null
           phone: string | null
           phone_norm: string | null
+          pipeline_stage: string | null
           source: string
           tags: string[]
           total_spent_cents: number
@@ -2761,8 +2939,10 @@ export type Database = {
           address?: string | null
           archived_at?: string | null
           created_at?: string
+          deal_value_cents?: number | null
           email?: string | null
           email_norm?: string | null
+          follow_up_on?: string | null
           id?: string
           last_activity_at?: string | null
           merchant_id: string
@@ -2771,6 +2951,7 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           phone_norm?: string | null
+          pipeline_stage?: string | null
           source?: string
           tags?: string[]
           total_spent_cents?: number
@@ -2780,8 +2961,10 @@ export type Database = {
           address?: string | null
           archived_at?: string | null
           created_at?: string
+          deal_value_cents?: number | null
           email?: string | null
           email_norm?: string | null
+          follow_up_on?: string | null
           id?: string
           last_activity_at?: string | null
           merchant_id?: string
@@ -2790,6 +2973,7 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           phone_norm?: string | null
+          pipeline_stage?: string | null
           source?: string
           tags?: string[]
           total_spent_cents?: number
@@ -2808,6 +2992,48 @@ export type Database = {
             columns: ["merged_into"]
             isOneToOne: false
             referencedRelation: "merchant_customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      merchant_documents: {
+        Row: {
+          content_type: string | null
+          created_at: string
+          folder: string
+          id: string
+          merchant_id: string
+          name: string
+          size_bytes: number
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_type?: string | null
+          created_at?: string
+          folder?: string
+          id?: string
+          merchant_id: string
+          name: string
+          size_bytes?: number
+          storage_path: string
+        }
+        Update: {
+          content_type?: string | null
+          created_at?: string
+          folder?: string
+          id?: string
+          merchant_id?: string
+          name?: string
+          size_bytes?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_documents_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
             referencedColumns: ["id"]
           },
         ]
@@ -3163,6 +3389,57 @@ export type Database = {
             foreignKeyName: "merchant_local_profiles_merchant_id_fkey"
             columns: ["merchant_id"]
             isOneToOne: true
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      merchant_module_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          grace_until: string | null
+          livemode: boolean
+          merchant_id: string
+          module_key: string
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          grace_until?: string | null
+          livemode?: boolean
+          merchant_id: string
+          module_key: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          grace_until?: string | null
+          livemode?: boolean
+          merchant_id?: string
+          module_key?: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_module_subscriptions_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
             referencedRelation: "merchants"
             referencedColumns: ["id"]
           },
@@ -3690,6 +3967,55 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "merchant_subscriptions_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      merchant_tasks: {
+        Row: {
+          created_at: string
+          customer_id: string | null
+          done_at: string | null
+          due_on: string | null
+          id: string
+          merchant_id: string
+          source: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id?: string | null
+          done_at?: string | null
+          due_on?: string | null
+          id?: string
+          merchant_id: string
+          source?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string | null
+          done_at?: string | null
+          due_on?: string | null
+          id?: string
+          merchant_id?: string
+          source?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_tasks_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchant_tasks_merchant_id_fkey"
             columns: ["merchant_id"]
             isOneToOne: false
             referencedRelation: "merchants"
@@ -4794,6 +5120,42 @@ export type Database = {
           window_start?: string
         }
         Relationships: []
+      }
+      security_scans: {
+        Row: {
+          created_at: string
+          domain: string
+          id: string
+          merchant_id: string
+          results: NonNullable<Json>
+          score: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: string
+          merchant_id: string
+          results: NonNullable<Json>
+          score: number
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: string
+          merchant_id?: string
+          results?: NonNullable<Json>
+          score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "security_scans_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       senti_audit: {
         Row: {
@@ -7429,6 +7791,15 @@ export type Database = {
         }[]
       }
       appointments_public_info: { Args: { _slug: string }; Returns: Json }
+      automation_fire: {
+        Args: {
+          _customer: string
+          _event: string
+          _merchant: string
+          _ref: string
+        }
+        Returns: undefined
+      }
       check_and_increment_rate_limit: {
         Args: { _key: string; _max_count: number; _window_seconds: number }
         Returns: boolean
@@ -7639,6 +8010,16 @@ export type Database = {
       }
       local_norm_domain: { Args: { _url: string }; Returns: string }
       local_norm_phone: { Args: { _p: string }; Returns: string }
+      marketing_subscribe: {
+        Args: {
+          _consent: boolean
+          _email: string
+          _name: string
+          _slug: string
+        }
+        Returns: Json
+      }
+      marketing_unsubscribe: { Args: { _token: string }; Returns: boolean }
       merchant_decide_access: {
         Args: { _approve: boolean; _grant: string; _hours: number }
         Returns: undefined
@@ -7811,6 +8192,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      sites_expire_addons: { Args: Record<PropertyKey, never>; Returns: number }
+      sites_module_entitled: {
+        Args: { _merchant: string; _module: string }
+        Returns: boolean
+      }
+      sites_module_is_paid: { Args: { _module: string }; Returns: boolean }
       sites_my_module_history: {
         Args: { _merchant: string }
         Returns: {

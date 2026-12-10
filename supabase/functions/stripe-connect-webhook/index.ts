@@ -1,3 +1,4 @@
+import { handleSitesAddon } from "./sitesAddon.ts";
 import { admin } from "../_shared/auth.ts";
 import { resolvePayoutStatus, stripe, stripeLivemode, stripeMode } from "../_shared/stripe.ts";
 import { handleChargeReversal, handleCheckoutCompleted, handleSubscriptionChange } from "./handlers.ts";
@@ -98,7 +99,9 @@ Deno.serve(async (req) => {
       event.type === "customer.subscription.updated" ||
       event.type === "customer.subscription.deleted"
     ) {
-      const isMgmt = !(event as { account?: string }).account && await handleEmailSetupMgmt(event.data.object as Record<string, unknown>, event.type);
+      const platform = !(event as { account?: string }).account;
+      const isAddon = platform && await handleSitesAddon(event.data.object as Record<string, unknown>, event.type);
+      const isMgmt = isAddon || (platform && await handleEmailSetupMgmt(event.data.object as Record<string, unknown>, event.type));
       if (!isMgmt) await handleSubscriptionChange(event.data.object as Record<string, unknown>, event.type);
     }
 

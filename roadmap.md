@@ -1,12 +1,5 @@
-# Roadmap — Loumilab Sites
-- [x] Phase 1: rename, /sites addresses, old-link forwarding, Site Studio name
-- [x] Phase 2: four website types in setup (type picks starting design, categories, options; nothing locked)
-- [ ] Phase 2b: build-before-account and payments only required to accept payments (needs publish-rule review)
-- [x] Phase 3a: six layout-distinct themes (content kept on switch), announcement/portfolio/how-it-works/countdown sections, /sites/themes gallery
-- [x] Phase 3b / Modules Pages: multiple pages per site (starters incl. policy templates, auto navigation, per-page addresses and search text)
-- [ ] Phase 4: retail selling — catalog milestone complete (edit, hide, availability, collections, search, shared editor/storefront cards); next: variants and transactional inventory, then shipping, discounts, preorders, refunds
-- [ ] Phase 5: domains (needs its own plan)
-- [x] Modules Stage 1: module registry, on/off with dependencies, adaptive dashboard, website-only publishing, admin controls, audit
-- [x] Modules Customer Management: one customer list (auto-linked from orders/jobs), tags, notes, timeline, CSV import/export, duplicate merging
-- [x] Modules Appointments: services, weekly hours + time zone, public booking page /orders/book/:slug, no double booking, auto-added to customers (reminders/deposits not yet)
-- [ ] Modules later stages: retail commerce, invoicing upgrade, analytics, marketing/automation, documents/security, domains (each needs its own plan)
+# Roadmap — Sites add-ons activation
+- [ ] Phase 1: price list, add-on checkout, entitlement checks, 14-day notice for current Invoicing users, billing view
+- [ ] Phase 2: Advanced Commerce / CRM / Advanced Analytics split
+- [ ] Phase 3: Marketing, Documents, Workflow Automation, Cybersecurity
+- [ ] Phase 4: tests, browser checks

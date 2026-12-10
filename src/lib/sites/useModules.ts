@@ -46,3 +46,23 @@ export const useSetModule = (merchantId?: string) => {
     },
   });
 };
+
+export type AddonSub = { module_key: string; status: string; grace_until: string | null; current_period_end: string | null; cancel_at_period_end: boolean };
+
+export const useAddonSubscriptions = (merchantId?: string) => useQuery({
+  queryKey: ["addon-subscriptions", merchantId],
+  enabled: !!merchantId,
+  queryFn: async () => {
+    const { data, error } = await supabase.from("merchant_module_subscriptions")
+      .select("module_key,status,grace_until,current_period_end,cancel_at_period_end").eq("merchant_id", merchantId!);
+    if (error) throw error;
+    return Object.fromEntries((data ?? []).map((r) => [r.module_key, r])) as Record<string, AddonSub>;
+  },
+});
+
+/** Starts Stripe checkout, or cancels/resumes at period end. Access changes only after payment confirmation. */
+export const addonAction = async (action: "checkout" | "cancel" | "resume", module: string) => {
+  const { data, error } = await supabase.functions.invoke("sites-addons", { body: { action, module, returnUrl: window.location.origin } });
+  if (error || data?.error) throw new Error(typeof data?.error === "string" ? data.error : "Couldn't reach billing. Try again.");
+  return data as { url?: string; ok?: boolean };
+};

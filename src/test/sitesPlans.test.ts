@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  SITES_PLANS, allowanceState, countCustomPages, countProducts, mapLegacyPlan, moduleStatus, monthlyTotalCents,
+  SITES_PLANS, allowanceState, countCustomPages, countProducts, mapLegacyPlan, moduleStatus, monthlyTotalCents, MODULE_PRICES, isPaidModule,
 } from "../../supabase/functions/_shared/sitesPlans";
 
 describe("Sites plans", () => {
@@ -26,9 +26,20 @@ describe("Sites plans", () => {
     expect(moduleStatus("pro", "advanced_commerce")).toBe("included");
     expect(monthlyTotalCents("pro", ["advanced_commerce", "advanced_analytics"])).toBe(2900);
   });
-  it("keeps unapproved modules unpurchasable", () => {
-    expect(moduleStatus("free", "marketing")).toBe("coming_soon");
-    expect(monthlyTotalCents("free", ["marketing"])).toBe(0);
+  it("prices add-ons per the Dec 2026 list", () => {
+    const p = (k: string) => MODULE_PRICES.find((m) => m.key === k)?.monthlyPriceCents;
+    expect([p("commerce"), p("food"), p("customers")]).toEqual([0, 0, 0]);
+    expect([p("advanced_commerce"), p("crm"), p("appointments"), p("invoicing"), p("marketing"), p("automation"), p("advanced_analytics"), p("documents"), p("security")])
+      .toEqual([900, 900, 900, 700, 1500, 1900, 700, 900, 1900]);
+  });
+  it("adds paid add-ons to the plan price", () => {
+    expect(moduleStatus("free", "marketing")).toBe("addon");
+    expect(monthlyTotalCents("free", ["marketing", "invoicing"])).toBe(2200);
+    expect(monthlyTotalCents("plus", ["crm", "crm"])).toBe(2400);
+  });
+  it("treats free modules as not paid", () => {
+    expect(isPaidModule("commerce")).toBe(false);
+    expect(isPaidModule("appointments")).toBe(true);
   });
   it("never maps a legacy plan to a pricier one", () => {
     expect(mapLegacyPlan("starter")).toBe("plus");

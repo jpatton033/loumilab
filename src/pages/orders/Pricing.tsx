@@ -8,7 +8,7 @@ import PricingTable from "@/components/orders/PricingTable";
 import { pricingHeading } from "@/data/orders/pricing";
 import { ORDERS_CTA } from "@/data/orders/cta";
 import { trackCtaClick } from "@/lib/tracking";
-import { MODULE_PRICES } from "../../../supabase/functions/_shared/sitesPlans";
+import { MODULE_PRICES, SEPARATELY_PRICED } from "../../../supabase/functions/_shared/sitesPlans";
 
 const FAQ = [
   ["Does Loumilab take a percentage of my sales?", "No. Every plan has 0% Loumilab platform fees — on products, food orders, invoices and every other sale."],
@@ -59,12 +59,18 @@ const OrdersPricing = () => (
 
     <section className="section-container pb-12">
       <h2 className="text-2xl font-semibold sm:text-3xl">Business tools.</h2>
-      <p className="mt-3 max-w-2xl text-muted-foreground">Add only what you need. Paid tools open one at a time as they're ready. Pro includes Advanced Commerce and Advanced Analytics.</p>
+      <p className="mt-3 max-w-2xl text-muted-foreground">Add only what you need. Each add-on is billed monthly and can be turned off anytime. Pro includes Advanced Commerce and Advanced Analytics.</p>
       <div className="mt-6 divide-y divide-border rounded-3xl border border-border bg-card">
         {MODULE_PRICES.map((m) => (
           <div key={m.key} className="flex items-center justify-between p-4 text-sm">
             <span className="font-medium">{m.name}</span>
-            <span className="text-muted-foreground">{m.monthlyPriceCents === 0 ? "Free" : m.forSale ? cents(m.monthlyPriceCents) : "Coming soon"}</span>
+            <span className="text-muted-foreground">{m.monthlyPriceCents === 0 ? "Free" : `${m.key === "security" ? "From " : ""}${cents(m.monthlyPriceCents)}`}</span>
+          </div>
+        ))}
+        {SEPARATELY_PRICED.map((m) => (
+          <div key={m.name} className="flex items-center justify-between p-4 text-sm">
+            <Link to={m.href} className="font-medium hover:underline">{m.name}</Link>
+            <span className="text-muted-foreground">{m.note}</span>
           </div>
         ))}
       </div>
