@@ -34,7 +34,8 @@ import storeBuilder from "@/assets/orders/screens/store-builder.jpg";
 import merchantDash from "@/assets/orders/screens/merchant-dashboard.jpg";
 import market from "@/assets/people/local/market.jpg";
 import scLocal from "@/assets/story/screens/local.jpg";
-import { MarketingSiteScreenshot, type MarketingSiteKey } from "@/components/orders/showcase/MarketingSiteScreenshot";
+import { type MarketingSiteKey } from "@/components/orders/showcase/MarketingSiteScreenshot";
+import { SitesSampleSlideshow } from "@/components/home/SitesSampleSlideshow";
 import { HOME_HIGHLIGHTS, customHref } from "@/data/customSolutions";
 import { trackCustom } from "@/lib/tracking";
 
@@ -112,8 +113,8 @@ const family: { name: string; kind: string; title: string; line: string; tone: s
 ];
 
 const siteExperiences: { name: string; site: MarketingSiteKey; sample: string }[] = [
-  { name: "Online Store", site: "streetwear", sample: "Veridian" }, { name: "Food & Ordering", site: "catering", sample: "Hearth & Grain" },
-  { name: "Business Website", site: "home", sample: "Northline Studio" }, { name: "Creative Website", site: "creative", sample: "Elara Hayes" },
+  { name: "Online Store", site: "streetwear", sample: "Veridian" }, { name: "Creative Website", site: "creative", sample: "Elara Hayes" },
+  { name: "Food & Ordering", site: "catering", sample: "Hearth & Grain" }, { name: "Business Website", site: "home", sample: "Northline Studio" },
 ];
 
 const workflow = ["Find workflows that waste time", "Cut software you don't need", "Improve the systems you have", "Automate repetitive steps", "Use AI only where it pays off", "Reduce AI and API spend"];
@@ -187,17 +188,7 @@ const Index = () => {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-atmo-ivory-muted">Loumilab Sites</p>
           <Statement id="sites-title">Start with a website. Build a business.</Statement>
           <Lede>Create your website, sell your products, showcase your work and connect the business tools you need.</Lede>
-          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {siteExperiences.map((e) => (
-              <li key={e.name}>
-                <Link to="/sites#create" className="group block" aria-label={`See the ${e.name} sample on Loumilab Sites`}>
-                  <div className="overflow-hidden rounded-xl border border-atmo-ivory/12"><MarketingSiteScreenshot site={e.site} /></div>
-                  <p className="mt-3 font-semibold text-atmo-ivory">{e.name}</p>
-                  <p className="text-xs text-atmo-ivory-muted">Sample site: {e.sample}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SitesSampleSlideshow slides={siteExperiences} />
           <div className="mt-12 grid gap-8 border-t border-atmo-ivory/12 pt-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
               <p className="font-hero text-3xl font-bold tracking-tight text-atmo-ivory lg:text-5xl">Modular by design.</p>
