@@ -65,8 +65,8 @@ export const HOW_STEPS = [
 /** Homepage plan summaries. `soon` items are shown as coming soon, never as included. */
 export const HOME_PLAN_FEATURES: Record<string, { t: string; soon?: boolean }[]> = {
   launch: [{ t: "5 custom pages" }, { t: "10 products" }, { t: "Website hosting" }, { t: "Standard themes and Site Studio" }, { t: "Basic Commerce" }, { t: "Food & Ordering" }, { t: "Basic Customer Management" }],
-  starter: [{ t: "100 custom pages" }, { t: "100 products" }, { t: "Everything in Free" }, { t: "Advanced customization" }, { t: "Remove Loumilab branding" }, { t: "Enhanced SEO" }, { t: "Enhanced website analytics" }],
-  business: [{ t: "Unlimited custom pages, within fair-use limits" }, { t: "1,000 products" }, { t: "Everything in Plus" }, { t: "Advanced Commerce" }, { t: "Advanced Analytics" }, { t: "Website version history" }, { t: "Priority support" }],
+  starter: [{ t: "100 custom pages" }, { t: "100 products" }, { t: "Everything in Free" }, { t: "Advanced customization" }, { t: "Enhanced SEO" }, { t: "Enhanced website analytics" }],
+  business: [{ t: "Unlimited custom pages, within fair-use limits" }, { t: "1,000 products" }, { t: "Everything in Plus" }, { t: "Advanced Commerce" }, { t: "Advanced Analytics" }, { t: "Website version history" }, { t: "Remove Loumilab branding" }, { t: "Priority support" }],
 };
 
 export const INDEPENDENCE = [

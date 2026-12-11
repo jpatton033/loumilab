@@ -18,6 +18,8 @@ export interface SiteStoreInfo {
 }
 
 interface Props {
+  /** Show "Powered by Loumilab Sites" under the site (off for Pro). */
+  showBranding?: boolean;
   design: Design;
   store: SiteStoreInfo;
   /** Products block (cart-aware on the live site, sample cards in the editor). */
@@ -328,7 +330,7 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
   }
 };
 
-const SiteRenderer = ({ design, store, renderProducts, selectedId, onSelect, viewport = "desktop", pageSlug = null, pageHref, onNavigate }: Props) => {
+const SiteRenderer = ({ showBranding = false, design, store, renderProducts, selectedId, onSelect, viewport = "desktop", pageSlug = null, pageHref, onNavigate }: Props) => {
   const navPages = siteNav(design);
   const nav: NavInfo = {
     header: [{ label: "Home", slug: null }, ...navPages.header.map((p) => ({ label: p.title, slug: p.slug }))],
@@ -370,6 +372,11 @@ const SiteRenderer = ({ design, store, renderProducts, selectedId, onSelect, vie
           </section>
         );
       })}
+      {showBranding && (
+        <p className="py-4 text-center text-xs opacity-60">
+          <a href="/sites" className="hover:underline">Powered by Loumilab Sites</a>
+        </p>
+      )}
     </div>
   );
 };

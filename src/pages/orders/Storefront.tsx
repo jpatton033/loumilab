@@ -11,6 +11,7 @@ import CartBar from "@/components/orders/CartBar";
 import CheckoutSheet from "@/components/orders/CheckoutSheet";
 import ServiceRequestForm from "@/components/orders/ServiceRequestForm";
 import PublishStoreButton from "@/components/orders/PublishStoreButton";
+import { useHidesBranding } from "@/lib/orders/branding";
 import { useMerchantSetup } from "@/lib/orders/setup";
 import { useCart } from "@/hooks/use-cart";
 import { getStorefront } from "@/data/orders/storefronts";
@@ -116,6 +117,7 @@ const Storefront = () => {
 
 
   const { industry, terms, workflow } = useIndustryExperience(store?.industrySlug);
+  const hidesBranding = useHidesBranding({ merchantId: live?.store.merchant_id });
   /** Service businesses lead with a request → estimate flow, not a cart. */
   const requestLed = !!industry && !industry.is_food && /request|inquiry/i.test(workflow[0] ?? "");
 
@@ -216,12 +218,14 @@ const Storefront = () => {
               ← Found on Loumilab Local
             </Link>
           )}
-          <Link
-            to="/sites"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft size={15} /> Powered by Loumilab Sites
-          </Link>
+          {!hidesBranding && (
+            <Link
+              to="/sites"
+              className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft size={15} /> Powered by Loumilab Sites
+            </Link>
+          )}
 
           {isLive && !isPublic && (
             <div className="mt-6 rounded-2xl border border-border bg-secondary p-4 text-sm">
@@ -296,6 +300,7 @@ const Storefront = () => {
             design={design}
             pageSlug={pageSlug ?? null}
             pageHref={(p) => `/orders/store/${store.slug}${p ? `/${p}` : ""}`}
+            showBranding={!hidesBranding}
             store={{ name: store.name, logoUrl: "logoUrl" in store ? store.logoUrl : null, monogram: store.monogram, hours: store.hours, pickupInfo: store.pickupInfo, location: store.location }}
             renderProducts={({ featured }) => {
               return (

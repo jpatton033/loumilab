@@ -8,11 +8,13 @@ import TipPanel from "@/components/orders/TipPanel";
 import CustomerOrderMessages from "@/components/orders/CustomerOrderMessages";
 import { formatCents, useOrderByToken } from "@/lib/orders/storefront";
 import { syncOrders } from "@/lib/orders/reconcile";
+import { useHidesBranding } from "@/lib/orders/branding";
 
 /** Public order receipt, reachable only with the order's secret token. */
 const Receipt = () => {
   const { token } = useParams<{ token: string }>();
   const { data: order, isLoading, refetch } = useOrderByToken(token);
+  const hidesBranding = useHidesBranding({ orderToken: token });
 
   // A missed Stripe notification used to leave this stuck on "Confirming
   // payment" — ask Stripe directly instead of waiting for the webhook.
@@ -143,9 +145,11 @@ const Receipt = () => {
                 A copy of this receipt was emailed to {order.customer_email}.
               </p>
 
-              <Button asChild variant="outline" className="mt-8 rounded-full">
-                <Link to="/sites">Powered by Loumilab Sites</Link>
-              </Button>
+              {!hidesBranding && (
+                <Button asChild variant="outline" className="mt-8 rounded-full">
+                  <Link to="/sites">Powered by Loumilab Sites</Link>
+                </Button>
+              )}
             </>
           )}
         </div>

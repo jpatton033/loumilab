@@ -8083,6 +8083,10 @@ export type Database = {
         Returns: number
       }
       merchant_fee_progress: { Args: Record<PropertyKey, never>; Returns: Json }
+      merchant_hides_branding: {
+        Args: { _merchant_id: string }
+        Returns: boolean
+      }
       merchant_mark_conversation_read: {
         Args: { _conversation_id: string }
         Returns: undefined
@@ -8137,6 +8141,7 @@ export type Database = {
         }
         Returns: string
       }
+      order_hides_branding: { Args: { _token: string }; Returns: boolean }
       owns_merchant_media_path: {
         Args: { object_name: string }
         Returns: boolean
