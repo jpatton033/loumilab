@@ -6969,6 +6969,104 @@ export type Database = {
           },
         ]
       }
+      spaces_activity: {
+        Row: {
+          actor_id: string | null
+          app_id: string | null
+          created_at: string
+          detail: NonNullable<Json>
+          id: string
+          kind: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          app_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+          kind: string
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          app_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+          kind?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_activity_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spaces_app_transfers: {
+        Row: {
+          app_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          from_workspace_id: string
+          id: string
+          requested_by: string
+          status: string
+          to_workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          from_workspace_id: string
+          id?: string
+          requested_by: string
+          status?: string
+          to_workspace_id: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          from_workspace_id?: string
+          id?: string
+          requested_by?: string
+          status?: string
+          to_workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_app_transfers_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spaces_app_transfers_from_workspace_id_fkey"
+            columns: ["from_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spaces_app_transfers_to_workspace_id_fkey"
+            columns: ["to_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spaces_apps: {
         Row: {
           built_with: string
@@ -6983,6 +7081,8 @@ export type Database = {
           folder: string | null
           id: string
           name: string
+          purge_after: string | null
+          retired_at: string | null
           slug: string
           status: string
           tags: string[]
@@ -7004,6 +7104,8 @@ export type Database = {
           folder?: string | null
           id?: string
           name: string
+          purge_after?: string | null
+          retired_at?: string | null
           slug: string
           status?: string
           tags?: string[]
@@ -7024,6 +7126,8 @@ export type Database = {
           folder?: string | null
           id?: string
           name?: string
+          purge_after?: string | null
+          retired_at?: string | null
           slug?: string
           status?: string
           tags?: string[]
@@ -7329,6 +7433,36 @@ export type Database = {
         }
         Relationships: []
       }
+      spaces_usage_daily: {
+        Row: {
+          app_id: string
+          bytes: number
+          day: string
+          requests: number
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          bytes?: number
+          day: string
+          requests?: number
+        }
+        Update: {
+          app_id?: string
+          bytes?: number
+          day?: string
+          requests?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_usage_daily_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_apps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spaces_verifier_grants: {
         Row: {
           created_at: string
@@ -7351,9 +7485,13 @@ export type Database = {
       spaces_versions: {
         Row: {
           app_id: string
+          approval_decided_at: string | null
+          approval_decided_by: string | null
+          approval_status: string
           classification: Json | null
           created_at: string
           created_by: string | null
+          deps: Json | null
           file_count: number
           has_compiled: boolean
           id: string
@@ -7369,9 +7507,13 @@ export type Database = {
         ComputedFields: never
         Insert: {
           app_id: string
+          approval_decided_at?: string | null
+          approval_decided_by?: string | null
+          approval_status?: string
           classification?: Json | null
           created_at?: string
           created_by?: string | null
+          deps?: Json | null
           file_count?: number
           has_compiled?: boolean
           id?: string
@@ -7386,9 +7528,13 @@ export type Database = {
         }
         Update: {
           app_id?: string
+          approval_decided_at?: string | null
+          approval_decided_by?: string | null
+          approval_status?: string
           classification?: Json | null
           created_at?: string
           created_by?: string | null
+          deps?: Json | null
           file_count?: number
           has_compiled?: boolean
           id?: string
@@ -7418,6 +7564,7 @@ export type Database = {
           kind: string
           name: string
           owner_id: string
+          require_approval: boolean
         }
         ComputedFields: never
         Insert: {
@@ -7426,6 +7573,7 @@ export type Database = {
           kind?: string
           name: string
           owner_id: string
+          require_approval?: boolean
         }
         Update: {
           created_at?: string
@@ -7433,6 +7581,7 @@ export type Database = {
           kind?: string
           name?: string
           owner_id?: string
+          require_approval?: boolean
         }
         Relationships: []
       }
@@ -8321,7 +8470,13 @@ export type Database = {
         Args: { _email: string; _role: string; _ws: string }
         Returns: string
       }
-      spaces_create_workspace: { Args: { _name: string }; Returns: string }
+      spaces_create_workspace:
+        | { Args: { _name: string }; Returns: string }
+        | { Args: { _kind: string; _name: string }; Returns: string }
+      spaces_decide_transfer: {
+        Args: { _accept: boolean; _transfer: string }
+        Returns: undefined
+      }
       spaces_grant_official: {
         Args: {
           _app_id: string
@@ -8342,6 +8497,14 @@ export type Database = {
         }[]
       }
       spaces_rank: { Args: { _role: string }; Returns: number }
+      spaces_release_retired: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      spaces_request_transfer: {
+        Args: { _app: string; _to: string }
+        Returns: string
+      }
       spaces_revoke_official: {
         Args: { _app_id: string; _note: string }
         Returns: undefined

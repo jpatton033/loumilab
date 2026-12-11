@@ -30,8 +30,8 @@ const demos = [
 
 const ecosystem = [
   { name: "Spaces Personal", for: "Individuals, creators and developers", status: "Available in beta", live: true, body: "Deploy static apps, keep them private or share a link, track versions and export everything." },
-  { name: "Spaces Teams", for: "Small businesses and departments", status: "Partly available", live: true, body: "Shared workspaces and member invites work today. Team ownership and shared libraries are in development." },
-  { name: "Spaces Enterprise", for: "Organizations that need oversight", status: "In development", live: false, body: "Planned: organization-wide administration, ownership that outlasts any one employee, approvals and audit trails." },
+  { name: "Spaces Teams", for: "Small businesses and departments", status: "Available in beta", live: true, body: "Team workspaces, invites, four roles, optional deploy approvals, app transfers between workspaces and an activity history work today. Shared libraries are in development." },
+  { name: "Spaces Enterprise", for: "Organizations that need oversight", status: "Partly available", live: true, body: "Organization workspaces own their apps, so tools outlast any one employee. Deploy approvals and an activity history work today. Organization-wide policies and administration are in development." },
   { name: "Spaces Library", for: "Discovery and reuse", status: "In development", live: false, body: "Your private workspace Library exists today. Planned: shared organizational libraries and reusable apps." },
 ];
 
@@ -269,7 +269,7 @@ export default function SpacesHome() {
             </div>
             <div className={`space-y-5 text-lg leading-relaxed lg:col-span-5 lg:col-start-8 ${muted}`}>
               <p>Decentralized innovation. Centralized governance. Our long-term goal is for employees to build freely while organizations keep ownership, security and continuity — so a useful tool doesn't disappear when the person who made it moves on.</p>
-              <p className="text-base">Organization ownership, approvals and policies are in development and not available yet.</p>
+              <p className="text-base">Organization workspaces, deploy approvals and an activity history are available in beta. Organization-wide policies are in development.</p>
             </div>
           </div>
         </section>

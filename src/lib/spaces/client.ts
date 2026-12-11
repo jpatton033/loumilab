@@ -19,7 +19,7 @@ export async function spacesApi<T = Record<string, unknown>>(body: Record<string
   const { data, error } = await supabase.functions.invoke("spaces-api", { body });
   if (error) {
     let msg = error.message;
-    try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) msg = j.error; if (j?.errors) return j as T; } catch { /* keep */ }
+    try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) msg = j.error; if (j?.errors || j?.code === "deps_blocked") return j as T; } catch { /* keep */ }
     throw new Error(msg);
   }
   return data as T;

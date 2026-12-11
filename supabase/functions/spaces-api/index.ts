@@ -4,7 +4,8 @@ import { unzipSync, zipSync, strToU8, strFromU8 } from "npm:fflate@0.8.2";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { signServe } from "../_shared/spacesToken.ts";
 import { agreementBlocks, AGREEMENT_REQUIRED } from "../_shared/spacesAgreement.ts";
-import { syncEdge, recheckEdge, edgeUrl } from "../_shared/spacesEdge.ts";
+import { parsePackages, checkPackages } from "../_shared/spacesVulns.ts";
+import { syncEdge, recheckEdge, edgeUrl, fetchUsage } from "../_shared/spacesEdge.ts";
 import { validateManifest, validateFiles, checkEntryHtml, contentType, LIMITS, SPEC_VERSION, classifyArchive, checkZipEntry, preservable, statusForKind, UNZIP_LIMITS, type Classification } from "../_shared/spacesSpec.ts";
 
 const json = (body: unknown, status = 200) =>
@@ -13,7 +14,11 @@ const BUCKET = "spaces-artifacts";
 const store = () => admin.storage.from(BUCKET);
 
 const Body = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("deploy"), app_id: z.string().uuid(), upload_path: z.string().max(300), mode: z.enum(["publish", "preserve"]).optional(), notes: z.string().max(500).optional() }),
+  z.object({ action: z.literal("deploy"), app_id: z.string().uuid(), upload_path: z.string().max(300), mode: z.enum(["publish", "preserve"]).optional(), notes: z.string().max(500).optional(), accept_risk: z.boolean().optional() }),
+  z.object({ action: z.literal("usage"), app_id: z.string().uuid() }),
+  z.object({ action: z.literal("retire"), app_id: z.string().uuid() }),
+  z.object({ action: z.literal("restore"), app_id: z.string().uuid() }),
+  z.object({ action: z.literal("decide_approval"), app_id: z.string().uuid(), version_id: z.string().uuid(), approve: z.boolean() }),
   z.object({ action: z.literal("rollback"), app_id: z.string().uuid(), version_id: z.string().uuid() }),
   z.object({ action: z.literal("export"), app_id: z.string().uuid() }),
   z.object({ action: z.literal("passport"), app_id: z.string().uuid() }),
@@ -83,11 +88,65 @@ Deno.serve(async (req) => {
     if (!await canView(app.id, user.id)) return json({ error: "Not allowed" }, 403);
     return json(await buildPassport(app.id));
   }
+  if (body.action === "usage") {
+    if (!await canView(app.id, user.id)) return json({ error: "Not allowed" }, 403);
+    let note: string | null = null;
+    if (!app.slug.startsWith("retired-")) {
+      try {
+        const rows = await fetchUsage(app.slug);
+        if (rows.length) await admin.from("spaces_usage_daily").upsert(rows.map((r) => ({ app_id: app.id, ...r })), { onConflict: "app_id,day" });
+      } catch { note = "Latest numbers couldn't be loaded; showing saved totals."; }
+    }
+    const since = new Date(Date.now() - 29 * 86400_000).toISOString().slice(0, 10);
+    const { data } = await admin.from("spaces_usage_daily").select("day,requests,bytes").eq("app_id", app.id).gte("day", since).order("day");
+    return json({ days: data ?? [], note });
+  }
   if (!await canManage(app.id, user.id)) return json({ error: "You don't have permission to manage this app." }, 403);
-
   // Governed hosting actions require the current Spaces agreement once one is published and effective.
-  const governed = body.action === "deploy" || body.action === "rollback" || (body.action === "edge_sync" && app.visibility === "link" && app.status === "active");
+  const governed = body.action === "deploy" || body.action === "rollback" || body.action === "restore" || (body.action === "decide_approval" && body.approve) || (body.action === "edge_sync" && app.visibility === "link" && app.status === "active");
   if (governed && await agreementBlocks(user.id)) return json({ error: AGREEMENT_REQUIRED, code: "agreement_required" }, 403);
+  const { data: rankData } = await admin.rpc("spaces_role_rank", { _ws: app.workspace_id, _uid: user.id });
+  const rank = Number(rankData ?? 0);
+  const { data: wsRow } = await admin.from("spaces_workspaces").select("require_approval").eq("id", app.workspace_id).single();
+  const needsApproval = !!wsRow?.require_approval && rank < 3;
+  const entryOf = async (verId: string) => {
+    const { data: v } = await admin.from("spaces_versions").select("manifest").eq("id", verId).single();
+    return (v?.manifest as { entry?: string } | null)?.entry ?? "index.html";
+  };
+
+  if (body.action === "retire" || body.action === "restore") {
+    if (rank < 3) return json({ error: "Only owners and administrators can retire or restore apps." }, 403);
+    if (body.action === "retire") {
+      if (app.retired_at) return json({ error: "This app is already retired." }, 400);
+      const purge = new Date(Date.now() + 30 * 86400_000).toISOString();
+      await admin.from("spaces_apps").update({ status: "archived", retired_at: new Date().toISOString(), purge_after: purge }).eq("id", app.id);
+      const edge = await syncEdge({ ...app, status: "archived" }, null);
+      await event(app, "retired", { address_held_until: purge, edge: edge.edge_status }, user.id);
+      return json({ ok: true, purge_after: purge });
+    }
+    if (!app.retired_at) return json({ error: "This app isn't retired." }, 400);
+    if (!app.purge_after || new Date(app.purge_after) <= new Date()) return json({ error: "The 30-day restore window has passed. You can still export this app." }, 400);
+    await admin.from("spaces_apps").update({ status: "active", retired_at: null, purge_after: null }).eq("id", app.id);
+    const edge = app.current_version_id ? await syncEdge({ ...app, status: "active" }, app.current_version_id, await entryOf(app.current_version_id)) : { edge_status: "off" };
+    await event(app, "restored", { edge: edge.edge_status }, user.id);
+    return json({ ok: true, edge });
+  }
+
+  if (body.action === "decide_approval") {
+    if (rank < 3) return json({ error: "Only owners and administrators can approve deploys." }, 403);
+    const { data: ver } = await admin.from("spaces_versions").select("id,number,status,approval_status,created_by").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
+    if (!ver || ver.approval_status !== "pending") return json({ error: "That deploy isn't waiting for approval." }, 400);
+    await admin.from("spaces_versions").update({ approval_status: body.approve ? "approved" : "rejected", approval_decided_by: user.id, approval_decided_at: new Date().toISOString() }).eq("id", ver.id);
+    if (!body.approve) { await event(app, "approval_rejected", { number: ver.number }, user.id); return json({ ok: true }); }
+    if (app.retired_at) return json({ error: "Restore the app before approving a deploy." }, 400);
+    await admin.from("spaces_apps").update({ current_version_id: ver.id }).eq("id", app.id);
+    await event(app, "approval_granted", { number: ver.number }, user.id);
+    const edge = await syncEdge(app, ver.id, await entryOf(ver.id));
+    await event(app, "edge_" + edge.edge_status, { number: ver.number, url: edgeUrl(app.slug), log: edge.error ? [edge.error] : undefined }, user.id);
+    return json({ ok: true, edge });
+  }
+  if (app.retired_at && (body.action === "deploy" || body.action === "rollback" || body.action === "edge_sync")) return json({ error: "This app is retired. Restore it first." }, 400);
+
 
   if (body.action === "deploy") {
     if (!body.upload_path.startsWith(`uploads/${app.id}/`) || body.upload_path.includes("..")) return json({ error: "Invalid upload" }, 400);
@@ -117,6 +176,14 @@ Deno.serve(async (req) => {
       return json({ ok: false, errors, warnings, ...extra }, 422);
     };
     if (unzipErrors.length) return await fail([...new Set(unzipErrors)].slice(0, 50), []);
+
+    // Known-vulnerability check (reads package files only; never runs code).
+    const depText = (p: string) => (files[p] && files[p].length < 8 * 1024 * 1024 ? strFromU8(files[p]) : null);
+    const parsed = parsePackages(Object.keys(files), depText);
+    const deps = await checkPackages(parsed.pkgs, parsed.source);
+    if (deps.verdict === "blocked" && !body.accept_risk) {
+      return json({ ok: false, code: "deps_blocked", deps, error: "Critical security issues were found in this app's packages." }, 409);
+    }
 
     const isExport = "passport.json" in files && Object.keys(files).some((p) => p.startsWith("app/"));
     const text = (p: string) => (files[p] && files[p].length < 512 * 1024 ? strFromU8(files[p]) : null);
@@ -154,6 +221,7 @@ Deno.serve(async (req) => {
       app_id: app.id, number, status, kind: cls.kind, has_compiled: false, classification: cls,
       file_count: fv ? fv.kept.length : Object.keys(preserveSet).length, total_bytes: total, manifest,
       validation: { errors, warnings, imported: isExport, reasons: cls.reasons }, created_by: user.id, notes: body.notes,
+      deps, approval_status: publish && needsApproval ? "pending" : "none",
     }).select("id").single();
     if (vErr || !ver) return json({ error: "Could not record version" }, 500);
 
@@ -180,19 +248,24 @@ Deno.serve(async (req) => {
     }
     await admin.from("spaces_versions").update({ has_compiled: publish, source_path }).eq("id", ver.id);
     await store().remove([body.upload_path]);
+    if (publish && needsApproval) {
+      await event(app, "approval_requested", { number, files: fv!.kept.length, deps: deps.verdict }, user.id);
+      return json({ ok: true, published: false, pending_approval: true, status, kind: cls.kind, reasons: cls.reasons, version_id: ver.id, number, warnings, deps });
+    }
     if (publish) {
       await admin.from("spaces_apps").update({ current_version_id: ver.id }).eq("id", app.id);
-      await event(app, isExport ? "imported" : "deployed", { number, files: fv!.kept.length, bytes: total, version: manifest?.version ?? null }, user.id);
+      await event(app, isExport ? "imported" : "deployed", { number, files: fv!.kept.length, bytes: total, version: manifest?.version ?? null, deps: deps.verdict, risk_accepted: deps.verdict === "blocked" || undefined, log: warnings.slice(0, 10) }, user.id);
       const edge = await syncEdge(app, ver.id, (manifest?.entry as string) ?? "index.html");
-      await event(app, "edge_" + edge.edge_status, { number, url: edgeUrl(app.slug) }, user.id);
-      return json({ ok: true, published: true, status, kind: cls.kind, reasons: cls.reasons, version_id: ver.id, number, warnings, edge });
+      await event(app, "edge_" + edge.edge_status, { number, url: edgeUrl(app.slug), log: edge.error ? [edge.error] : undefined }, user.id);
+      return json({ ok: true, published: true, status, kind: cls.kind, reasons: cls.reasons, version_id: ver.id, number, warnings, edge, deps });
     } else await event(app, "preserved", { number, kind: cls.kind, files: Object.keys(preserveSet).length }, user.id);
     return json({ ok: true, published: publish, status, kind: cls.kind, reasons: cls.reasons, version_id: ver.id, number, warnings });
   }
 
   if (body.action === "rollback") {
-    const { data: ver } = await admin.from("spaces_versions").select("id,number,status").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
-    if (!ver || ver.status !== "ready") return json({ error: "That version can't be restored." }, 400);
+    const { data: ver } = await admin.from("spaces_versions").select("id,number,status,approval_status").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
+    if (!ver || ver.status !== "ready" || ver.approval_status === "pending" || ver.approval_status === "rejected") return json({ error: "That version can't be restored." }, 400);
+    if (needsApproval) return json({ error: "This workspace requires approval; ask an owner or administrator to roll back." }, 403);
     await admin.from("spaces_apps").update({ current_version_id: ver.id }).eq("id", app.id);
     await event(app, "rolled_back", { number: ver.number }, user.id);
     const { data: v2 } = await admin.from("spaces_versions").select("manifest").eq("id", ver.id).single();

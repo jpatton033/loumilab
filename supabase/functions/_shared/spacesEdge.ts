@@ -100,3 +100,26 @@ export async function recheckEdge(app: App & { edge_version_id: string | null })
   await admin.from("spaces_apps").update({ edge_status: ok ? "live" : "pending", edge_error: ok ? null : "Still activating.", edge_checked_at: new Date().toISOString() }).eq("id", app.id);
   return { edge_status: ok ? "live" : "pending", url: edgeUrl(app.slug) };
 }
+
+/** Daily visits and bytes for one app address from Cloudflare zone analytics (no IPs or identity). */
+export async function fetchUsage(slug: string, days = 30): Promise<{ day: string; requests: number; bytes: number }[]> {
+  const lk = Deno.env.get("LOVABLE_API_KEY"), ck = Deno.env.get("CLOUDFLARE_API_KEY");
+  if (!lk || !ck) throw new Error("Cloudflare connection missing");
+  const host = `${slug}.${EDGE_SUFFIX}`;
+  const run = async (span: number) => {
+    const since = new Date(Date.now() - (span - 1) * 86400_000).toISOString().slice(0, 10);
+    const query = `query($z:String!,$h:[String!],$d:Date!){viewer{zones(filter:{zoneTag:$z}){httpRequestsAdaptiveGroups(limit:200,filter:{date_geq:$d,requestSource:"eyeball",clientRequestHTTPHost_in:$h}){count sum{edgeResponseBytes} dimensions{date}}}}}`;
+    const r = await fetch(`${CF}/graphql`, { method: "POST", headers: { Authorization: `Bearer ${lk}`, "X-Connection-Api-Key": ck, "Content-Type": "application/json" },
+      body: JSON.stringify({ query, variables: { z: ZONE, h: [host, `${host}:443`], d: since } }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.errors?.length) throw new Error(JSON.stringify(j.errors ?? r.status).slice(0, 200));
+    return (j.data?.viewer?.zones?.[0]?.httpRequestsAdaptiveGroups ?? []) as { count: number; sum: { edgeResponseBytes: number }; dimensions: { date: string } }[];
+  };
+  let rows; try { rows = await run(days); } catch { rows = await run(7); }
+  const by = new Map<string, { day: string; requests: number; bytes: number }>();
+  for (const g of rows) {
+    const d = by.get(g.dimensions.date) ?? { day: g.dimensions.date, requests: 0, bytes: 0 };
+    d.requests += g.count; d.bytes += g.sum.edgeResponseBytes; by.set(d.day, d);
+  }
+  return [...by.values()].sort((a, b) => a.day.localeCompare(b.day));
+}

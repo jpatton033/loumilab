@@ -16,6 +16,7 @@ import { fmtBytes, ROLE_RANK, slugify, spacesApi, useSessionUser, type Role } fr
 import { useDesignation } from "@/lib/spaces/designation";
 import { OfficialBadge } from "@/components/spaces/OfficialBadge";
 import { SpacesAccountLegal, SpacesAgreementPrompt } from "@/components/legal/SpacesLegal";
+import { eventLabel, ActivityFeed, DeployHistory, DepsSummary, IncomingTransfers, LifecyclePanel, ROLE_LABEL, UsagePanel, WorkspaceSettings, type DepReport } from "@/components/spaces/AppOps";
 import { LIMITS, KIND_LABEL, STATUS_LABEL, type ArchiveKind, type VersionStatus } from "@/lib/spaces/spec";
 
 type App = Tables<"spaces_apps">;
@@ -72,8 +73,8 @@ export default function SpacesDashboard() {
         {!ws.current ? <CreateWorkspace onDone={async (id) => { ws.setCurrent(id); await ws.reload(); }} first /> : (
           <Routes>
             <Route index element={<Library ws={ws.current} uid={user.id} />} />
-            <Route path="workspace" element={<Members ws={ws.current} uid={user.id} onNew={async (id) => { ws.setCurrent(id); await ws.reload(); }} />} />
-            <Route path="apps/:id" element={<AppDetail ws={ws.current} />} />
+            <Route path="workspace" element={<Members ws={ws.current} uid={user.id} onChanged={ws.reload} onNew={async (id) => { ws.setCurrent(id); await ws.reload(); }} />} />
+            <Route path="apps/:id" element={<AppDetail ws={ws.current} workspaces={ws.list} />} />
             <Route path="account" element={<SpacesAccountLegal />} />
           </Routes>
         )}
@@ -84,15 +85,16 @@ export default function SpacesDashboard() {
 
 function CreateWorkspace({ onDone, first }: { onDone: (id: string) => void; first?: boolean }) {
   const [name, setName] = useState("");
+  const [kind, setKind] = useState(first ? "personal" : "team");
   const go = async () => {
-    const { data, error } = await supabase.rpc("spaces_create_workspace", { _name: name || "My workspace" });
+    const { data, error } = await supabase.rpc("spaces_create_workspace", { _name: name || "My workspace", _kind: kind });
     if (error) return toast.error(error.message);
     onDone(data as string);
   };
   return (
     <div className={first ? "mx-auto max-w-lg py-16 text-center" : ""}>
       {first && <><h1 className="font-hero text-4xl font-semibold text-foreground">Create your first workspace.</h1><p className="mt-3 text-muted-foreground">A workspace holds your apps and the people who work on them.</p></>}
-      <div className="mt-8 flex gap-2"><Input placeholder="Workspace name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /><Button onClick={go}>Create</Button></div>
+      <div className="mt-8 flex gap-2"><Input placeholder="Workspace name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /><select aria-label="Workspace type" className={sel} value={kind} onChange={(e) => setKind(e.target.value)}><option value="personal">Personal</option><option value="team">Team</option><option value="organization">Organization</option></select><Button onClick={go}>Create</Button></div>
     </div>
   );
 }
@@ -125,7 +127,7 @@ function Library({ ws, uid }: { ws: Ws; uid: string }) {
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Library · {ws.kind === "personal" ? "Personal" : ws.kind === "team" ? "Team" : "Organization"} workspace · {ws.role}</p><h1 className="mt-2 font-hero text-4xl font-semibold text-foreground">{ws.name}.</h1></div>
+        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Library · {ws.kind === "personal" ? "Personal" : ws.kind === "team" ? "Team" : "Organization"} workspace · {ROLE_LABEL[ws.role] ?? ws.role}</p><h1 className="mt-2 font-hero text-4xl font-semibold text-foreground">{ws.name}.</h1></div>
         {canCreate && <Button onClick={() => setOpen(true)}>New app</Button>}
       </div>
       <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm">
@@ -187,9 +189,8 @@ function NewApp({ ws, uid, open, onOpenChange }: { ws: Ws; uid: string; open: bo
 
 /* ---------------- App detail ---------------- */
 type Ev = Tables<"spaces_passport_events">;
-const EV: Record<string, string> = { created: "Created", deployed: "Deployed", deploy_failed: "Deploy failed", rolled_back: "Rolled back", exported: "Exported", imported: "Imported", updated: "Updated", preserved: "Preserved" };
 
-function AppDetail({ ws }: { ws: Ws }) {
+function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
   const { id = "" } = useParams();
   const nav = useNavigate();
   const [app, setApp] = useState<App | null | undefined>(undefined);
@@ -240,7 +241,7 @@ function AppDetail({ ws }: { ws: Ws }) {
           <div key={k} className="bg-background p-5"><dt className="text-muted-foreground">{k}</dt><dd className="mt-1 font-medium text-foreground">{v}</dd></div>))}
       </dl>
       <Tabs defaultValue={canManage ? "deploy" : "passport"} className="mt-10">
-        <TabsList>{canManage && <TabsTrigger value="deploy">Deploy</TabsTrigger>}<TabsTrigger value="versions">Versions</TabsTrigger><TabsTrigger value="passport">Passport</TabsTrigger><TabsTrigger value="domains">Domains</TabsTrigger>{canManage && <TabsTrigger value="settings">Settings</TabsTrigger>}</TabsList>
+        <TabsList>{canManage && <TabsTrigger value="deploy">Deploy</TabsTrigger>}<TabsTrigger value="versions">Versions</TabsTrigger><TabsTrigger value="history">History</TabsTrigger><TabsTrigger value="usage">Usage</TabsTrigger><TabsTrigger value="passport">Passport</TabsTrigger><TabsTrigger value="domains">Domains</TabsTrigger>{canManage && <TabsTrigger value="settings">Settings</TabsTrigger>}</TabsList>
         {canManage && <TabsContent value="deploy"><Deploy app={app} onDone={load} /></TabsContent>}
         <TabsContent value="versions">
           <ul className="divide-y divide-border rounded-2xl border border-border">
@@ -250,16 +251,24 @@ function AppDetail({ ws }: { ws: Ws }) {
               return (
                 <li key={v.id} className="flex flex-wrap items-center gap-4 p-5 text-sm">
                   <span className="font-medium text-foreground">#{v.number}</span>
-                  <span className={v.status === "failed" ? "text-destructive" : "text-foreground"}>{v.id === app.current_version_id ? "Live" : STATUS_LABEL[v.status as VersionStatus] ?? v.status}</span>
+                  <span className={v.status === "failed" || v.approval_status === "rejected" ? "text-destructive" : "text-foreground"}>{v.id === app.current_version_id ? "Live" : v.approval_status === "pending" ? "Pending approval" : v.approval_status === "rejected" ? "Turned down" : STATUS_LABEL[v.status as VersionStatus] ?? v.status}</span>
                   <span className="text-muted-foreground">{KIND_LABEL[v.kind as ArchiveKind] ?? v.kind} · Compiled files: {v.has_compiled ? "yes" : "no"}{v.source_path ? " · Source kept" : ""}</span>
                   <span className="text-muted-foreground">{v.file_count} files · {fmtBytes(Number(v.total_bytes))} · {new Date(v.created_at).toLocaleString()}</span>
                   {val?.errors?.length ? <span className="w-full text-xs text-destructive">{val.errors.slice(0, 3).join(" · ")}</span> : null}
-                  {canManage && v.status === "ready" && v.id !== app.current_version_id && (
+                  <DepsSummary deps={v.deps as DepReport | null} />
+                  {v.approval_status === "pending" && ROLE_RANK[ws.role] >= 3 && (
+                    <span className="ml-auto flex gap-2">
+                      <Button size="sm" onClick={async () => { try { await spacesApi({ action: "decide_approval", app_id: app.id, version_id: v.id, approve: true }); toast.success(`Version #${v.number} approved and live.`); } catch (e) { toast.error((e as Error).message); } load(); }}>Approve</Button>
+                      <Button size="sm" variant="ghost" onClick={async () => { try { await spacesApi({ action: "decide_approval", app_id: app.id, version_id: v.id, approve: false }); toast("Turned down."); } catch (e) { toast.error((e as Error).message); } load(); }}>Turn down</Button>
+                    </span>)}
+                  {canManage && v.status === "ready" && v.id !== app.current_version_id && v.approval_status !== "pending" && v.approval_status !== "rejected" && !app.retired_at && (
                     <Button size="sm" variant="outline" className="ml-auto" onClick={async () => { try { await spacesApi({ action: "rollback", app_id: app.id, version_id: v.id }); toast.success(`Version #${v.number} is live.`); load(); } catch (e) { toast.error((e as Error).message); } }}>Make live</Button>)}
                 </li>);
             })}
           </ul>
         </TabsContent>
+        <TabsContent value="history"><DeployHistory events={events} /></TabsContent>
+        <TabsContent value="usage"><UsagePanel app={app} /></TabsContent>
         <TabsContent value="passport">
           <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Permanent ID <span className="font-mono text-foreground">{app.id}</span> · created {new Date(app.created_at).toLocaleDateString()}</p><Button variant="outline" size="sm" onClick={passport}>Download passport.json</Button></div>
           <dl className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm sm:grid-cols-2">
@@ -274,12 +283,12 @@ function AppDetail({ ws }: { ws: Ws }) {
           <ol className="mt-6 border-l border-border pl-6">
             {events.map((e) => (
               <li key={e.id} className="relative pb-6"><span className="absolute -left-[29px] top-1.5 h-2 w-2 rounded-full bg-foreground" />
-                <p className="text-sm font-medium text-foreground">{EV[e.kind] ?? e.kind}</p>
+                <p className="text-sm font-medium text-foreground">{eventLabel(e.kind)}</p>
                 <p className="text-xs text-muted-foreground">{new Date(e.created_at).toLocaleString()} {summary(e.detail)}</p></li>))}
           </ol>
         </TabsContent>
         <TabsContent value="domains"><SpacesDomains appId={app.id} slug={app.slug} canManage={canManage} /></TabsContent>
-        {canManage && <TabsContent value="settings"><Settings app={app} ws={ws} onSaved={load} onDeleted={() => nav("/spaces/app")} /></TabsContent>}
+        {canManage && <TabsContent value="settings"><Settings app={app} ws={ws} workspaces={workspaces} onSaved={load} onDeleted={() => nav("/spaces/app")} /></TabsContent>}
       </Tabs>
     </>
   );
@@ -316,17 +325,26 @@ const summary = (d: unknown) => {
 function Deploy({ app, onDone }: { app: App; onDone: () => void }) {
   const [file, setFile] = useState<File | null>(null); const [notes, setNotes] = useState(""); const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"publish" | "preserve">("publish");
-  const [result, setResult] = useState<{ ok?: boolean; published?: boolean; status?: VersionStatus; kind?: ArchiveKind; reasons?: string[]; errors?: string[]; warnings?: string[] } | null>(null);
+  const [result, setResult] = useState<{ ok?: boolean; code?: string; published?: boolean; pending_approval?: boolean; status?: VersionStatus; kind?: ArchiveKind; reasons?: string[]; errors?: string[]; warnings?: string[]; deps?: DepReport } | null>(null);
+  const [blockedPath, setBlockedPath] = useState<string | null>(null);
+  const send = async (path: string, acceptRisk = false) => {
+    setBusy(true);
+    try {
+      const r = await spacesApi<NonNullable<typeof result>>({ action: "deploy", app_id: app.id, upload_path: path, mode, notes: notes || undefined, accept_risk: acceptRisk || undefined });
+      setResult(r);
+      setBlockedPath(r.code === "deps_blocked" ? path : null);
+      if (r.ok) toast.success(r.pending_approval ? "Sent for approval." : r.published ? "Published." : "Saved.");
+    } catch (e) { setResult({ ok: false, errors: [(e as Error).message] }); setBlockedPath(null); }
+    setBusy(false); onDone();
+  };
   const go = async () => {
     if (!file) return;
     if (file.size > LIMITS.maxZipBytes) return toast.error("The ZIP is over 50 MB.");
-    setBusy(true); setResult(null);
+    setBusy(true); setResult(null); setBlockedPath(null);
     const path = `uploads/${app.id}/${crypto.randomUUID()}.zip`;
     const { error } = await supabase.storage.from("spaces-artifacts").upload(path, file, { contentType: "application/zip" });
     if (error) { setBusy(false); return toast.error(error.message); }
-    try { const r = await spacesApi<NonNullable<typeof result>>({ action: "deploy", app_id: app.id, upload_path: path, mode, notes: notes || undefined }); setResult(r); if (r.ok) toast.success(r.published ? "Published." : "Saved."); }
-    catch (e) { setResult({ ok: false, errors: [(e as Error).message] }); }
-    setBusy(false); onDone();
+    await send(path);
   };
   return (
     <div className="max-w-2xl space-y-5">
@@ -340,10 +358,17 @@ function Deploy({ app, onDone }: { app: App; onDone: () => void }) {
       <Button onClick={go} disabled={!file || busy}>{busy ? "Inspecting…" : mode === "publish" ? "Inspect & publish" : "Inspect & preserve"}</Button>
       {result && (
         <div className={`rounded-2xl border p-5 text-sm ${result.ok ? "border-border" : "border-destructive/50"}`}>
-          <p className="font-medium text-foreground">{!result.ok ? "Not saved." : result.published ? "Live." : `${STATUS_LABEL[result.status!] ?? "Saved"}.`}</p>
+          <p className="font-medium text-foreground">{result.code === "deps_blocked" ? "Critical security issues found." : !result.ok ? "Not saved." : result.pending_approval ? "Waiting for approval." : result.published ? "Live." : `${STATUS_LABEL[result.status!] ?? "Saved"}.`}</p>
+          {result.pending_approval && <p className="mt-1 text-muted-foreground">This workspace requires approval. An owner or administrator can approve it on the Versions tab.</p>}
+          {result.deps && <div className="mt-2"><DepsSummary deps={result.deps} /></div>}
+          {blockedPath && (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <p className="text-muted-foreground">Some packages this app uses have critical known vulnerabilities. Update them and upload again, or deploy anyway if you accept the risk.</p>
+              <Button size="sm" variant="destructive" disabled={busy} onClick={() => send(blockedPath, true)}>Deploy anyway</Button>
+            </div>)}
           {result.kind && <p className="mt-1 text-muted-foreground">Detected: {KIND_LABEL[result.kind]}</p>}
           {result.reasons?.map((r) => <p key={r} className="mt-2 text-foreground">{r}</p>)}
-          {result.errors?.map((e) => <p key={e} className="mt-2 text-destructive">{e}</p>)}
+          {result.code !== "deps_blocked" && result.errors?.map((e) => <p key={e} className="mt-2 text-destructive">{e}</p>)}
           {result.warnings?.map((w) => <p key={w} className="mt-2 text-muted-foreground">Note: {w}</p>)}
         </div>
       )}
@@ -351,7 +376,7 @@ function Deploy({ app, onDone }: { app: App; onDone: () => void }) {
   );
 }
 
-function Settings({ app, ws, onSaved, onDeleted }: { app: App; ws: Ws; onSaved: () => void; onDeleted: () => void }) {
+function Settings({ app, ws, workspaces, onSaved, onDeleted }: { app: App; ws: Ws; workspaces: Ws[]; onSaved: () => void; onDeleted: () => void }) {
   const [f, setF] = useState({ name: app.name, description: app.description ?? "", tags: app.tags.join(", "), folder: app.folder ?? "", visibility: app.visibility });
   const [confirm, setConfirm] = useState(""); const [del, setDel] = useState(false);
   const save = async (patch: Partial<App>) => {
@@ -370,8 +395,10 @@ function Settings({ app, ws, onSaved, onDeleted }: { app: App; ws: Ws; onSaved: 
       <label className="block text-sm">Who can open it<select className={`${sel} mt-1 w-full`} value={f.visibility} onChange={(e) => setF({ ...f, visibility: e.target.value })}>{Object.entries(VIS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <Button onClick={() => save({ name: f.name.trim(), description: f.description || null, folder: f.folder.trim() || null, visibility: f.visibility, tags: f.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12) })}>Save</Button>
       <div className="mt-10 space-y-3 border-t border-border pt-8">
-        <Button variant="outline" onClick={() => save({ status: app.status === "active" ? "archived" : "active" })}>{app.status === "active" ? "Archive app" : "Restore app"}</Button>
-        {ROLE_RANK[ws.role] >= 3 && <Button variant="destructive" className="ml-2" onClick={() => setDel(true)}>Delete app</Button>}
+        {ROLE_RANK[ws.role] >= 3 ? <LifecyclePanel app={app} workspaces={workspaces} onDone={onSaved} />
+          : !app.retired_at && <Button variant="outline" onClick={() => save({ status: app.status === "active" ? "archived" : "active" })}>{app.status === "active" ? "Archive app" : "Unarchive app"}</Button>}
+        {ROLE_RANK[ws.role] >= 3 && app.status === "archived" && !app.retired_at && <Button variant="outline" onClick={() => save({ status: "active" })}>Unarchive app</Button>}
+        {ROLE_RANK[ws.role] >= 3 && <Button variant="destructive" onClick={() => setDel(true)}>Delete app permanently</Button>}
       </div>
       <AlertDialog open={del} onOpenChange={setDel}>
         <AlertDialogContent>
@@ -386,7 +413,7 @@ function Settings({ app, ws, onSaved, onDeleted }: { app: App; ws: Ws; onSaved: 
 }
 
 /* ---------------- Members ---------------- */
-function Members({ ws, uid, onNew }: { ws: Ws; uid: string; onNew: (id: string) => void }) {
+function Members({ ws, uid, onNew, onChanged }: { ws: Ws; uid: string; onNew: (id: string) => void; onChanged: () => void }) {
   const [members, setMembers] = useState<Tables<"spaces_members">[]>([]);
   const [email, setEmail] = useState(""); const [role, setRole] = useState("developer"); const [link, setLink] = useState<string | null>(null);
   const admin = ROLE_RANK[ws.role] >= 3;
@@ -400,14 +427,16 @@ function Members({ ws, uid, onNew }: { ws: Ws; uid: string; onNew: (id: string) 
   return (
     <div className="max-w-3xl">
       <h1 className="font-hero text-4xl font-semibold text-foreground">Members.</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Owner: everything, including transfers in. Administrator: manage members, apps and approvals. Contributor: create and deploy apps. Viewer: open apps.</p>
+      <IncomingTransfers wsId={ws.id} isOwner={ws.role === "owner"} onDone={onChanged} />
       <ul className="mt-8 divide-y divide-border rounded-2xl border border-border">
         {members.map((m) => (
           <li key={m.user_id} className="flex flex-wrap items-center gap-3 p-4 text-sm">
             <span className="text-foreground">{m.email ?? "Member"}{m.user_id === uid ? " (you)" : ""}</span>
             {admin && m.role !== "owner" && m.user_id !== uid ? (
               <select aria-label="Role" className={`${sel} ml-auto`} value={m.role} onChange={async (e) => { const { error } = await supabase.from("spaces_members").update({ role: e.target.value }).eq("workspace_id", ws.id).eq("user_id", m.user_id); if (error) toast.error("You can't assign that role."); load(); }}>
-                {(ws.role === "owner" ? ["admin", "developer", "viewer"] : ["developer", "viewer"]).map((r) => <option key={r}>{r}</option>)}
-              </select>) : <span className="ml-auto text-muted-foreground">{m.role}</span>}
+                {(ws.role === "owner" ? ["admin", "developer", "viewer"] : ["developer", "viewer"]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+              </select>) : <span className="ml-auto text-muted-foreground">{ROLE_LABEL[m.role] ?? m.role}</span>}
             {m.role !== "owner" && (admin || m.user_id === uid) && <Button size="sm" variant="ghost" onClick={async () => { if (!window.confirm(m.user_id === uid ? "Leave this workspace?" : "Remove this member?")) return; await supabase.from("spaces_members").delete().eq("workspace_id", ws.id).eq("user_id", m.user_id); load(); }}>{m.user_id === uid ? "Leave" : "Remove"}</Button>}
           </li>))}
       </ul>
@@ -415,11 +444,13 @@ function Members({ ws, uid, onNew }: { ws: Ws; uid: string; onNew: (id: string) 
         <div className="mt-10">
           <h2 className="font-hero text-2xl font-semibold text-foreground">Invite someone.</h2>
           <div className="mt-4 flex flex-wrap gap-2"><Input className="max-w-xs" type="email" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <select aria-label="Invite role" className={sel} value={role} onChange={(e) => setRole(e.target.value)}>{(ws.role === "owner" ? ["admin", "developer", "viewer"] : ["developer", "viewer"]).map((r) => <option key={r}>{r}</option>)}</select>
+            <select aria-label="Invite role" className={sel} value={role} onChange={(e) => setRole(e.target.value)}>{(ws.role === "owner" ? ["admin", "developer", "viewer"] : ["developer", "viewer"]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select>
             <Button onClick={invite} disabled={!email}>Create invite</Button></div>
           {link && <div className="mt-4 rounded-2xl border border-border p-4 text-sm"><p className="text-muted-foreground">Send this link to them. It works once, for that email, for 7 days.</p><div className="mt-2 flex gap-2"><Input readOnly value={link} /><Button variant="outline" onClick={() => { navigator.clipboard.writeText(link); toast.success("Copied."); }}>Copy</Button></div></div>}
         </div>
       )}
+      <WorkspaceSettings ws={ws} onSaved={onChanged} />
+      {admin && <ActivityFeed wsId={ws.id} />}
       <div className="mt-14 border-t border-border pt-8"><h2 className="font-hero text-2xl font-semibold text-foreground">New workspace.</h2><CreateWorkspace onDone={onNew} /></div>
     </div>
   );
