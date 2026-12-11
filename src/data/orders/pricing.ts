@@ -26,9 +26,9 @@ export interface PricingPlan {
 
 export const pricingHeading = {
   eyebrow: "Pricing",
-  title: "Start free. Grow on your terms.",
+  title: "Start free. Explore more.",
   subtitle:
-    "Every plan includes a real website, online payments, pickup and delivery — with 0% Loumilab platform fees. Pay only for the plan and tools you choose.",
+    "Build your website for free, or try everything Plus and Pro offer free for seven days. Save 20% with yearly billing. 0% Loumilab platform fees on every plan.",
   footnote:
     "Loumilab takes no percentage of your sales. Stripe card processing fees still apply and are paid from your Stripe account. Payments securely powered by Stripe.",
 };

@@ -261,7 +261,14 @@ export type SitesEvent =
   | "theme_explored"
   | "module_explored"
   | "plan_selected"
-  | "pricing_viewed";
+  | "pricing_viewed"
+  | "premium_trial_viewed"
+  | "premium_trial_started"
+  | "premium_trial_cancelled"
+  | "billing_frequency_selected"
+  | "monthly_subscription_started"
+  | "annual_subscription_started"
+  | "monthly_to_annual_conversion";
 export const trackSites = (event: SitesEvent, params: Record<string, string | number> = {}) => {
   if (!allowed() || !googleLoaded) return;
   window.dataLayer?.push({ event, ...params });

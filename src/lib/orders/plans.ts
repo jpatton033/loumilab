@@ -130,7 +130,10 @@ export const planPriceLabel = (plan: OrdersPlan, annual: boolean) => {
 export const planPeriodLabel = (plan: OrdersPlan, annual: boolean) => {
   if (plan.monthly_price_cents == null) return "";
   if (plan.monthly_price_cents === 0) return "to start";
-  return annual && plan.annual_billing_active ? "per month, billed annually" : "per month";
+  if (annual && plan.annual_billing_active && plan.annual_price_cents != null) {
+    return `per month, billed ${formatMoneyCents(plan.annual_price_cents)} yearly`;
+  }
+  return "per month";
 };
 
 /** Approximate saving when switching a plan to annual billing. */

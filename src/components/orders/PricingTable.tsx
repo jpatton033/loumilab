@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  */
 const PricingTable = () => {
   const { data: plans = [], isLoading } = usePublicPlans();
-  const [annual, setAnnual] = useState(false);
+  const [annual, setAnnual] = useState(true);
   const annualAvailable = plans.some((p) => p.annual_billing_active && p.annual_price_cents != null);
 
   if (isLoading) {
@@ -40,13 +40,13 @@ const PricingTable = () => {
           {(
             [
               { key: false, label: "Monthly" },
-              { key: true, label: "Annual" },
+              { key: true, label: "Annually — Save 20%" },
             ] as const
           ).map((option) => (
             <button
               key={String(option.key)}
               type="button"
-              onClick={() => setAnnual(option.key)}
+              onClick={() => { setAnnual(option.key); trackSites("billing_frequency_selected", { frequency: option.key ? "year" : "month", from: "pricing_page" }); }}
               aria-pressed={annual === option.key}
               className={cn(
                 "rounded-full px-5 py-2 text-xs font-semibold transition-colors",
@@ -122,12 +122,21 @@ const PlanCard = ({ plan, annual, delay }: { plan: OrdersPlan; annual: boolean; 
         className="mt-7 w-full rounded-full"
       >
         <Link
-          to={plan.cta_href ?? "/sites/get-started"}
+          to={`${plan.cta_href ?? "/sites/get-started"}${(plan.cta_href ?? "/sites/get-started").includes("?") ? "&" : "?"}billing=${annual ? "year" : "month"}`}
           onClick={() => trackSites("plan_selected", { plan: plan.name.toLowerCase(), from: "pricing_page" })}
         >
           {plan.cta_label}
         </Link>
       </Button>
+      {plan.requires_subscription && (
+        <Link
+          to={`/sites/get-started?trial=${plan.slug === "business" ? "pro" : "plus"}&billing=${annual ? "year" : "month"}`}
+          onClick={() => trackSites("premium_trial_viewed", { plan: plan.name.toLowerCase(), from: "pricing_page" })}
+          className="mt-3 text-center text-sm font-semibold text-foreground underline-offset-4 hover:underline"
+        >
+          Try {plan.name} free for 7 days
+        </Link>
+      )}
       {plan.cta_secondary_label && (
         <Link
           to={plan.cta_secondary_href ?? "/contact"}

@@ -26,12 +26,23 @@ const call = async <T>(body: unknown, fn = "orders-billing"): Promise<T> => {
   return payload as T;
 };
 
+export interface SitesTrial {
+  id: string;
+  plan_slug: string;
+  started_at: string;
+  ends_at: string;
+  status: "active" | "cancelled" | "expired" | "converted";
+}
+
+export const startTrial = (plan: "plus" | "pro") => call<{ ok: true; ends_at: string }>({ action: "start_trial", trial_plan: plan });
+export const cancelTrial = () => call<{ ok: true }>({ action: "cancel_trial" });
+
 export const useBillingStatus = (enabled = true) =>
   useQuery({
     queryKey: ["orders", "billing", "status"],
     enabled,
     queryFn: async () =>
-      call<{ subscription: MerchantSubscription | null; merchant: { plan_slug: string } }>({
+      call<{ subscription: MerchantSubscription | null; merchant: { plan_slug: string }; trial: SitesTrial | null }>({
         action: "status",
       }),
   });

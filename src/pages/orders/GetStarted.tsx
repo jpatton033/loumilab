@@ -1,6 +1,6 @@
 import { customerHost, customerHref, customerUrl } from "@/lib/siteAddress";
 import PromoBanner from "@/components/orders/PromoBanner";
-import { track, trackBuilderStarted } from "@/lib/tracking";
+import { track, trackBuilderStarted, trackSites } from "@/lib/tracking";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
@@ -42,7 +42,7 @@ import { Monitor, Smartphone, Eye } from "lucide-react";
 import { SITE_TYPES, findSiteType, orderGroupsForType, siteTypeForIndustry, type SiteTypeId } from "@/lib/orders/siteTypes";
 import { findTemplate } from "@/lib/orders/builder/templates";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { subscribeToPlan } from "@/lib/orders/billing";
+import { startTrial, subscribeToPlan } from "@/lib/orders/billing";
 
 const DRAFT_KEY = "loumilab-orders-onboarding-draft-v2";
 
@@ -235,6 +235,12 @@ const GetStarted = () => {
   // links can point straight at one (?step=5).
   const [params] = useSearchParams();
   const stepParam = params.get("step");
+  const trialParam = params.get("trial");
+  const [billing, setBilling] = useState<"month" | "year">(params.get("billing") === "month" ? "month" : "year");
+  const [trialStarted, setTrialStarted] = useState(false);
+  useEffect(() => {
+    if (trialParam === "plus" || trialParam === "pro") setPlanSlug(trialParam === "pro" ? "business" : "starter");
+  }, [trialParam]);
   const jumped = useRef(false);
   const [resumed, setResumed] = useState(false);
   useEffect(() => {
@@ -896,18 +902,63 @@ const GetStarted = () => {
                     {selectedPlan?.requires_subscription && (
                       <div className="rounded-2xl border border-border p-5 text-sm">
                         <p className="text-muted-foreground">
-                          Your store starts on Launch. {selectedPlan.name} takes effect once you subscribe — you can also
-                          do this later from Payments in your dashboard.
+                          Your site starts on the Free plan, which never expires. Try {selectedPlan.name} free for 7 days
+                          with no card needed, or subscribe now. You can also do this later from Payments in your dashboard.
                         </p>
+                        <div className="mt-3 inline-flex rounded-full border border-border p-1" role="group" aria-label="Billing frequency">
+                          {(["year", "month"] as const).map((b) => (
+                            <button
+                              key={b}
+                              type="button"
+                              aria-pressed={billing === b}
+                              onClick={() => { setBilling(b); trackSites("billing_frequency_selected", { frequency: b, from: "setup" }); }}
+                              className={`rounded-full px-4 py-1.5 text-xs font-semibold ${billing === b ? "bg-foreground text-background" : "text-muted-foreground"}`}
+                            >
+                              {b === "year" ? "Yearly — save 20%" : "Monthly"}
+                            </button>
+                          ))}
+                        </div>
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          {billing === "year" && selectedPlan.annual_price_cents
+                            ? `$${(selectedPlan.annual_price_cents / 100).toFixed(2).replace(/\.00$/, "")} billed once a year (about $${(selectedPlan.annual_price_cents / 1200).toFixed(2).replace(/\.00$/, "")}/month).`
+                            : `$${((selectedPlan.monthly_price_cents ?? 0) / 100).toFixed(0)} billed every month.`}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="min-h-11 sm:min-h-0"
+                            disabled={subscribing || !signedIn || trialStarted}
+                            onClick={async () => {
+                              setSubscribing(true);
+                              try {
+                                await persist(false);
+                                const r = await startTrial(selectedPlan.slug === "business" ? "pro" : "plus");
+                                setTrialStarted(true);
+                                trackSites("premium_trial_started", { plan: selectedPlan.name.toLowerCase(), from: "setup" });
+                                toast.success(`Your ${selectedPlan.name} trial has started`, {
+                                  description: `It ends on ${new Date(r.ends_at).toLocaleDateString()}. No charge unless you choose a plan.`,
+                                });
+                              } catch (error) {
+                                toast.error("Couldn't start the trial", {
+                                  description: error instanceof Error ? error.message : "Please try again in a moment.",
+                                });
+                              }
+                              setSubscribing(false);
+                            }}
+                          >
+                            {trialStarted ? "Trial started" : `Try ${selectedPlan.name} free for 7 days`}
+                          </Button>
                         <Button
                           type="button"
-                          className="mt-3 min-h-11 sm:min-h-0"
+                          className="min-h-11 sm:min-h-0"
                           disabled={subscribing || !signedIn}
                           onClick={async () => {
                             setSubscribing(true);
                             try {
                               await persist(false);
-                              const { url } = await subscribeToPlan(selectedPlan.slug, "month");
+                              const { url } = await subscribeToPlan(selectedPlan.slug, billing);
+                              trackSites(billing === "year" ? "annual_subscription_started" : "monthly_subscription_started", { plan: selectedPlan.name.toLowerCase(), from: "setup" });
                               window.location.href = url;
                             } catch (error) {
                               toast.error("Couldn't open checkout", {
@@ -920,6 +971,7 @@ const GetStarted = () => {
                           {subscribing && <Loader2 className="h-4 w-4 animate-spin" />}
                           Subscribe to {selectedPlan.name}
                         </Button>
+                        </div>
                       </div>
                     )}
                   </div>

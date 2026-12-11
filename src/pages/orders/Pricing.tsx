@@ -16,6 +16,9 @@ const FAQ = [
   ["Do tips go to me?", "Yes. Tips belong entirely to you, subject to Stripe's processing fees."],
   ["Do product variants count as separate products?", "No. A shirt in five sizes and three colors counts as one product."],
   ["Do cart, checkout and product pages count toward my page limit?", "No. Only pages you create yourself count."],
+  ["Does the Free plan expire?", "No. Free means free: no expiry date and no card needed."],
+  ["How do the 7-day trials work?", "Try Plus or Pro free for seven days with no card. You're never charged unless you choose a paid plan. If you don't, you return to Free and nothing is deleted. Each business gets one trial."],
+  ["How much does yearly billing save?", "20%. Plus is $144 a year (about $12 a month, saving $36) and Pro is $278.40 a year (about $23.20 a month, saving $69.60), paid upfront for 12 months. Add-ons are billed separately and aren't discounted."],
   ["What if I go over my plan's limit?", "Nothing is deleted and your site stays online. You just can't add more until you upgrade or remove some."],
 ] as const;
 
@@ -25,7 +28,7 @@ const OrdersPricing = () => (
   <Layout>
     <SEOHead
       title="Pricing | Loumilab Sites"
-      description="Loumilab Sites: Free, Plus $15/month and Pro $29/month — with 0% Loumilab platform fees on every plan."
+      description="Loumilab Sites: Free forever, Plus $15/month and Pro $29/month, 20% off yearly, and a 7-day free trial of Plus or Pro. 0% Loumilab platform fees."
       breadcrumbs={[{ name: "Home", path: "/" }, { name: "Loumilab Sites", path: "/sites" }, { name: "Pricing", path: "/sites/pricing" }]}
       path="/sites/pricing"
       jsonLd={{
@@ -49,7 +52,7 @@ const OrdersPricing = () => (
           ["Payment processing", "Charged by Stripe, paid from your Stripe account."],
           ["Delivery and service charges", "Set by you, kept by you."],
           ["Taxes and tips", "Collected for you. Tips are yours."],
-          ["Subscription", "Free, $15 or $29 per month."],
+          ["Subscription", "Free, $15 or $29 per month, or 20% less billed yearly. Try Plus or Pro free for 7 days."],
           ["Business tools", "Optional. Many are free; paid tools are billed monthly and can be cancelled anytime."],
         ].map(([t, b]) => (
           <li key={t} className="rounded-3xl border border-border bg-card p-5"><p className="font-semibold">{t}</p><p className="mt-1 text-sm text-muted-foreground">{b}</p></li>

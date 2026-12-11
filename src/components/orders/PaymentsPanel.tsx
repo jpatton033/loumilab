@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ChevronDown, ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  cancelTrial,
+  startTrial,
   openBillingPortal,
   subscribeToPlan,
   useBillingStatus,
@@ -13,6 +15,8 @@ import { useMerchantOrders } from "@/lib/orders/store-admin";
 import { formatCents } from "@/lib/orders/storefront";
 import { usePublicPlans } from "@/lib/orders/plans";
 import { toast } from "sonner";
+import { trackSites } from "@/lib/tracking";
+import { useQueryClient } from "@tanstack/react-query";
 
 /** One line of an order's money breakdown. */
 const Row = ({ label, value, strong }: { label: string; value: string; strong?: boolean }) => (
@@ -82,6 +86,25 @@ const PaymentsPanel = ({ merchantId, planSlug }: Props) => {
   const [expanded, setExpanded] = useState<string | null>(null);
   const { data: plans } = usePublicPlans();
   const [busy, setBusy] = useState<string | null>(null);
+  const [interval, setBillingInterval] = useState<"month" | "year">("year");
+  const qc = useQueryClient();
+  const trial = billing?.trial ?? null;
+  const trialActive = trial?.status === "active" && new Date(trial.ends_at) > new Date();
+  const trialName = trial ? (trial.plan_slug === "business" ? "Pro" : "Plus") : "";
+  const daysLeft = trial ? Math.max(0, Math.ceil((new Date(trial.ends_at).getTime() - Date.now()) / 86400000)) : 0;
+  const paid = !!billing?.subscription && ["active", "trialing", "past_due"].includes(billing.subscription.status);
+  const canTrial = !trial && !paid;
+  const runTrial = async (label: string, fn: () => Promise<unknown>, ok: string) => {
+    setBusy(label);
+    try {
+      await fn();
+      toast.success(ok);
+      await qc.invalidateQueries({ queryKey: ["orders", "billing", "status"] });
+    } catch (err) {
+      toast.error("That didn't work", { description: err instanceof Error ? err.message : "Please try again." });
+    }
+    setBusy(null);
+  };
 
   const go = async (label: string, run: () => Promise<{ url: string }>) => {
     setBusy(label);
@@ -334,7 +357,7 @@ const PaymentsPanel = ({ merchantId, planSlug }: Props) => {
       <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8">
         <p className="font-display font-semibold">Loumilab plan</p>
         <p className="mt-2 text-sm text-muted-foreground">
-          {currentPlan?.name ?? "Starter"}
+          {currentPlan?.name ?? "Free"}
           {billing?.subscription
             ? ` · ${billing.subscription.status}${
                 billing.subscription.current_period_end
@@ -345,7 +368,67 @@ const PaymentsPanel = ({ merchantId, planSlug }: Props) => {
           {currentPlan?.fee_label ? ` · ${currentPlan.fee_label}` : ""}
         </p>
 
+        {trialActive && (
+          <div className="mt-5 rounded-2xl border border-border bg-background p-5 text-sm">
+            <p className="font-display text-base font-semibold">You're exploring Sites {trialName}.</p>
+            <p className="mt-1 text-muted-foreground">
+              {daysLeft} day{daysLeft === 1 ? "" : "s"} left · ends {new Date(trial!.ends_at).toLocaleDateString()}. No subscription
+              charge during your trial. {paid
+                ? `Your chosen plan starts on ${new Date(trial!.ends_at).toLocaleDateString()}.`
+                : "When it ends you return to Free unless you choose a plan below. Nothing is deleted."}
+            </p>
+            {!paid && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-2 rounded-full px-0"
+                disabled={busy !== null}
+                onClick={() => runTrial("cancel", async () => { await cancelTrial(); trackSites("premium_trial_cancelled", { plan: trialName.toLowerCase() }); }, "Trial cancelled. You're on the Free plan.")}
+              >
+                Cancel trial
+              </Button>
+            )}
+          </div>
+        )}
+
+        <div className="mt-5 inline-flex rounded-full border border-border p-1" role="group" aria-label="Billing frequency">
+          {(["year", "month"] as const).map((b) => (
+            <button
+              key={b}
+              type="button"
+              aria-pressed={interval === b}
+              onClick={() => { setBillingInterval(b); trackSites("billing_frequency_selected", { frequency: b, from: "dashboard" }); }}
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold ${interval === b ? "bg-foreground text-background" : "text-muted-foreground"}`}
+            >
+              {b === "year" ? "Yearly — save 20%" : "Monthly"}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {interval === "year"
+            ? "Plus $144 a year (saves $36) · Pro $278.40 a year (saves $69.60), paid upfront for 12 months."
+            : "Plus $15 a month · Pro $29 a month."}
+          {trialActive && " Billing starts only when your trial ends; you'll confirm the amount and date in checkout."}
+          {" "}Add-ons are billed separately.
+        </p>
+
         <div className="mt-5 flex flex-wrap gap-3">
+          {canTrial && (plans ?? [])
+            .filter((p) => p.requires_subscription && (p.slug === "starter" || p.slug === "business"))
+            .map((p) => (
+              <Button
+                key={`trial-${p.slug}`}
+                variant="outline"
+                className="rounded-full"
+                disabled={busy !== null}
+                onClick={() => runTrial(`trial-${p.slug}`, async () => {
+                  await startTrial(p.slug === "business" ? "pro" : "plus");
+                  trackSites("premium_trial_started", { plan: p.name.toLowerCase(), from: "dashboard" });
+                }, `Your ${p.name} trial has started.`)}
+              >
+                Try {p.name} free for 7 days
+              </Button>
+            ))}
           {(plans ?? [])
             .filter((p) => p.requires_subscription && p.slug !== billing?.subscription?.plan_slug)
             .map((p) => (
@@ -354,9 +437,12 @@ const PaymentsPanel = ({ merchantId, planSlug }: Props) => {
                 variant="outline"
                 className="rounded-full"
                 disabled={busy !== null}
-                onClick={() => go(p.slug, () => subscribeToPlan(p.slug, "month"))}
+                onClick={() => go(p.slug, () => {
+                  trackSites(interval === "year" ? "annual_subscription_started" : "monthly_subscription_started", { plan: p.name.toLowerCase(), from: "dashboard" });
+                  return subscribeToPlan(p.slug, interval);
+                })}
               >
-                {busy === p.slug ? <Loader2 className="animate-spin" size={15} /> : `Upgrade to ${p.name}`}
+                {busy === p.slug ? <Loader2 className="animate-spin" size={15} /> : trialActive ? `Choose ${p.name} ${interval === "year" ? "yearly" : "monthly"}` : `Upgrade to ${p.name} ${interval === "year" ? "yearly" : "monthly"}`}
               </Button>
             ))}
 

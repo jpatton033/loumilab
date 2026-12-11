@@ -6918,6 +6918,57 @@ export type Database = {
           },
         ]
       }
+      sites_trials: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          ends_at: string
+          extended_by: string | null
+          extension_reason: string | null
+          id: string
+          merchant_id: string
+          owner_id: string
+          plan_slug: string
+          started_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          ends_at: string
+          extended_by?: string | null
+          extension_reason?: string | null
+          id?: string
+          merchant_id: string
+          owner_id: string
+          plan_slug: string
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          ends_at?: string
+          extended_by?: string | null
+          extension_reason?: string | null
+          id?: string
+          merchant_id?: string
+          owner_id?: string
+          plan_slug?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sites_trials_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: true
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spaces_apps: {
         Row: {
           built_with: string
@@ -8196,6 +8247,11 @@ export type Database = {
         Returns: undefined
       }
       sites_expire_addons: { Args: Record<PropertyKey, never>; Returns: number }
+      sites_expire_trials: { Args: Record<PropertyKey, never>; Returns: number }
+      sites_extend_trial: {
+        Args: { _days: number; _reason: string; _trial: string }
+        Returns: undefined
+      }
       sites_module_entitled: {
         Args: { _merchant: string; _module: string }
         Returns: boolean
@@ -8215,6 +8271,7 @@ export type Database = {
         Args: { _enabled: boolean; _merchant: string; _module: string }
         Returns: undefined
       }
+      sites_trial_report: { Args: Record<PropertyKey, never>; Returns: Json }
       spaces_accept_invite: { Args: { _token: string }; Returns: string }
       spaces_admin_projects: {
         Args: Record<PropertyKey, never>

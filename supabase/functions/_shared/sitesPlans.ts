@@ -10,6 +10,8 @@ export interface SitesPlan {
   slug: SitesPlanSlug;
   name: string;
   monthlyPriceCents: number;
+  /** Billed upfront for 12 months: 20% off twelve monthly payments. */
+  annualPriceCents: number;
   platformFeeBps: 0;
   limits: {
     websites: number;
@@ -33,17 +35,17 @@ const FREE_MODULES = ["commerce", "food", "customers", "analytics"];
 
 export const SITES_PLANS: Record<SitesPlanSlug, SitesPlan> = {
   free: {
-    slug: "free", name: "Free", monthlyPriceCents: 0, platformFeeBps: 0,
+    slug: "free", name: "Free", monthlyPriceCents: 0, annualPriceCents: 0, platformFeeBps: 0,
     limits: { websites: 1, customPages: 5, products: 10, mediaBytes: 250 * MB, staffAccounts: 1 },
     removeBranding: false, includedModules: FREE_MODULES,
   },
   plus: {
-    slug: "plus", name: "Plus", monthlyPriceCents: 1500, platformFeeBps: 0,
+    slug: "plus", name: "Plus", monthlyPriceCents: 1500, annualPriceCents: 14400, platformFeeBps: 0,
     limits: { websites: 1, customPages: 100, products: 100, mediaBytes: 2048 * MB, staffAccounts: 2 },
     removeBranding: true, includedModules: FREE_MODULES,
   },
   pro: {
-    slug: "pro", name: "Pro", monthlyPriceCents: 2900, platformFeeBps: 0,
+    slug: "pro", name: "Pro", monthlyPriceCents: 2900, annualPriceCents: 27840, platformFeeBps: 0,
     limits: { websites: 1, customPages: null, products: 1000, mediaBytes: 10240 * MB, staffAccounts: 5 },
     removeBranding: true, includedModules: [...FREE_MODULES, "advanced_commerce", "advanced_analytics"],
   },

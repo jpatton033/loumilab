@@ -3,6 +3,11 @@ import { z } from "npm:zod@3";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { resolveReturnBase, stripe, stripeConfigured, stripeLivemode } from "../_shared/stripe.ts";
 import { ensurePrice, PLAN_STRIPE_COLUMNS, type PlanRow } from "../_shared/plan-prices.ts";
+import { TRIAL_DB_SLUG, trialEligibility, trialEmailSchedule, trialEndsAt } from "../_shared/sitesTrials.ts";
+import { cancelTemplateEmail, sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
+
+const PLAN_NAME: Record<string, string> = { starter: "Plus", business: "Pro" };
+const PAID = ["active", "trialing", "past_due"];
 
 /**
  * Merchant plan subscriptions (Loumilab's own billing, on the platform account).
@@ -12,7 +17,8 @@ import { ensurePrice, PLAN_STRIPE_COLUMNS, type PlanRow } from "../_shared/plan-
  */
 
 const BodySchema = z.object({
-  action: z.enum(["status", "subscribe", "portal"]),
+  action: z.enum(["status", "subscribe", "portal", "start_trial", "cancel_trial"]),
+  trial_plan: z.enum(["plus", "pro"]).optional(),
   plan_slug: z.string().min(1).max(60).optional(),
   interval: z.enum(["month", "year"]).default("month"),
   returnUrl: z.string().url().max(500).optional(),
@@ -35,7 +41,7 @@ Deno.serve(async (req) => {
 
     const parsed = BodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
-    const { action, plan_slug, interval, returnUrl } = parsed.data;
+    const { action, plan_slug, interval, returnUrl, trial_plan } = parsed.data;
 
     const { data: merchant } = await admin
       .from("merchants")
@@ -51,7 +57,72 @@ Deno.serve(async (req) => {
       .eq("merchant_id", merchant.id)
       .maybeSingle();
 
-    if (action === "status") return json({ merchant, subscription: sub ?? null });
+    const { data: trial } = await admin
+      .from("sites_trials")
+      .select("id, plan_slug, started_at, ends_at, status")
+      .eq("merchant_id", merchant.id)
+      .maybeSingle();
+    const activeTrial = trial && trial.status === "active" && new Date(trial.ends_at) > new Date() ? trial : null;
+
+    if (action === "status") return json({ merchant, subscription: sub ?? null, trial: trial ?? null });
+
+    if (action === "start_trial") {
+      if (!trial_plan) return json({ error: "Choose Plus or Pro." }, 400);
+      if (!user.email_confirmed_at) return json({ error: "Please confirm your email address before starting a trial." }, 403);
+      const { data: allowed } = await admin.rpc("check_and_increment_rate_limit", {
+        _key: `sites-trial:${user.id}`, _max_count: 5, _window_seconds: 3600,
+      });
+      if (allowed === false) return json({ error: "Too many attempts. Please try again later." }, 429);
+      const { data: ownerTrial } = await admin.from("sites_trials").select("id").eq("owner_id", user.id).maybeSingle();
+      const verdict = trialEligibility({
+        businessHasTrial: !!trial,
+        accountHasTrial: !!ownerTrial,
+        hasPaidSubscription: !!sub && PAID.includes(sub.status),
+      });
+      if (!verdict.ok) {
+        return json({ error: verdict.reason === "paid_plan"
+          ? "You already have a paid plan."
+          : "Your business has already used its free trial." }, 409);
+      }
+      const dbSlug = TRIAL_DB_SLUG[trial_plan];
+      const start = new Date();
+      const ends = trialEndsAt(start);
+      const { data: created, error: insErr } = await admin.from("sites_trials").insert({
+        merchant_id: merchant.id, owner_id: user.id, plan_slug: dbSlug,
+        started_at: start.toISOString(), ends_at: ends.toISOString(),
+      }).select("id").single();
+      if (insErr) return json({ error: "Your business has already used its free trial." }, 409);
+      await admin.from("merchants").update({ plan_slug: dbSlug }).eq("id", merchant.id);
+
+      const email = merchant.contact_email ?? user.email;
+      if (email) {
+        const endsOn = ends.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+        for (const e of trialEmailSchedule(start, ends)) {
+          try {
+            await sendTemplateEmail(e.template, email, {
+              templateData: { planName: PLAN_NAME[dbSlug], endsOn },
+              idempotencyKey: `${e.template}-${created.id}`,
+              ...(e.sendAt.getTime() > Date.now() + 60_000 ? { sendAt: e.sendAt } : {}),
+            });
+          } catch (err) {
+            console.error("trial email not scheduled", e.template, err);
+          }
+        }
+      }
+      return json({ ok: true, ends_at: ends.toISOString() });
+    }
+
+    if (action === "cancel_trial") {
+      if (!activeTrial) return json({ error: "There is no active trial." }, 400);
+      await admin.from("sites_trials").update({ status: "cancelled", ended_at: new Date().toISOString() }).eq("id", activeTrial.id);
+      if (!(sub && PAID.includes(sub.status))) {
+        await admin.from("merchants").update({ plan_slug: "launch" }).eq("id", merchant.id);
+      }
+      for (const t of ["sites-trial-discover", "sites-trial-ending", "sites-trial-ended"]) {
+        await cancelTemplateEmail(`${t}-${activeTrial.id}`).catch((err) => console.error("cancel email", err));
+      }
+      return json({ ok: true });
+    }
 
     const base = resolveReturnBase(returnUrl, req.headers.get("origin") ?? "");
     const origin = new URL(base).origin;
@@ -105,7 +176,13 @@ Deno.serve(async (req) => {
       mode: "subscription",
       customer: customerId,
       line_items: [{ price: priceId, quantity: 1 }],
-      subscription_data: { metadata: { merchant_id: merchant.id, plan_slug: plan.slug } },
+      subscription_data: {
+        metadata: { merchant_id: merchant.id, plan_slug: plan.slug, from_trial: activeTrial ? "1" : "0" },
+        // During a free trial billing starts only when the trial ends; the full
+        // paid period (12 months for yearly) starts at that first payment.
+        ...(activeTrial ? { trial_end: Math.floor(new Date(activeTrial.ends_at).getTime() / 1000) } : {}),
+      },
+      ...(activeTrial ? { payment_method_collection: "always" as const } : {}),
       metadata: { merchant_id: merchant.id, plan_slug: plan.slug, kind: "merchant_subscription", interval },
       success_url: `${origin}/orders/dashboard?subscribed=${plan.slug}`,
       cancel_url: `${origin}/orders/dashboard?billing=cancelled`,
