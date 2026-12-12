@@ -44,3 +44,11 @@ describe('actual version differences',()=>{
  it('reports added, removed and changed compiled files',()=>expect(versionChanges({'old.html':{bytes:5,sha256:'a'},'index.html':{bytes:10,sha256:'b'}},{'new.html':{bytes:6,sha256:'c'},'index.html':{bytes:12,sha256:'d'}})).toEqual({available:true,added:['new.html'],removed:['old.html'],changed:['index.html'],bytes_before:15,bytes_after:18}));
  it('does not fabricate differences for legacy versions',()=>expect(versionChanges(null,{}).available).toBe(false));
 });
+
+import {validateManifest} from './spec';
+describe('declared specification metadata',()=>{
+ const base={specVersion:'1.1',name:'Example',version:'1.0.0',type:'static',entry:'index.html'};
+ it('refuses documentation outside the application',()=>expect(validateManifest({...base,documentation:{path:'../private.md'}}).ok).toBe(false));
+ it('keeps declared browser capabilities separate from security grants',()=>{const r=validateManifest({...base,permissions:['forms'],resources:{storageMb:5}});expect(r.ok).toBe(true);expect(r.warnings.some(w=>w.includes('not grants'))).toBe(true);});
+ it('refuses unsupported browser privilege declarations',()=>expect(validateManifest({...base,permissions:['read-loumilab-session']}).ok).toBe(false));
+});

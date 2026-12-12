@@ -35,3 +35,6 @@
 
 ## Security and launch policy
 Do not advertise private access or organizational capabilities until fresh cross-tenant and file-level tests pass. No custom ad-hoc API throttling added; the platform has no standard backend rate-limiting primitive. Capacity limits are not a replacement for abuse controls.
+
+## Completed validation, 12 December 2026
+Compiled private and actual public lifecycles passed: update, rollback, retirement, restoration, export, token revocation and confirmed private/public removal. Organization contributor approval/offboarding and workspace Library template copying passed in temporary accounts. 350 tests passed; current build OK. A fresh security/dependency review, normal registration/reset, full permission/storage/admin matrix and controlled capacity/backup checks remain advertising gates. One public custom domain per app is limited by Cloudflare's documented 100-custom-domains-per-zone ceiling, independent of request capacity. Full A–L report is in the user's Files; no paid upgrade or billing activated.

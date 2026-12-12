@@ -1,11 +1,11 @@
-# Spaces development tracker
-- [x] Stage A: code and live-schema audit started; two existing apps have no deployed version. Findings and evidence in docs/spaces-readiness.md.
-- [ ] Stage B: revocable private previews, configuration/docs, lifecycle hardening, routing, version comparison.
-- [ ] Stage C: authorized discovery/Library, organizations and sharing, continuity, demo tools.
-- [ ] Stage D: notifications, platform operations, audit export, metering/recovery.
-- [ ] Stage E: truthful integration/domain/entitlement preparation; no activation or charges.
-- [ ] Stage F: onboarding, accurate website, analytics.
-- [ ] Stage G: rule tests and end-to-end/security checks.
-- [ ] Stage H: readiness report, capacity and remaining actions.
-- [ ] External source execution/GitHub/custom hostname/SSO activation: deferred by current spending restriction; not beta prerequisites for compiled static apps.
-- [ ] Authorized temporary-account testing: accept current Spaces hosting agreement only as the temporary test user; exercise deploy, private review, updates, rollback/export and recovery. Personal acceptance stays untouched.
+# Spaces remaining work
+- [x] Audit and incremental static lifecycle hardening; revocable previews, public configuration, documentation, routing and version comparison.
+- [x] Organization hierarchy, contributor approval/offboarding and workspace Library reuse exercised in temporary accounts.
+- [x] Real public hosting/update/rollback/retire/restore/private-removal and private export/recovery exercised.
+- [x] Guide, demos, eight registered product events and phone checks; 350 tests passed.
+- [x] A–L readiness/capacity report delivered; no new paid service, live GitHub connection or customer billing.
+- [ ] Launch gate: fresh saved-code security/dependency review; normal email registration/reset; full role/storage/admin acceptance and controlled load/backup testing.
+- [ ] Operational policy: Loumilab's advertised limitations/legal approval, cohort cap and incident/backup owner.
+- [ ] Later product work: broader admin resource/account controls, email/category notifications, measured metering and integration/entitlement controls.
+- [ ] Scale gate: hostname architecture before 100 custom domains per zone; request review before 60–70k daily account requests.
+- [ ] Optional external execution, repository providers, customer domains, SSO and billing await explicit activation authorization; not required for compiled static pilot.

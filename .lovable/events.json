@@ -112,6 +112,19 @@
         "type": "object"
       }
     },
+    "project.spaces_template_used": {
+      "event_schema_version": 1,
+      "description": "A publisher-authorized compiled template is successfully saved into a private application.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
     "project.spaces_workspace_created": {
       "event_schema_version": 1,
       "description": "A Spaces workspace is successfully created.",

@@ -2,7 +2,7 @@
  * Spaces App Specification v1 — the single validator shared by the website,
  * the dashboard and the spaces-api deploy function. Pure TS, no imports.
  */
-import { routingErrors, type RoutingRules } from "./spacesRouting.ts";
+import { routingErrors, safeAppPath, type RoutingRules } from "./spacesRouting.ts";
 export const SPEC_VERSION = "1.1";
 export const SUPPORTED_SPEC_VERSIONS = ["1.0", "1.1"];
 export const LIMITS = {
@@ -31,6 +31,9 @@ export interface SpacesManifest {
   dependencies?: { external?: { name: string; url?: string; purpose?: string }[] };
   license?: string;
   repository?: string;
+  documentation?: { path: string };
+  permissions?: ("external-network" | "browser-storage" | "forms" | "downloads")[];
+  resources?: { storageMb?: number };
 }
 export interface Report { ok: boolean; errors: string[]; warnings: string[] }
 
@@ -42,6 +45,10 @@ export function validateManifest(input: unknown): Report & { manifest?: SpacesMa
   if (!isObj(input)) return { ok: false, errors: ["spaces.json must be a JSON object."], warnings };
   const m = { ...input };
   errors.push(...routingErrors(m.routingRules));
+  if(m.documentation!==undefined&&!(isObj(m.documentation)&&str(m.documentation.path,200)&&safeAppPath(m.documentation.path as string)&&!String(m.documentation.path).startsWith("/")))errors.push("documentation.path must name a file inside this application.");
+  if(m.permissions!==undefined&&!(Array.isArray(m.permissions)&&m.permissions.length<=4&&m.permissions.every(p=>["external-network","browser-storage","forms","downloads"].includes(String(p)))))errors.push("permissions must list supported declared browser capabilities.");
+  if(m.resources!==undefined&&!(isObj(m.resources)&&(m.resources.storageMb===undefined||(Number.isFinite(m.resources.storageMb)&&Number(m.resources.storageMb)>0&&Number(m.resources.storageMb)<=150))))errors.push("resources.storageMb must be a positive declared requirement no higher than 150 MB.");
+  if(m.permissions!==undefined||m.resources!==undefined)warnings.push("Declared permissions and resource requirements are documentation, not grants, entitlements or a security assessment. Platform limits and sandbox restrictions still apply.");
   // Official Loumilab status is decided only by Loumilab staff; manifest claims are dropped.
   const claims = ["official", "verified", "officialLoumilab", "loumilabOfficial", "designation", "verification"].filter((k) => k in m);
   for (const k of claims) delete m[k];

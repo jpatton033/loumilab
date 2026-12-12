@@ -21,6 +21,7 @@ import { BuildsPanel, GitHubImport, GitHubCallback } from "@/components/spaces/B
 import { DocumentationPanel, ConfigurationPanel, SharingPanel, NotificationCenter, OrganizationPanel } from "@/components/spaces/Management";
 import SpacesLibrary from "./Library";
 import { VersionCompare } from "@/components/spaces/VersionCompare";
+import { AppIdentity } from "@/components/spaces/AppIdentity";
 import { LIMITS, KIND_LABEL, STATUS_LABEL, type ArchiveKind, type VersionStatus } from "@/lib/spaces/spec";
 
 type App = Tables<"spaces_apps">;
@@ -162,7 +163,7 @@ function Library({ ws, uid }: { ws: Ws; uid: string }) {
             <li key={a.id} className="glow-hover relative rounded-3xl border border-border bg-card p-6">
               <button aria-label={favs.has(a.id) ? "Remove favorite" : "Add favorite"} onClick={() => toggleFav(a.id)} className="absolute right-4 top-4 grid h-10 w-10 place-items-center text-lg text-muted-foreground hover:text-foreground">{favs.has(a.id) ? "★" : "☆"}</button>
               <Link to={`/spaces/app/apps/${a.id}`} className="block">
-                <p className="pr-10 font-hero text-xl font-semibold text-foreground">{a.name}</p>
+                <div className="flex items-center gap-3"><AppIdentity name={a.name} iconUrl={a.icon_url}/><p className="pr-10 font-hero text-xl font-semibold text-foreground">{a.name}</p></div>
                 <p className="mt-1 text-xs text-muted-foreground">{a.current_version_id ? "Live" : "Not deployed"} · {a.visibility}{a.folder ? ` · ${a.folder}` : ""}</p>
                 {a.description && <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{a.description}</p>}
                 {a.tags.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{a.tags.map((t) => <span key={t} className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">{t}</span>)}</div>}
@@ -246,14 +247,14 @@ function AppDetail({ ws: activeWs, workspaces }: { ws: Ws; workspaces: Ws[] }) {
     <>
       <Link to="/spaces/app" className="text-sm text-muted-foreground hover:text-foreground">← Library</Link>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="font-hero text-4xl font-semibold text-foreground">{app.name}.</h1><p className="mt-2 text-sm text-muted-foreground">{app.slug} · {app.built_with} · {app.status}</p><div className="mt-2"><OfficialBadge d={designation} owner={ws.name} /></div></div>
+        <div><div className="flex items-center gap-3"><AppIdentity name={app.name} iconUrl={app.icon_url}/><h1 className="font-hero text-4xl font-semibold text-foreground">{app.name}.</h1></div><p className="mt-2 text-sm text-muted-foreground">{app.slug} · {app.built_with} · {app.status}</p><div className="mt-2"><OfficialBadge d={designation} owner={ws.name} /></div></div>
         <div className="flex flex-wrap gap-2">
           {live && app.status === "active" && <Button asChild><a href={customerHref("space", app.slug)} target="_blank" rel="noreferrer">Open app</a></Button>}
           {canManage && versions.some(v=>v.has_compiled||v.source_path) && <Button variant="outline" onClick={exportZip}>Export</Button>}
         </div>
       </div>
       <EdgePanel app={app} canManage={canManage} onDone={load} />
-      {app.description && <p className="mt-6 max-w-3xl text-muted-foreground">{app.description}</p>}
+      {app.description && <p className="mt-6 max-w-3xl text-muted-foreground">{app.description}</p>}<p className="mt-4 text-sm text-muted-foreground">Owned by {ws.name}. Created {new Date(app.created_at).toLocaleDateString()}. Source: {app.built_with}. Published application specification and retained source status appear in Versions and Builds.</p>
       <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm sm:grid-cols-4">
         {[["Status", live ? "Live" : "Not deployed"], ["Live version", live ? `#${live.number}${(live.manifest as { version?: string } | null)?.version ? ` · ${(live.manifest as { version: string }).version}` : ""}` : "—"], ["Storage", fmtBytes(storage)], ["Last deploy", versions[0] ? new Date(versions[0].created_at).toLocaleString() : "—"]].map(([k, v]) => (
           <div key={k} className="bg-background p-5"><dt className="text-muted-foreground">{k}</dt><dd className="mt-1 font-medium text-foreground">{v}</dd></div>))}
@@ -278,7 +279,7 @@ function AppDetail({ ws: activeWs, workspaces }: { ws: Ws; workspaces: Ws[] }) {
                   <span className="text-muted-foreground">{v.file_count} files · {fmtBytes(Number(v.total_bytes))} · {new Date(v.created_at).toLocaleString()}</span>
                   {val?.errors?.length ? <span className="w-full text-xs text-destructive">{val.errors.slice(0, 3).join(" · ")}</span> : null}
                   <DepsSummary deps={v.deps as DepReport | null} />
-                  {v.notes && <p className="w-full text-muted-foreground">{v.notes}</p>}
+                  <p className="w-full text-xs text-muted-foreground">Author: {v.created_by===app.created_by?"Application creator":"Authorized workspace member"}.</p>{v.notes && <p className="w-full text-muted-foreground">{v.notes}</p>}
                   {canManage && ROLE_RANK[ws.role]>=3 && v.id!==app.current_version_id && !v.retired_at && <Button size="sm" variant="ghost" onClick={async()=>{if(!window.confirm(`Retire version #${v.number}? It can still be exported, but no longer previewed or made live.`))return;try{await spacesApi({action:"retire_version",app_id:app.id,version_id:v.id});toast.success("Version retired.");load();}catch(e){toast.error((e as Error).message);}}}>Retire version</Button>}
                   {canManage && v.status === "ready" && v.has_compiled && !v.retired_at && <Button size="sm" variant="outline" asChild><Link target="_blank" to={`/spaces/a/${app.slug}?preview=${v.id}&app=${app.id}`}>Review version #{v.number}</Link></Button>}
                   {v.approval_status === "pending" && ROLE_RANK[ws.role] >= 3 && (
