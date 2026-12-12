@@ -23,6 +23,8 @@ const SpacesPricing = lazy(() => import("./pages/spaces/Pricing"));
 const SpacesDashboard = lazy(() => import("./pages/spaces/Dashboard"));
 const SpacesRun = lazy(() => import("./pages/spaces/Run"));
 const SpacesInvite = lazy(() => import("./pages/spaces/Invite"));
+const SpacesLibrary = lazy(() => import("./pages/spaces/Library"));
+const SpacesGuide = lazy(() => import("./pages/spaces/Guide"));
 import RequireMerchant from "./components/orders/RequireMerchant";
 const OrdersDashboard = lazy(() => import("./pages/orders/Dashboard"));
 const OrdersWebsiteBuilder = lazy(() => import("./pages/orders/WebsiteBuilder"));
@@ -47,6 +49,7 @@ const AdminMerchantsDirectory = lazy(() => import("./pages/admin/MerchantsDirect
 const AdminPlans = lazy(() => import("./pages/admin/Plans"));
 const AdminPromotions = lazy(() => import("./pages/admin/Promotions"));
 const AdminSpacesOfficial = lazy(() => import("./pages/admin/SpacesOfficial"));
+const AdminSpacesOperations = lazy(() => import("./pages/admin/SpacesOperations"));
 const AdminSitesModules = lazy(() => import("./pages/admin/SitesModules"));
 const SitesModules = lazy(() => import("./pages/sites/Modules"));
 const SitesAddon = lazy(() => import("./pages/sites/Addon"));
@@ -149,6 +152,8 @@ const routes = (<>
           <Route path="/sites" element={<Orders />} />
           <Route path="/spaces" element={<SpacesHome />} />
           <Route path="/spaces/specification" element={<SpacesSpec />} />
+          <Route path="/spaces/library" element={<SpacesLibrary />} />
+          <Route path="/spaces/guide" element={<SpacesGuide />} />
           <Route path="/spaces/pricing" element={<SpacesPricing />} />
           <Route path="/spaces/app/*" element={<SpacesDashboard />} />
           <Route path="/spaces/a/:slug" element={<SpacesRun />} />
@@ -213,6 +218,7 @@ const routes = (<>
           <Route path="/admin/plans" element={<ProtectedRoute><AdminPlans /></ProtectedRoute>} />
           <Route path="/admin/sites-modules" element={<ProtectedRoute><AdminSitesModules /></ProtectedRoute>} />
           <Route path="/admin/spaces-official" element={<ProtectedRoute><AdminSpacesOfficial /></ProtectedRoute>} />
+          <Route path="/admin/spaces-operations" element={<ProtectedRoute><AdminSpacesOperations /></ProtectedRoute>} />
           <Route path="/senti" element={<SentiHome />} />
           <Route path="/senti/lab" element={<SentiLab />} />
           <Route path="/senti/research" element={<SentiResearch />} />

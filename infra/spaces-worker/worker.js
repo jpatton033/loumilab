@@ -1,5 +1,6 @@
 // Loumilab Spaces edge host: serves <slug>.spaces.loumilab.com from R2.
 // R2 layout: live/<slug>.json -> {app, ver}; v/<app>/<ver>/<path> -> file. Control API on control host only.
+import { routeFor, safeAppPath } from "../../supabase/functions/_shared/spacesRouting.ts";
 const CONTROL_HOST = "deploy.spaces.loumilab.com";
 const SUFFIX = ".spaces.loumilab.com";
 const SEC = {
@@ -33,17 +34,25 @@ export default {
     if (!/^[a-z0-9-]{1,60}$/.test(slug)) return new Response("Not found", { status: 404, headers: SEC });
     const ptr = await env.SITES.get(`live/${slug}.json`);
     if (!ptr) return new Response("This Spaces app isn't published.", { status: 404, headers: SEC });
-    const { app, ver, entry = "index.html" } = await ptr.json();
+    const { app, ver, entry = "index.html", routing = "spa", routingRules, publicConfig = {} } = await ptr.json();
     const base = `v/${app}/${ver}/`;
     let path;
     try { path = decodeURIComponent(url.pathname).replace(/^\/+/, ""); } catch { return new Response("Bad path", { status: 400, headers: SEC }); }
     if (path.split("/").includes("..") || path.includes("\0")) return new Response("Bad path", { status: 400, headers: SEC });
+    if (path==="__spaces/config.json") return new Response(req.method==="HEAD"?null:JSON.stringify(publicConfig),{headers:{...SEC,"Content-Type":"application/json","Cache-Control":"no-store"}});
+    const route=routeFor(path,routingRules);
+    if(route.redirect)return new Response(null,{status:route.status,headers:{...SEC,Location:route.redirect,"Cache-Control":"no-store"}});
+    path=route.path;
     if (path === "" || path.endsWith("/")) path += entry === "index.html" || path ? "index.html" : entry;
     let obj = await env.SITES.get(base + path);
     const last = path.split("/").pop();
     const isAsset = /\.[a-z0-9]{1,8}$/i.test(last) && !/\.html?$/i.test(last);
-    if (!obj && !isAsset) obj = (await env.SITES.get(base + path.replace(/\/?$/, "/index.html"))) || (await env.SITES.get(base + entry)); // SPA fallback
-    if (!obj) return new Response("Not found", { status: 404, headers: SEC });
+    if (!obj && !isAsset) obj = await env.SITES.get(base + path.replace(/\/?$/, "/index.html"));
+    if (!obj && !isAsset && routing==="spa") obj = await env.SITES.get(base + entry);
+    if (!obj) {
+      if(routingRules?.notFound&&safeAppPath(routingRules.notFound)){const page=await env.SITES.get(base+routingRules.notFound);if(page)return new Response(req.method==="HEAD"?null:page.body,{status:404,headers:{...SEC,"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache"}});}
+      return new Response("Not found", { status: 404, headers: SEC });
+    }
     const ct = obj.httpMetadata?.contentType || "application/octet-stream";
     const html = ct.startsWith("text/html");
     return new Response(req.method === "HEAD" ? null : obj.body, { headers: {

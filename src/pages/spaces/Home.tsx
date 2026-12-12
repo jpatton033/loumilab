@@ -60,7 +60,8 @@ export default function SpacesHome() {
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-[hsl(var(--spaces-ivory)/0.6)]">Spaces is being developed to simplify how software is deployed, shared, and utilized — from individual applications to collaborative organizational environments.</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                 <Button size="lg" asChild className={btnPrimary}><Link to="/spaces/app">Start free in beta</Link></Button>
-                <Button size="lg" variant="outline" asChild className={btnGhost}><Link to="/spaces/specification">Read the specification</Link></Button>
+                <Button size="lg" variant="outline" asChild className={btnGhost}><Link to="/spaces/guide">Deployment guide</Link></Button>
+                <Button size="lg" variant="outline" asChild className={btnGhost}><Link to="/spaces/library">Try an example</Link></Button>
               </div>
             </div>
           </div>

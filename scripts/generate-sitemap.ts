@@ -31,6 +31,7 @@ const staticEntries: Entry[] = [
   { path: "/sites/pricing", changefreq: "monthly", priority: "0.8" },
   { path: "/spaces", changefreq: "weekly", priority: "0.9" },
   { path: "/spaces/specification", changefreq: "monthly", priority: "0.7" },
+  { path: "/spaces/guide", changefreq: "monthly", priority: "0.7" },
   { path: "/senti", changefreq: "weekly", priority: "0.8" },
   { path: "/senti/lab", changefreq: "monthly", priority: "0.6" },
   { path: "/senti/research", changefreq: "weekly", priority: "0.6" },

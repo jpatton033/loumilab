@@ -1,0 +1,15 @@
+/** Demo calculations are shared with the downloadable static apps and tests. No data persists. */
+export function sellingPrice(cost:number,margin:number):number {
+  if (!Number.isFinite(cost) || cost < 0 || !Number.isFinite(margin) || margin < 0 || margin >= 100) throw new Error("Use a nonnegative cost and a margin from 0 to under 100%.");
+  return cost / (1-margin/100);
+}
+export function expenseTotal(values:number[]):number {
+  if(values.some(v=>!Number.isFinite(v)||v<0))throw new Error("Use nonnegative expense amounts.");
+  return values.reduce((sum,v)=>sum+v,0);
+}
+export const demoTools=[{key:"pricing",name:"Business pricing calculator",description:"Find a selling price from your cost and desired gross margin."},{key:"expenses",name:"Business expense calculator",description:"Add up three categories of business expenses."}] as const;
+export function demoHtml(key:string):string {
+  const pricing=key==="pricing"; const title=pricing?demoTools[0].name:demoTools[1].name;
+  const inputs=pricing?'<label>Cost ($)<input id="cost" type="number" min="0" step="0.01" value="30"></label><label>Gross margin (%)<input id="margin" type="number" min="0" max="99.99" step="0.01" value="40"></label>':'<label>Supplies ($)<input id="a" type="number" min="0" step="0.01" value="10"></label><label>Travel ($)<input id="b" type="number" min="0" step="0.01" value="20"></label><label>Other ($)<input id="c" type="number" min="0" step="0.01" value="30"></label>';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{background:#101010;color:#faf4e8;font:18px system-ui;max-width:600px;margin:48px auto;padding:24px}h1{font-size:34px}label{display:block;margin:18px 0}input{display:block;box-sizing:border-box;width:100%;padding:14px;margin-top:8px;border-radius:10px;font:inherit}button{padding:14px 24px;border-radius:10px;font:inherit;background:#faf4e8;color:#101010}output{display:block;font-size:30px;margin:24px 0}p{line-height:1.6;color:#c9c5bd}</style></head><body><h1>${title}</h1><p>A static Spaces example. Figures stay on this page, are not sent anywhere, and disappear when you reload. This is not financial advice.</p><form>${inputs}<button type="submit">Calculate</button></form><output aria-live="polite"></output><script>const calculate=${pricing?sellingPrice.toString():expenseTotal.toString()};document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();try{const result=${pricing?"calculate(Number(document.getElementById('cost').value),Number(document.getElementById('margin').value))":"calculate(['a','b','c'].map(id=>Number(document.getElementById(id).value)))"};document.querySelector('output').textContent='${pricing?"Selling price":"Total expenses"}: $'+result.toFixed(2)}catch(err){document.querySelector('output').textContent=err.message}})</script></body></html>`;
+}

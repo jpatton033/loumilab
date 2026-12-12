@@ -2,6 +2,7 @@
  * Spaces App Specification v1 — the single validator shared by the website,
  * the dashboard and the spaces-api deploy function. Pure TS, no imports.
  */
+import { routingErrors, type RoutingRules } from "./spacesRouting.ts";
 export const SPEC_VERSION = "1.1";
 export const SUPPORTED_SPEC_VERSIONS = ["1.0", "1.1"];
 export const LIMITS = {
@@ -21,6 +22,7 @@ export interface SpacesManifest {
   entry: string;
   builtWith?: (typeof BUILT_WITH)[number];
   routing?: "hash" | "none" | "spa";
+  routingRules?: RoutingRules;
   build?: { command?: string; output?: string; install?: string; packageManager?: string; framework?: string };
   runtime?: { type: "static"; node?: string };
   source?: { type: "zip" | "github" | "compiled"; repository?: string; branch?: string; root?: string };
@@ -39,6 +41,7 @@ export function validateManifest(input: unknown): Report & { manifest?: SpacesMa
   const errors: string[] = [], warnings: string[] = [];
   if (!isObj(input)) return { ok: false, errors: ["spaces.json must be a JSON object."], warnings };
   const m = { ...input };
+  errors.push(...routingErrors(m.routingRules));
   // Official Loumilab status is decided only by Loumilab staff; manifest claims are dropped.
   const claims = ["official", "verified", "officialLoumilab", "loumilabOfficial", "designation", "verification"].filter((k) => k in m);
   for (const k of claims) delete m[k];

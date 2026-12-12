@@ -6,6 +6,7 @@ import { signServe } from "../_shared/spacesToken.ts";
 import { agreementBlocks, AGREEMENT_REQUIRED } from "../_shared/spacesAgreement.ts";
 import { detectBuild, validateBuildSettings, initialBuildStatus, isSensitive, BUILD_LIMITS, CANCELLABLE } from "../_shared/spacesSource.ts";
 import { parsePackages, checkPackages } from "../_shared/spacesVulns.ts";
+import { requiresReview } from "../_shared/spacesManagement.ts";
 import { syncEdge, recheckEdge, edgeUrl, fetchUsage } from "../_shared/spacesEdge.ts";
 import { validateManifest, validateFiles, checkEntryHtml, contentType, LIMITS, SPEC_VERSION, classifyArchive, checkZipEntry, preservable, statusForKind, UNZIP_LIMITS, type Classification } from "../_shared/spacesSpec.ts";
 
@@ -26,6 +27,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("export"), app_id: z.string().uuid() }),
   z.object({ action: z.literal("passport"), app_id: z.string().uuid() }),
   z.object({ action: z.literal("open"), slug: z.string().max(60) }),
+  z.object({ action: z.literal("preview"), app_id: z.string().uuid(), version_id: z.string().uuid() }),
   z.object({ action: z.literal("edge_sync"), app_id: z.string().uuid() }),
   z.object({ action: z.literal("edge_check"), app_id: z.string().uuid() }),
 ]);
@@ -73,11 +75,12 @@ Deno.serve(async (req) => {
   const user = await requireUser(req);
 
   if (body.action === "open") {
-    const { data: app } = await admin.from("spaces_apps").select("id,name,visibility,status,current_version_id,workspace_id").eq("slug", body.slug).maybeSingle();
+    const { data: app } = await admin.from("spaces_apps").select("id,name,visibility,status,current_version_id,workspace_id,sharing_scope,access_epoch").eq("slug", body.slug).maybeSingle();
+    const { data: suspended } = app ? await admin.from("spaces_suspensions").select("app_id").eq("app_id",app.id).maybeSingle() : { data: null };
     const allowed = app && app.current_version_id && app.status === "active" &&
-      (app.visibility === "link" || (user && await canView(app.id, user.id)));
+      !suspended && ((app.visibility === "link" && app.sharing_scope === "inherit") || (user && await canView(app.id, user.id)));
     if (!allowed) return json({ error: "This app is unavailable or private." }, 404);
-    const token = await signServe({ a: app.id, v: app.current_version_id!, e: Math.floor(Date.now() / 1000) + 3600 });
+    const token = await signServe({ a: app.id, v: app.current_version_id!, e: Math.floor(Date.now() / 1000) + 900, u: user?.id, epoch: app.access_epoch });
     const { data: ver } = await admin.from("spaces_versions").select("manifest").eq("id", app.current_version_id!).single();
     const entry = (ver?.manifest as { entry?: string } | null)?.entry ?? "index.html";
     return json({ name: app.name, base: `${Deno.env.get("SUPABASE_URL")}/functions/v1/spaces-serve/${token}/`, entry });
@@ -105,13 +108,23 @@ Deno.serve(async (req) => {
     return json({ days: data ?? [], note });
   }
   if (!await canManage(app.id, user.id)) return json({ error: "You don't have permission to manage this app." }, 403);
+  const { data: suspension } = await admin.from("spaces_suspensions").select("app_id").eq("app_id",app.id).maybeSingle();
+  if (suspension && body.action !== "export") return json({ error: "This application is suspended. Contact Loumilab." }, 403);
+  if (body.action === "preview") {
+    const { data: v } = await admin.from("spaces_versions").select("id,has_compiled,status,manifest").eq("id",body.version_id).eq("app_id",app.id).maybeSingle();
+    if (!v?.has_compiled || v.status !== "ready" || app.status !== "active") return json({ error: "This version has no usable compiled preview." },400);
+    const token = await signServe({ a:app.id,v:v.id,e:Math.floor(Date.now()/1000)+900,u:user.id,epoch:app.access_epoch,preview:true });
+    return json({ name:app.name,base:`${Deno.env.get("SUPABASE_URL")}/functions/v1/spaces-serve/${token}/`,entry:(v.manifest as { entry?: string } | null)?.entry ?? "index.html" });
+  }
   // Governed hosting actions require the current Spaces agreement once one is published and effective.
   const governed = body.action === "deploy" || body.action === "rollback" || body.action === "restore" || (body.action === "decide_approval" && body.approve) || (body.action === "edge_sync" && app.visibility === "link" && app.status === "active");
   if (governed && await agreementBlocks(user.id)) return json({ error: AGREEMENT_REQUIRED, code: "agreement_required" }, 403);
   const { data: rankData } = await admin.rpc("spaces_role_rank", { _ws: app.workspace_id, _uid: user.id });
   const rank = Number(rankData ?? 0);
-  const { data: wsRow } = await admin.from("spaces_workspaces").select("require_approval").eq("id", app.workspace_id).single();
-  const needsApproval = !!wsRow?.require_approval && rank < 3;
+  const { data: wsRow } = await admin.from("spaces_workspaces").select("require_approval,allow_public,archived_at").eq("id", app.workspace_id).single();
+  if (wsRow?.archived_at && body.action !== "export") return json({ error: "Restore the workspace before changing this app." },400);
+  if (!wsRow?.allow_public && app.visibility === "link" && ["deploy","rollback","edge_sync","decide_approval"].includes(body.action)) return json({ error: "This workspace does not allow public publication." },403);
+  const needsApproval = requiresReview(!!wsRow?.require_approval,app.risk_level,rank);
   const entryOf = async (verId: string) => {
     const { data: v } = await admin.from("spaces_versions").select("manifest").eq("id", verId).single();
     return (v?.manifest as { entry?: string } | null)?.entry ?? "index.html";
@@ -122,8 +135,10 @@ Deno.serve(async (req) => {
     if (body.action === "retire") {
       if (app.retired_at) return json({ error: "This app is already retired." }, 400);
       const purge = new Date(Date.now() + 30 * 86400_000).toISOString();
-      await admin.from("spaces_apps").update({ status: "archived", retired_at: new Date().toISOString(), purge_after: purge }).eq("id", app.id);
       const edge = await syncEdge({ ...app, status: "archived" }, null);
+      if (edge.error) return json({ error: "Retirement stopped because public hosting removal could not be confirmed." },502);
+      const { error } = await admin.from("spaces_apps").update({ status: "archived", retired_at: new Date().toISOString(), purge_after: purge }).eq("id", app.id);
+      if (error) return json({ error: "Could not retire the app." },500);
       await event(app, "retired", { address_held_until: purge, edge: edge.edge_status }, user.id);
       return json({ ok: true, purge_after: purge });
     }
@@ -139,6 +154,7 @@ Deno.serve(async (req) => {
     if (rank < 3) return json({ error: "Only owners and administrators can approve deploys." }, 403);
     const { data: ver } = await admin.from("spaces_versions").select("id,number,status,approval_status,created_by").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
     if (!ver || ver.approval_status !== "pending") return json({ error: "That deploy isn't waiting for approval." }, 400);
+    if (body.approve && (app.retired_at || ver.status !== "ready")) return json({ error: "Restore the app and use a ready version before approving." },400);
     await admin.from("spaces_versions").update({ approval_status: body.approve ? "approved" : "rejected", approval_decided_by: user.id, approval_decided_at: new Date().toISOString() }).eq("id", ver.id);
     if (!body.approve) { await event(app, "approval_rejected", { number: ver.number }, user.id); return json({ ok: true }); }
     if (app.retired_at) return json({ error: "Restore the app before approving a deploy." }, 400);
@@ -228,7 +244,7 @@ Deno.serve(async (req) => {
       validation: { errors, warnings, imported: isExport, reasons: cls.reasons }, created_by: user.id, notes: body.notes,
       deps, approval_status: publish && needsApproval ? "pending" : "none",
     }).select("id").single();
-    if (vErr || !ver) return json({ error: "Could not record version" }, 500);
+    if (vErr || !ver) return json({ error: vErr?.code === "23505" ? "Another upload finished at the same time. Retry this upload; the live application was not changed." : "Could not record version" }, vErr?.code === "23505" ? 409 : 500);
 
     let source_path: string | null = null;
     if (hasSource || !publish) {
@@ -282,12 +298,12 @@ Deno.serve(async (req) => {
     const { data: open } = await admin.from("spaces_builds").select("id").eq("source_version_id", ver.id).in("status", CANCELLABLE).limit(1).maybeSingle();
     if (open) return json({ error: "A build for this version is already open.", build_id: open.id }, 409);
     // No execution provider is approved yet: nothing runs and nothing is reported as built.
-    const provider = Deno.env.get("SPACES_BUILD_PROVIDER") ?? "none";
-    const status = initialBuildStatus(plan, false);
-    const failure = status === "failed" ? plan.issues.join(" ") || "Unsupported project." : status === "awaiting_configuration" ? plan.issues.join(" ") : null;
+    const provider = "none";
+    const status = "failed";
+    const failure = "No build execution service is enabled. Build the app on your computer, then upload the compiled output folder. Nothing has run.";
     const { data: b, error: bErr } = await admin.from("spaces_builds").insert({
       app_id: app.id, workspace_id: app.workspace_id, requested_by: user.id, source_version_id: ver.id, source_kind: /github/i.test(String((ver as Record<string, unknown>).notes ?? "")) ? "github" : "zip",
-      settings: { ...plan, overrides: settings }, provider, status, failure, root_dir: plan.root,
+      settings: { ...plan, overrides: settings }, provider, status, failure, root_dir: plan.root, finished_at: new Date().toISOString(),
       source_bytes: Number(ver.total_bytes), log: [`Detected ${plan.frameworkLabel}.`, ...(status === "awaiting_service" ? ["Automated builds aren't switched on yet, so this build is waiting. Nothing has run."] : [])],
     }).select("id,status").single();
     if (bErr || !b) return json({ error: "Could not record the build." }, 500);
@@ -324,11 +340,15 @@ Deno.serve(async (req) => {
   const prefix = `sites/${app.id}/${ver.id}`;
   const out: Record<string, Uint8Array> = {};
   const walk = async (dir: string): Promise<void> => {
-    const { data } = await store().list(dir, { limit: 1000 });
+    for (let offset=0;;offset+=1000) {
+    const { data, error } = await store().list(dir, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } });
+    if (error) throw new Error("Could not read export files.");
     for (const item of data ?? []) {
       const full = `${dir}/${item.name}`;
       if (item.id === null) await walk(full);
       else { const { data: f } = await store().download(full); if (f) out["app/" + full.slice(prefix.length + 1)] = new Uint8Array(await f.arrayBuffer()); }
+    }
+    if (!data || data.length<1000) break;
     }
   };
   await walk(prefix);

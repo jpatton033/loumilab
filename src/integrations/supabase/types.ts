@@ -6969,6 +6969,42 @@ export type Database = {
           },
         ]
       }
+      spaces_abuse_reports: {
+        Row: {
+          app_id: string
+          created_at: string
+          id: string
+          reason: string
+          reporter_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          created_at?: string
+          id?: string
+          reason: string
+          reporter_id: string
+          status?: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          id?: string
+          reason?: string
+          reporter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_abuse_reports_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_apps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spaces_activity: {
         Row: {
           actor_id: string | null
@@ -7004,6 +7040,69 @@ export type Database = {
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "spaces_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spaces_app_access: {
+        Row: {
+          app_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_app_access_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_apps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spaces_app_config: {
+        Row: {
+          app_id: string
+          description: string
+          environment: string
+          name: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          description?: string
+          environment: string
+          name: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          app_id?: string
+          description?: string
+          environment?: string
+          name?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_app_config_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_apps"
             referencedColumns: ["id"]
           },
         ]
@@ -7069,20 +7168,25 @@ export type Database = {
       }
       spaces_apps: {
         Row: {
+          access_epoch: number
           built_with: string
           created_at: string
           created_by: string
           current_version_id: string | null
           description: string | null
+          documentation: string
           edge_checked_at: string | null
           edge_error: string | null
           edge_status: string
           edge_version_id: string | null
           folder: string | null
+          icon_url: string | null
           id: string
           name: string
           purge_after: string | null
           retired_at: string | null
+          risk_level: number
+          sharing_scope: string
           slug: string
           status: string
           tags: string[]
@@ -7092,20 +7196,25 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          access_epoch?: number
           built_with?: string
           created_at?: string
           created_by: string
           current_version_id?: string | null
           description?: string | null
+          documentation?: string
           edge_checked_at?: string | null
           edge_error?: string | null
           edge_status?: string
           edge_version_id?: string | null
           folder?: string | null
+          icon_url?: string | null
           id?: string
           name: string
           purge_after?: string | null
           retired_at?: string | null
+          risk_level?: number
+          sharing_scope?: string
           slug: string
           status?: string
           tags?: string[]
@@ -7114,20 +7223,25 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          access_epoch?: number
           built_with?: string
           created_at?: string
           created_by?: string
           current_version_id?: string | null
           description?: string | null
+          documentation?: string
           edge_checked_at?: string | null
           edge_error?: string | null
           edge_status?: string
           edge_version_id?: string | null
           folder?: string | null
+          icon_url?: string | null
           id?: string
           name?: string
           purge_after?: string | null
           retired_at?: string | null
+          risk_level?: number
+          sharing_scope?: string
           slug?: string
           status?: string
           tags?: string[]
@@ -7298,6 +7412,42 @@ export type Database = {
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "spaces_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spaces_config_events: {
+        Row: {
+          actor_id: string | null
+          app_id: string
+          created_at: string
+          environment: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          app_id: string
+          created_at?: string
+          environment: string
+          id?: string
+          name: string
+        }
+        Update: {
+          actor_id?: string | null
+          app_id?: string
+          created_at?: string
+          environment?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_config_events_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_apps"
             referencedColumns: ["id"]
           },
         ]
@@ -7480,6 +7630,42 @@ export type Database = {
           },
         ]
       }
+      spaces_library_listings: {
+        Row: {
+          allow_clone: boolean
+          app_id: string
+          category: string
+          published_at: string
+          published_by: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow_clone?: boolean
+          app_id: string
+          category?: string
+          published_at?: string
+          published_by: string
+          tier: string
+        }
+        Update: {
+          allow_clone?: boolean
+          app_id?: string
+          category?: string
+          published_at?: string
+          published_by?: string
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_library_listings_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: true
+            referencedRelation: "spaces_apps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spaces_members: {
         Row: {
           created_at: string
@@ -7509,6 +7695,61 @@ export type Database = {
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "spaces_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spaces_notification_preferences: {
+        Row: {
+          enabled: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          user_id: string
+        }
+        Update: {
+          enabled?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
+      spaces_notifications: {
+        Row: {
+          app_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          message: string
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          message: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          app_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_notifications_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_apps"
             referencedColumns: ["id"]
           },
         ]
@@ -7597,6 +7838,22 @@ export type Database = {
           },
         ]
       }
+      spaces_platform_limits: {
+        Row: {
+          key: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          value: number
+        }
+        Update: {
+          key?: string
+          value?: number
+        }
+        Relationships: []
+      }
       spaces_reserved_name_approvals: {
         Row: {
           approved_by: string
@@ -7618,6 +7875,36 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: []
+      }
+      spaces_suspensions: {
+        Row: {
+          app_id: string
+          created_at: string
+          reason: string
+          suspended_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          created_at?: string
+          reason: string
+          suspended_by: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          reason?: string
+          suspended_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_suspensions_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: true
+            referencedRelation: "spaces_apps"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       spaces_usage_daily: {
         Row: {
@@ -7745,31 +8032,48 @@ export type Database = {
       }
       spaces_workspaces: {
         Row: {
+          allow_public: boolean
+          archived_at: string | null
           created_at: string
           id: string
           kind: string
           name: string
           owner_id: string
+          parent_id: string | null
           require_approval: boolean
         }
         ComputedFields: never
         Insert: {
+          allow_public?: boolean
+          archived_at?: string | null
           created_at?: string
           id?: string
           kind?: string
           name: string
           owner_id: string
+          parent_id?: string | null
           require_approval?: boolean
         }
         Update: {
+          allow_public?: boolean
+          archived_at?: string | null
           created_at?: string
           id?: string
           kind?: string
           name?: string
           owner_id?: string
+          parent_id?: string | null
           require_approval?: boolean
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "spaces_workspaces_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       storefront_design_versions: {
         Row: {
@@ -8663,6 +8967,10 @@ export type Database = {
         Args: { _accept: boolean; _transfer: string }
         Returns: undefined
       }
+      spaces_expire_unavailable_builds: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       spaces_grant_official: {
         Args: {
           _app_id: string
@@ -8674,6 +8982,26 @@ export type Database = {
         Returns: undefined
       }
       spaces_is_super: { Args: { _uid: string }; Returns: boolean }
+      spaces_library_search: {
+        Args: { _query?: string; _tier?: string }
+        Returns: {
+          allow_clone: boolean
+          app_id: string
+          category: string
+          description: string
+          documentation: string
+          icon_url: string
+          name: string
+          published_at: string
+          slug: string
+          tags: string[]
+          version_id: string
+        }[]
+      }
+      spaces_library_visible: {
+        Args: { _app: string; _uid: string }
+        Returns: boolean
+      }
       spaces_list_verifiers: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -8682,6 +9010,8 @@ export type Database = {
           user_id: string
         }[]
       }
+      spaces_offboard: { Args: { _org: string; _user: string }; Returns: Json }
+      spaces_org_overview: { Args: { _org: string }; Returns: Json }
       spaces_rank: { Args: { _role: string }; Returns: number }
       spaces_release_retired: {
         Args: Record<PropertyKey, never>
@@ -8698,6 +9028,10 @@ export type Database = {
       spaces_role_rank: { Args: { _uid: string; _ws: string }; Returns: number }
       spaces_set_verifier: {
         Args: { _allow: boolean; _user_email: string }
+        Returns: undefined
+      }
+      spaces_workspace_archive: {
+        Args: { _archive: boolean; _ws: string }
         Returns: undefined
       }
       storefront_can_publish: {

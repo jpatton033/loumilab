@@ -96,6 +96,7 @@ export const adminNav: AdminNavGroup[] = [
       { title: "Custom Projects", url: "/admin/custom-projects", icon: Wrench },
       { title: "Local Importer", url: "/admin/local-importer", icon: MapPinned },
       { title: "Spaces · Official projects", url: "/admin/spaces-official", icon: BadgeCheck },
+      { title: "Spaces · Operations", url: "/admin/spaces-operations", icon: LayoutDashboard },
       { title: "Spaces · Legal agreements", url: "/admin/spaces-legal", icon: ScrollText },
       { title: "Domains", url: "/admin/domains", icon: Globe },
       { title: "Senti", url: "/admin/senti", icon: FlaskConical },

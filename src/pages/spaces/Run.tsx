@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import SEOHead from "@/components/SEOHead";
 import { spacesApi } from "@/lib/spaces/client";
 
@@ -10,13 +10,15 @@ import { spacesApi } from "@/lib/spaces/client";
  */
 export default function SpacesRun() {
   const { slug = "" } = useParams();
+  const [params] = useSearchParams();
+  const version = params.get("preview"), appId = params.get("app");
   const [doc, setDoc] = useState<string | null>(null);
   const [name, setName] = useState("App");
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
     (async () => {
       try {
-        const r = await spacesApi<{ name: string; base: string; entry: string; error?: string }>({ action: "open", slug });
+        const r = await spacesApi<{ name: string; base: string; entry: string; error?: string }>(version && appId ? { action: "preview", app_id: appId, version_id: version } : { action: "open", slug });
         if (!r.base) throw new Error(r.error ?? "Unavailable");
         setName(r.name);
         const html = await fetch(r.base + r.entry).then((x) => { if (!x.ok) throw new Error("Could not load the app."); return x.text(); });
@@ -24,7 +26,7 @@ export default function SpacesRun() {
         setDoc(/<head[^>]*>/i.test(html) ? html.replace(/<head([^>]*)>/i, `<head$1>${baseTag}`) : baseTag + html);
       } catch (e) { setErr((e as Error).message); }
     })();
-  }, [slug]);
+  }, [slug, version, appId]);
   return (
     <div className="fixed inset-0 flex flex-col bg-background">
       <SEOHead title={`${name} | Loumilab Spaces`} description="An app hosted on Loumilab Spaces." path={`/spaces/a/${slug}`} noindex />

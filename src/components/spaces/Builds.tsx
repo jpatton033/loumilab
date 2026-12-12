@@ -41,7 +41,7 @@ export function BuildsPanel({ appId, versions, canManage }: { appId: string; ver
   const cancel = async (b: Build) => { try { await spacesApi({ action: "cancel_build", app_id: appId, build_id: b.id }); toast("Cancelled."); } catch (e) { toast.error((e as Error).message); } load(); };
   return (
     <div className="space-y-8">
-      <p className="max-w-2xl rounded-2xl border border-border p-4 text-sm text-muted-foreground"><strong className="text-foreground">Automated builds are in development.</strong> Spaces reads your source and works out how to build it, but no build service is switched on yet, so requested builds wait and nothing runs. You can still build on your own computer and upload the output folder.</p>
+      <p className="max-w-2xl rounded-2xl border border-border p-4 text-sm text-muted-foreground"><strong className="text-foreground">Automated builds are unavailable.</strong> Spaces reads your source and works out how to build it, but no build execution service is enabled. A request is recorded as failed immediately, not left in a queue. Nothing runs. Build on your own computer and upload the output folder instead.</p>
       <section>
         <h3 className="text-sm font-medium text-foreground">Source versions</h3>
         <ul className="mt-3 divide-y divide-border rounded-2xl border border-border">

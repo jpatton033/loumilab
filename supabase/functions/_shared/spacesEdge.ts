@@ -1,6 +1,7 @@
 // Real edge hosting for Spaces: Cloudflare Worker "loumilab-spaces" + R2 bucket, apps at <slug>.spaces.loumilab.com.
 import { admin } from "./auth.ts";
 import { contentType } from "./spacesSpec.ts";
+import { routingErrors } from "./spacesRouting.ts";
 
 export const EDGE_SUFFIX = "spaces.loumilab.com";
 const CONTROL = `https://deploy.${EDGE_SUFFIX}/obj/`;
@@ -39,8 +40,12 @@ async function copyVersion(appId: string, verId: string) {
   const prefix = `sites/${appId}/${verId}`;
   const paths: string[] = [];
   const walk = async (dir: string): Promise<void> => {
-    const { data } = await store.list(dir, { limit: 1000 });
+    for (let offset=0;;offset+=1000) {
+    const { data, error } = await store.list(dir, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } });
+    if (error) throw new Error("Could not list deployment artifacts");
     for (const it of data ?? []) { const full = `${dir}/${it.name}`; if (it.id === null) await walk(full); else paths.push(full); }
+    if (!data || data.length<1000) break;
+    }
   };
   await walk(prefix);
   if (!paths.length) throw new Error("No compiled files stored for this version");
@@ -75,7 +80,11 @@ type App = { id: string; slug: string; visibility: string; status: string };
 export async function syncEdge(app: App, verId: string | null, entry = "index.html") {
   const set = (v: Record<string, unknown>) => admin.from("spaces_apps").update({ ...v, edge_checked_at: new Date().toISOString() }).eq("id", app.id);
   if (!verId || app.visibility !== "link" || app.status !== "active") {
-    try { await ctl("DELETE", `live/${app.slug}.json`); } catch { /* not there */ }
+    try { await ctl("DELETE", `live/${app.slug}.json`); }
+    catch {
+      await set({ edge_status: "failed", edge_error: "Public hosting removal could not be confirmed." });
+      return { edge_status: "failed" as const, error: "Public hosting removal could not be confirmed." };
+    }
     await set({ edge_status: "off", edge_version_id: null, edge_error: null });
     return { edge_status: "off" as const };
   }
@@ -83,7 +92,10 @@ export async function syncEdge(app: App, verId: string | null, entry = "index.ht
   try {
     await copyVersion(app.id, verId);
     await ensureHostname(app.slug);
-    await ctl("PUT", `live/${app.slug}.json`, JSON.stringify({ app: app.id, ver: verId, entry }), "application/json");
+    const { data: version } = await admin.from("spaces_versions").select("manifest").eq("id",verId).eq("app_id",app.id).single();
+    const manifest=version?.manifest as { routing?: string; routingRules?: unknown } | null;
+    const { data: config }=await admin.from("spaces_app_config").select("name,value").eq("app_id",app.id).eq("environment","production");
+    await ctl("PUT", `live/${app.slug}.json`, JSON.stringify({ app: app.id, ver: verId, entry, routing:manifest?.routing??"spa", routingRules:routingErrors(manifest?.routingRules).length?undefined:manifest?.routingRules, publicConfig:Object.fromEntries((config??[]).map(c=>[c.name,c.value])) }), "application/json");
     const ok = await verify(app.slug, verId);
     const edge_status = ok ? "live" : "pending";
     await set({ edge_status, edge_version_id: verId, edge_error: ok ? null : "Files are in place; the address is still activating. Check again in a minute." });

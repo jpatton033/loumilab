@@ -435,6 +435,34 @@
       "when": 1797093966667,
       "tag": "0061_spaces_builds_perf",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1797104449746,
+      "tag": "0062_spaces_beta_management_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797104616099,
+      "tag": "0063_spaces_beta_continuity_and_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797105084142,
+      "tag": "0064_spaces_creator_read_after_insert",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797105172724,
+      "tag": "0065_spaces_beta_resource_limits",
+      "breakpoints": true
     }
   ]
 }

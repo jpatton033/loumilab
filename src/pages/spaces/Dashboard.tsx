@@ -18,6 +18,8 @@ import { OfficialBadge } from "@/components/spaces/OfficialBadge";
 import { SpacesAccountLegal, SpacesAgreementPrompt } from "@/components/legal/SpacesLegal";
 import { eventLabel, ActivityFeed, DeployHistory, DepsSummary, IncomingTransfers, LifecyclePanel, ROLE_LABEL, UsagePanel, WorkspaceSettings, type DepReport } from "@/components/spaces/AppOps";
 import { BuildsPanel, GitHubImport, GitHubCallback } from "@/components/spaces/Builds";
+import { DocumentationPanel, ConfigurationPanel, SharingPanel, NotificationCenter, OrganizationPanel } from "@/components/spaces/Management";
+import SpacesLibrary from "./Library";
 import { LIMITS, KIND_LABEL, STATUS_LABEL, type ArchiveKind, type VersionStatus } from "@/lib/spaces/spec";
 
 type App = Tables<"spaces_apps">;
@@ -62,6 +64,8 @@ export default function SpacesDashboard() {
           )}
           <nav className="ml-auto flex items-center gap-1 text-sm">
             <Link className="rounded-md px-3 py-2 text-muted-foreground hover:text-foreground" to="/spaces/app">Library</Link>
+            <Link className="rounded-md px-3 py-2 text-muted-foreground hover:text-foreground" to="/spaces/app/discover">Discover</Link>
+            <Link className="rounded-md px-3 py-2 text-muted-foreground hover:text-foreground" to="/spaces/app/notifications">Notifications</Link>
             {ws.current && <Link className="rounded-md px-3 py-2 text-muted-foreground hover:text-foreground" to="/spaces/app/workspace">Members</Link>}
             <Link className="rounded-md px-3 py-2 text-muted-foreground hover:text-foreground" to="/spaces/specification">Docs</Link>
             <Link className="rounded-md px-3 py-2 text-muted-foreground hover:text-foreground" to="/spaces/app/account">Account</Link>
@@ -77,6 +81,9 @@ export default function SpacesDashboard() {
             <Route path="workspace" element={<Members ws={ws.current} uid={user.id} onChanged={ws.reload} onNew={async (id) => { ws.setCurrent(id); await ws.reload(); }} />} />
             <Route path="apps/:id" element={<AppDetail ws={ws.current} workspaces={ws.list} />} />
             <Route path="github" element={<GitHubCallback />} />
+            <Route path="discover" element={<SpacesLibrary embedded />} />
+            <Route path="notifications" element={<NotificationCenter />} />
+            <Route path="organization" element={<OrganizationPanel ws={ws.current} workspaces={ws.list} onDone={ws.reload} />} />
             <Route path="account" element={<SpacesAccountLegal />} />
           </Routes>
         )}
@@ -242,8 +249,11 @@ function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
         {[["Status", live ? "Live" : "Not deployed"], ["Live version", live ? `#${live.number}${(live.manifest as { version?: string } | null)?.version ? ` · ${(live.manifest as { version: string }).version}` : ""}` : "—"], ["Storage", fmtBytes(storage)], ["Last deploy", versions[0] ? new Date(versions[0].created_at).toLocaleString() : "—"]].map(([k, v]) => (
           <div key={k} className="bg-background p-5"><dt className="text-muted-foreground">{k}</dt><dd className="mt-1 font-medium text-foreground">{v}</dd></div>))}
       </dl>
-      <Tabs defaultValue={canManage ? "deploy" : "passport"} className="mt-10">
-        <TabsList>{canManage && <TabsTrigger value="deploy">Deploy</TabsTrigger>}<TabsTrigger value="versions">Versions</TabsTrigger><TabsTrigger value="builds">Builds</TabsTrigger><TabsTrigger value="history">History</TabsTrigger><TabsTrigger value="usage">Usage</TabsTrigger><TabsTrigger value="passport">Passport</TabsTrigger><TabsTrigger value="domains">Domains</TabsTrigger>{canManage && <TabsTrigger value="settings">Settings</TabsTrigger>}</TabsList>
+      <Tabs defaultValue={canManage ? "deploy" : "documentation"} className="mt-10">
+        <TabsList className="h-auto flex flex-wrap justify-start gap-1">{canManage && <TabsTrigger value="deploy">Deploy</TabsTrigger>}<TabsTrigger value="versions">Versions</TabsTrigger><TabsTrigger value="builds">Builds</TabsTrigger><TabsTrigger value="history">History</TabsTrigger><TabsTrigger value="usage">Usage</TabsTrigger><TabsTrigger value="documentation">Documentation</TabsTrigger>{canManage && <TabsTrigger value="configuration">Configuration</TabsTrigger>}<TabsTrigger value="sharing">Sharing</TabsTrigger><TabsTrigger value="passport">Passport</TabsTrigger><TabsTrigger value="domains">Domains</TabsTrigger>{canManage && <TabsTrigger value="settings">Settings</TabsTrigger>}</TabsList>
+        <TabsContent value="documentation"><DocumentationPanel app={app} canManage={canManage} onDone={load} /></TabsContent>
+        {canManage && <TabsContent value="configuration"><ConfigurationPanel appId={app.id} /></TabsContent>}
+        <TabsContent value="sharing"><SharingPanel app={app} canManage={canManage} onDone={load} /></TabsContent>
         {canManage && <TabsContent value="deploy"><Deploy app={app} ws={ws} onDone={load} /></TabsContent>}
         <TabsContent value="versions">
           <ul className="divide-y divide-border rounded-2xl border border-border">
@@ -258,6 +268,8 @@ function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
                   <span className="text-muted-foreground">{v.file_count} files · {fmtBytes(Number(v.total_bytes))} · {new Date(v.created_at).toLocaleString()}</span>
                   {val?.errors?.length ? <span className="w-full text-xs text-destructive">{val.errors.slice(0, 3).join(" · ")}</span> : null}
                   <DepsSummary deps={v.deps as DepReport | null} />
+                  {v.notes && <p className="w-full text-muted-foreground">{v.notes}</p>}
+                  {canManage && v.status === "ready" && v.has_compiled && <Button size="sm" variant="outline" asChild><Link target="_blank" to={`/spaces/a/${app.slug}?preview=${v.id}&app=${app.id}`}>Review version #{v.number}</Link></Button>}
                   {v.approval_status === "pending" && ROLE_RANK[ws.role] >= 3 && (
                     <span className="ml-auto flex gap-2">
                       <Button size="sm" onClick={async () => { try { await spacesApi({ action: "decide_approval", app_id: app.id, version_id: v.id, approve: true }); toast.success(`Version #${v.number} approved and live.`); } catch (e) { toast.error((e as Error).message); } load(); }}>Approve</Button>
@@ -405,13 +417,12 @@ function Settings({ app, ws, workspaces, onSaved, onDeleted }: { app: App; ws: W
       <label className="block text-sm">Description<Textarea className="mt-1" value={f.description} maxLength={500} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
       <label className="block text-sm">Tags (comma separated)<Input className="mt-1" value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} /></label>
       <label className="block text-sm">Folder<Input className="mt-1" value={f.folder} maxLength={60} onChange={(e) => setF({ ...f, folder: e.target.value })} /></label>
-      <label className="block text-sm">Who can open it<select className={`${sel} mt-1 w-full`} value={f.visibility} onChange={(e) => setF({ ...f, visibility: e.target.value })}>{Object.entries(VIS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-      <Button onClick={() => save({ name: f.name.trim(), description: f.description || null, folder: f.folder.trim() || null, visibility: f.visibility, tags: f.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12) })}>Save</Button>
+      <p className="text-sm text-muted-foreground">Use Sharing to change who can open this app. Public hosting is removed before private access takes effect.</p>
+      <Button onClick={() => save({ name: f.name.trim(), description: f.description || null, folder: f.folder.trim() || null, tags: f.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12) })}>Save</Button>
       <div className="mt-10 space-y-3 border-t border-border pt-8">
         {ROLE_RANK[ws.role] >= 3 ? <LifecyclePanel app={app} workspaces={workspaces} onDone={onSaved} />
-          : !app.retired_at && <Button variant="outline" onClick={() => save({ status: app.status === "active" ? "archived" : "active" })}>{app.status === "active" ? "Archive app" : "Unarchive app"}</Button>}
-        {ROLE_RANK[ws.role] >= 3 && app.status === "archived" && !app.retired_at && <Button variant="outline" onClick={() => save({ status: "active" })}>Unarchive app</Button>}
-        {ROLE_RANK[ws.role] >= 3 && <Button variant="destructive" onClick={() => setDel(true)}>Delete app permanently</Button>}
+          : <p className="text-sm text-muted-foreground">Ask an owner or administrator to retire this app.</p>}
+        <p className="text-sm text-muted-foreground">Retirement preserves versions and audit history. Permanent deletion is not available during beta.</p>
       </div>
       <AlertDialog open={del} onOpenChange={setDel}>
         <AlertDialogContent>
@@ -440,6 +451,7 @@ function Members({ ws, uid, onNew, onChanged }: { ws: Ws; uid: string; onNew: (i
   return (
     <div className="max-w-3xl">
       <h1 className="font-hero text-4xl font-semibold text-foreground">Members.</h1>
+      <Link className="mt-3 inline-block text-sm underline" to="/spaces/app/organization">Organization and cross-workspace inventory</Link>
       <p className="mt-2 text-sm text-muted-foreground">Owner: everything, including transfers in. Administrator: manage members, apps and approvals. Contributor: create and deploy apps. Viewer: open apps.</p>
       <IncomingTransfers wsId={ws.id} isOwner={ws.role === "owner"} onDone={onChanged} />
       <ul className="mt-8 divide-y divide-border rounded-2xl border border-border">

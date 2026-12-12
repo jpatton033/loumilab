@@ -8,7 +8,7 @@ import { dirname, resolve } from "path";
 const BASE_URL = "https://loumilab.com";
 const DIST = resolve("dist");
 
-interface Meta { path: string; title: string; description: string; ogType?: string; image?: string | null }
+interface Meta { path: string; title: string; description: string; ogType?: string; image?: string | null; noindex?: boolean }
 
 const S = (path: string, title: string, description: string): Meta => ({ path, title, description });
 
@@ -33,6 +33,8 @@ const staticMeta: Meta[] = [
   S("/custom", "Custom Software & Solutions — Tell Us What You Need | Loumilab", "Custom software, SaaS, websites, integrations, automation and practical AI from Loumilab. Describe the idea or problem — no specification needed, and no commitment."),
   S("/spaces", "Loumilab Spaces | Innovation can originate anywhere", "Spaces is software deployment, distribution and governance infrastructure from Loumilab. The freedom to build. The infrastructure to govern. Free during the beta."),
   S("/spaces/specification", "Spaces App Specification | Loumilab Spaces", "spaces.json, spaces.schema.json and SPACES.md: an open, portable way to describe static web apps. Download the starter kit."),
+  S("/spaces/guide", "Deploy a Static Application | Loumilab Spaces Guide", "Prepare a compiled static ZIP, create a workspace, deploy, review and share an application with Loumilab Spaces. Learn the current beta limits."),
+  { ...S("/spaces/library", "Spaces Library | Loumilab", "Discover intentionally shared Spaces applications and try static sample tools."), noindex: true },
   S("/senti", "Senti by Loumilab | Experimental Research Initiative", "Understanding begins with connection. Senti explores how language, history, culture and world events connect across time."),
   S("/senti/lab", "Senti Lab | Senti by Loumilab", "Record observations, watch relationships form and correct them, with evidence for every step."),
   S("/senti/research", "Research | Senti by Loumilab", "Date Intelligence, World Events Index, Context Lens, relational memory and evaluation: what is operational, experimental and planned."),
@@ -130,6 +132,7 @@ function render(template: string, m: Meta) {
   const url = `${BASE_URL}${m.path}`;
   const t = esc(m.title), d = esc(m.description);
   let h = template.replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`);
+  if (m.noindex) h = setTag(h, /<meta\s+name="robots"[^>]*>/, '<meta name="robots" content="noindex,follow" />');
   h = setTag(h, /<meta\s+name="description"[^>]*>/, `<meta name="description" content="${d}" />`);
   h = setTag(h, /<link\s+rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}" />`);
   h = setTag(h, /<meta\s+property="og:title"[^>]*>/, `<meta property="og:title" content="${t}" />`);
