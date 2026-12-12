@@ -4,6 +4,7 @@ import { unzipSync, zipSync, strToU8, strFromU8 } from "npm:fflate@0.8.2";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { signServe } from "../_shared/spacesToken.ts";
 import { agreementBlocks, AGREEMENT_REQUIRED } from "../_shared/spacesAgreement.ts";
+import { detectBuild, validateBuildSettings, initialBuildStatus, isSensitive, BUILD_LIMITS, CANCELLABLE } from "../_shared/spacesSource.ts";
 import { parsePackages, checkPackages } from "../_shared/spacesVulns.ts";
 import { syncEdge, recheckEdge, edgeUrl, fetchUsage } from "../_shared/spacesEdge.ts";
 import { validateManifest, validateFiles, checkEntryHtml, contentType, LIMITS, SPEC_VERSION, classifyArchive, checkZipEntry, preservable, statusForKind, UNZIP_LIMITS, type Classification } from "../_shared/spacesSpec.ts";
@@ -15,6 +16,8 @@ const store = () => admin.storage.from(BUCKET);
 
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("deploy"), app_id: z.string().uuid(), upload_path: z.string().max(300), mode: z.enum(["publish", "preserve"]).optional(), notes: z.string().max(500).optional(), accept_risk: z.boolean().optional() }),
+  z.object({ action: z.literal("request_build"), app_id: z.string().uuid(), version_id: z.string().uuid(), settings: z.record(z.unknown()).optional() }),
+  z.object({ action: z.literal("cancel_build"), app_id: z.string().uuid(), build_id: z.string().uuid() }),
   z.object({ action: z.literal("usage"), app_id: z.string().uuid() }),
   z.object({ action: z.literal("retire"), app_id: z.string().uuid() }),
   z.object({ action: z.literal("restore"), app_id: z.string().uuid() }),
@@ -190,11 +193,13 @@ Deno.serve(async (req) => {
     const cls: Classification = isExport
       ? { kind: "static", reasons: ["Spaces export package."], compiledRoot: "app/", services: [], framework: null }
       : classifyArchive(Object.keys(files), text);
+    const buildPlan = isExport ? null : detectBuild(Object.keys(files), text);
+    if (buildPlan) (cls as Classification & { build?: unknown }).build = buildPlan;
     const publish = body.mode !== "preserve" && cls.kind === "static";
     const errors: string[] = [], warnings: string[] = [];
 
     // Preservation copy (source, secrets removed) whenever the upload isn't only compiled output.
-    const preserveSet = Object.fromEntries(Object.entries(files).filter(([p]) => preservable(p)));
+    const preserveSet = Object.fromEntries(Object.entries(files).filter(([p]) => preservable(p) && !isSensitive(p)));
     const hasSource = !isExport && Object.keys(files).some((p) => /(^|\/)package\.json$/.test(p) || !p.startsWith(cls.compiledRoot ?? "\0"));
 
     let manifest: Record<string, unknown> | null = null;
@@ -260,6 +265,40 @@ Deno.serve(async (req) => {
       return json({ ok: true, published: true, status, kind: cls.kind, reasons: cls.reasons, version_id: ver.id, number, warnings, edge, deps });
     } else await event(app, "preserved", { number, kind: cls.kind, files: Object.keys(preserveSet).length }, user.id);
     return json({ ok: true, published: publish, status, kind: cls.kind, reasons: cls.reasons, version_id: ver.id, number, warnings });
+  }
+
+  if (body.action === "request_build") {
+    const { data: ver } = await admin.from("spaces_versions").select("id,number,status,source_path,classification,total_bytes,notes").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
+    if (!ver || ver.status !== "build_required" || !ver.source_path) return json({ error: "That version has no source to build." }, 400);
+    const plan = (ver.classification as { build?: ReturnType<typeof detectBuild> } | null)?.build;
+    if (!plan) return json({ error: "Upload the source again so Spaces can read its build settings." }, 400);
+    const settings = body.settings ?? {};
+    const sv = validateBuildSettings(settings);
+    if (!sv.ok) return json({ error: sv.errors.join(" "), errors: sv.errors }, 400);
+    const { count: wsActive } = await admin.from("spaces_builds").select("id", { count: "exact", head: true }).eq("workspace_id", app.workspace_id).in("status", ["queued", "building", "validating_artifacts"]);
+    if ((wsActive ?? 0) >= BUILD_LIMITS.maxActivePerWorkspace) return json({ error: "This workspace already has the maximum number of builds running." }, 429);
+    const { count: today } = await admin.from("spaces_builds").select("id", { count: "exact", head: true }).eq("app_id", app.id).gte("created_at", new Date(Date.now() - 86400_000).toISOString());
+    if ((today ?? 0) >= BUILD_LIMITS.maxPerAppPerDay) return json({ error: "Daily build limit reached for this app." }, 429);
+    const { data: open } = await admin.from("spaces_builds").select("id").eq("source_version_id", ver.id).in("status", CANCELLABLE).limit(1).maybeSingle();
+    if (open) return json({ error: "A build for this version is already open.", build_id: open.id }, 409);
+    // No execution provider is approved yet: nothing runs and nothing is reported as built.
+    const provider = Deno.env.get("SPACES_BUILD_PROVIDER") ?? "none";
+    const status = initialBuildStatus(plan, false);
+    const failure = status === "failed" ? plan.issues.join(" ") || "Unsupported project." : status === "awaiting_configuration" ? plan.issues.join(" ") : null;
+    const { data: b, error: bErr } = await admin.from("spaces_builds").insert({
+      app_id: app.id, workspace_id: app.workspace_id, requested_by: user.id, source_version_id: ver.id, source_kind: /github/i.test(String((ver as Record<string, unknown>).notes ?? "")) ? "github" : "zip",
+      settings: { ...plan, overrides: settings }, provider, status, failure, root_dir: plan.root,
+      source_bytes: Number(ver.total_bytes), log: [`Detected ${plan.frameworkLabel}.`, ...(status === "awaiting_service" ? ["Automated builds aren't switched on yet, so this build is waiting. Nothing has run."] : [])],
+    }).select("id,status").single();
+    if (bErr || !b) return json({ error: "Could not record the build." }, 500);
+    await event(app, "build_requested", { number: ver.number, status }, user.id);
+    return json({ ok: true, build: b });
+  }
+  if (body.action === "cancel_build") {
+    const { data: b } = await admin.from("spaces_builds").select("id,status").eq("id", body.build_id).eq("app_id", app.id).maybeSingle();
+    if (!b || !CANCELLABLE.includes(b.status)) return json({ error: "That build can't be cancelled." }, 400);
+    await admin.from("spaces_builds").update({ status: "cancelled", finished_at: new Date().toISOString() }).eq("id", b.id);
+    return json({ ok: true });
   }
 
   if (body.action === "rollback") {

@@ -29,7 +29,7 @@ const demos = [
 ];
 
 const ecosystem = [
-  { name: "Spaces Personal", for: "Individuals, creators and developers", status: "Available in beta", live: true, body: "Deploy static apps, keep them private or share a link, track versions and export everything." },
+  { name: "Spaces Personal", for: "Individuals, creators and developers", status: "Available in beta", live: true, body: "Deploy static apps, keep them private or share a link, track versions and export everything. Source imports are detected today; automated builds are in development." },
   { name: "Spaces Teams", for: "Small businesses and departments", status: "Available in beta", live: true, body: "Team workspaces, invites, four roles, optional deploy approvals, app transfers between workspaces and an activity history work today. Shared libraries are in development." },
   { name: "Spaces Enterprise", for: "Organizations that need oversight", status: "Partly available", live: true, body: "Organization workspaces own their apps, so tools outlast any one employee. Deploy approvals and an activity history work today. Organization-wide policies and administration are in development." },
   { name: "Spaces Library", for: "Discovery and reuse", status: "In development", live: false, body: "Your private workspace Library exists today. Planned: shared organizational libraries and reusable apps." },
@@ -46,7 +46,7 @@ export default function SpacesHome() {
   return (
     <Layout>
       <SEOHead title="Loumilab Spaces | Innovation can originate anywhere" path="/spaces"
-        description="Give people the freedom to build the software they need, and organizations the infrastructure to manage it. Deploy, share and own apps built anywhere." />
+        description="Spaces is software deployment, distribution and governance infrastructure from Loumilab. The freedom to build. The infrastructure to govern. Free during the beta." />
 
       <div className="spaces-theme relative overflow-x-clip">
         {/* 1 — Create */}
@@ -56,11 +56,11 @@ export default function SpacesHome() {
             <div className="max-w-3xl">
               <p className="mb-6 text-xs font-semibold uppercase tracking-[0.18em] text-[hsl(var(--spaces-ivory)/0.7)]">Loumilab Spaces · A Loumilab initiative</p>
               <h1 className={`font-hero text-5xl font-semibold leading-[1.0] tracking-tight sm:text-7xl lg:text-8xl ${ivory}`}>Innovation can originate anywhere.</h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[hsl(var(--spaces-ivory)/0.85)] sm:text-xl">Give people the freedom to build the software they need. Give organizations the infrastructure to manage it.</p>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-[hsl(var(--spaces-ivory)/0.85)] sm:text-xl">The freedom to build. The infrastructure to govern.</p>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-[hsl(var(--spaces-ivory)/0.6)]">Spaces is being developed to simplify how software is deployed, shared, and utilized — from individual applications to collaborative organizational environments.</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <Button size="lg" asChild className={btnPrimary}><Link to="/spaces/app">Get Started</Link></Button>
-                <Button size="lg" variant="outline" asChild className={btnGhost}><a href="#problem">Explore Spaces</a></Button>
+                <Button size="lg" asChild className={btnPrimary}><Link to="/spaces/app">Start free in beta</Link></Button>
+                <Button size="lg" variant="outline" asChild className={btnGhost}><Link to="/spaces/specification">Read the specification</Link></Button>
               </div>
             </div>
           </div>
@@ -240,7 +240,21 @@ export default function SpacesHome() {
         <section className={`relative border-t ${line} py-24 lg:py-32`} aria-labelledby="sp-anywhere">
           <div className="section-container max-w-4xl">
             <h2 id="sp-anywhere" className={`font-hero text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl ${ivory}`}>Build anywhere. Operate in Spaces.</h2>
-            <p className={`mt-6 text-lg leading-relaxed ${muted}`}>Use the editor, framework or AI tool you prefer. Spaces doesn't need to own how software is made — it gives finished work a place to be deployed, shared and maintained, and you can export it whenever you want.</p>
+            <p className={`mt-6 text-lg leading-relaxed ${muted}`}>Lovable, ChatGPT, Claude, Cursor or a traditional editor — use whatever you prefer. Spaces doesn't need to own how software is made — it gives finished work a place to be deployed, shared and maintained, and you can export it whenever you want.</p>
+          </div>
+        </section>
+
+        <section className={`relative border-t ${line} py-24 lg:py-32`} aria-labelledby="sp-lifecycle">
+          <div className="section-container">
+            <h2 id="sp-lifecycle" className={`max-w-3xl font-hero text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl ${ivory}`}>From creation to utilization.</h2>
+            <ol className={`mt-12 grid border-t ${line} sm:grid-cols-3 lg:grid-cols-6`}>
+              {[["Create", "Anywhere you like.", "Your choice"], ["Import", "Compiled ZIP today. Source ZIP read and checked; GitHub import in development.", "Beta"], ["Build", "Automated, isolated builds from source.", "In development"], ["Deploy", "Versions, approvals and rollback.", "Available"], ["Share", "Private, workspace or link.", "Available"], ["Govern", "Ownership, transfers, activity history. Organization-wide policies later.", "Partly available"]].map(([t, b, st], i) => (
+                <li key={t} className={`border-b ${line} py-7 pr-6`}>
+                  <p className={`text-xs ${muted}`}>{String(i + 1).padStart(2, "0")} · {st}</p>
+                  <p className={`mt-2 font-hero text-xl font-semibold ${ivory}`}>{t}.</p>
+                  <p className={`mt-2 text-sm leading-relaxed ${muted}`}>{b}</p>
+                </li>))}
+            </ol>
           </div>
         </section>
 
@@ -286,7 +300,7 @@ export default function SpacesHome() {
                 ))}
               </dl>
               <p className={`mt-10 font-hero text-2xl font-semibold ${ivory}`}>Free during the beta.</p>
-              <p className={`mt-2 max-w-xl ${muted}`}>Every Phase 1 feature, with fair limits. Paid plans come later, and we'll tell you well before anything changes. <Link to="/spaces/pricing" className={`underline underline-offset-4 ${ivory}`}>See what's included</Link></p>
+              <p className={`mt-2 max-w-xl ${muted}`}>Every Phase 1 feature, with fair limits. Paid plans come later, and we'll tell you well before anything changes. We expect them to follow active apps and usage, not a price per person, so more people can build. <Link to="/spaces/pricing" className={`underline underline-offset-4 ${ivory}`}>See what's included</Link></p>
             </div>
           </div>
         </section>

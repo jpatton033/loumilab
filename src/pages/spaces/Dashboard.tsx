@@ -17,6 +17,7 @@ import { useDesignation } from "@/lib/spaces/designation";
 import { OfficialBadge } from "@/components/spaces/OfficialBadge";
 import { SpacesAccountLegal, SpacesAgreementPrompt } from "@/components/legal/SpacesLegal";
 import { eventLabel, ActivityFeed, DeployHistory, DepsSummary, IncomingTransfers, LifecyclePanel, ROLE_LABEL, UsagePanel, WorkspaceSettings, type DepReport } from "@/components/spaces/AppOps";
+import { BuildsPanel, GitHubImport, GitHubCallback } from "@/components/spaces/Builds";
 import { LIMITS, KIND_LABEL, STATUS_LABEL, type ArchiveKind, type VersionStatus } from "@/lib/spaces/spec";
 
 type App = Tables<"spaces_apps">;
@@ -75,6 +76,7 @@ export default function SpacesDashboard() {
             <Route index element={<Library ws={ws.current} uid={user.id} />} />
             <Route path="workspace" element={<Members ws={ws.current} uid={user.id} onChanged={ws.reload} onNew={async (id) => { ws.setCurrent(id); await ws.reload(); }} />} />
             <Route path="apps/:id" element={<AppDetail ws={ws.current} workspaces={ws.list} />} />
+            <Route path="github" element={<GitHubCallback />} />
             <Route path="account" element={<SpacesAccountLegal />} />
           </Routes>
         )}
@@ -241,8 +243,8 @@ function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
           <div key={k} className="bg-background p-5"><dt className="text-muted-foreground">{k}</dt><dd className="mt-1 font-medium text-foreground">{v}</dd></div>))}
       </dl>
       <Tabs defaultValue={canManage ? "deploy" : "passport"} className="mt-10">
-        <TabsList>{canManage && <TabsTrigger value="deploy">Deploy</TabsTrigger>}<TabsTrigger value="versions">Versions</TabsTrigger><TabsTrigger value="history">History</TabsTrigger><TabsTrigger value="usage">Usage</TabsTrigger><TabsTrigger value="passport">Passport</TabsTrigger><TabsTrigger value="domains">Domains</TabsTrigger>{canManage && <TabsTrigger value="settings">Settings</TabsTrigger>}</TabsList>
-        {canManage && <TabsContent value="deploy"><Deploy app={app} onDone={load} /></TabsContent>}
+        <TabsList>{canManage && <TabsTrigger value="deploy">Deploy</TabsTrigger>}<TabsTrigger value="versions">Versions</TabsTrigger><TabsTrigger value="builds">Builds</TabsTrigger><TabsTrigger value="history">History</TabsTrigger><TabsTrigger value="usage">Usage</TabsTrigger><TabsTrigger value="passport">Passport</TabsTrigger><TabsTrigger value="domains">Domains</TabsTrigger>{canManage && <TabsTrigger value="settings">Settings</TabsTrigger>}</TabsList>
+        {canManage && <TabsContent value="deploy"><Deploy app={app} ws={ws} onDone={load} /></TabsContent>}
         <TabsContent value="versions">
           <ul className="divide-y divide-border rounded-2xl border border-border">
             {versions.length === 0 && <li className="p-5 text-sm text-muted-foreground">No versions yet.</li>}
@@ -267,6 +269,7 @@ function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
             })}
           </ul>
         </TabsContent>
+        <TabsContent value="builds"><BuildsPanel appId={app.id} versions={versions} canManage={canManage} /></TabsContent>
         <TabsContent value="history"><DeployHistory events={events} /></TabsContent>
         <TabsContent value="usage"><UsagePanel app={app} /></TabsContent>
         <TabsContent value="passport">
@@ -322,15 +325,16 @@ const summary = (d: unknown) => {
   return Object.entries(o).filter(([, v]) => v !== null && v !== undefined && typeof v !== "object").map(([k, v]) => `· ${k}: ${v}`).join(" ");
 };
 
-function Deploy({ app, onDone }: { app: App; onDone: () => void }) {
+function Deploy({ app, ws, onDone }: { app: App; ws: Ws; onDone: () => void }) {
+  const [method, setMethod] = useState<"compiled" | "source" | "github">("compiled");
   const [file, setFile] = useState<File | null>(null); const [notes, setNotes] = useState(""); const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"publish" | "preserve">("publish");
   const [result, setResult] = useState<{ ok?: boolean; code?: string; published?: boolean; pending_approval?: boolean; status?: VersionStatus; kind?: ArchiveKind; reasons?: string[]; errors?: string[]; warnings?: string[]; deps?: DepReport } | null>(null);
   const [blockedPath, setBlockedPath] = useState<string | null>(null);
-  const send = async (path: string, acceptRisk = false) => {
+  const send = async (path: string, acceptRisk = false, noteOverride?: string) => {
     setBusy(true);
     try {
-      const r = await spacesApi<NonNullable<typeof result>>({ action: "deploy", app_id: app.id, upload_path: path, mode, notes: notes || undefined, accept_risk: acceptRisk || undefined });
+      const r = await spacesApi<NonNullable<typeof result>>({ action: "deploy", app_id: app.id, upload_path: path, mode, notes: noteOverride ?? (notes || undefined), accept_risk: acceptRisk || undefined });
       setResult(r);
       setBlockedPath(r.code === "deps_blocked" ? path : null);
       if (r.ok) toast.success(r.pending_approval ? "Sent for approval." : r.published ? "Published." : "Saved.");
@@ -348,14 +352,23 @@ function Deploy({ app, onDone }: { app: App; onDone: () => void }) {
   };
   return (
     <div className="max-w-2xl space-y-5">
-      <p className="text-sm text-muted-foreground">Upload a ZIP of your app. Spaces inspects it without running anything and tells you what it is: a <strong className="text-foreground">static app</strong> (built output with index.html, often dist/) can go live now; React/Vite source is saved as <strong className="text-foreground">Build Required</strong> until the build service is available; other projects are preserved. A Spaces export ZIP works too. <Link to="/spaces/specification" className="underline">Read the rules</Link>.</p>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="What to do with this upload">
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="How to import">
+        {([["compiled", "Compiled app"], ["source", "Source code ZIP"], ["github", "From GitHub"]] as const).map(([k, l]) => (
+          <Button key={k} type="button" role="radio" aria-checked={method === k} size="sm" variant={method === k ? "default" : "outline"} onClick={() => setMethod(k)}>{l}</Button>))}
+      </div>
+      <p className="text-sm text-muted-foreground">{method === "compiled"
+        ? <>Upload a ZIP of your built app (the folder with index.html, often dist/). Spaces checks it without running anything, and it can go live right away. A Spaces export ZIP works too. <Link to="/spaces/specification" className="underline">Read the rules</Link>.</>
+        : method === "source" ? <>Upload a ZIP of your project's source code, such as a Lovable or Vite export. Spaces reads it without running anything, finds the framework, build command and output folder, and leaves out files that look like secrets. Automated builds are in development, so the source is saved and shown on the Builds tab until builds switch on.</>
+        : <>Import a repository's latest commit on a branch. Spaces only gets read access to the repositories you choose.</>}</p>
+      {method === "github" ? <GitHubImport appId={app.id} workspaceId={app.workspace_id} canConnect={ROLE_RANK[ws.role] >= 3} onImported={(path, n) => { setResult(null); send(path, false, n); }} /> : <>
+      {method === "compiled" && <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="What to do with this upload">
         {([["publish", "Publish if it's a static app"], ["preserve", "Preserve only"]] as const).map(([k, l]) => (
           <Button key={k} type="button" role="radio" aria-checked={mode === k} size="sm" variant={mode === k ? "default" : "outline"} onClick={() => setMode(k)}>{l}</Button>))}
-      </div>
-      <Input type="file" accept=".zip,application/zip" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+      </div>}
+      <Input type="file" accept=".zip,application/zip" aria-label="ZIP file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       <Textarea placeholder="Release notes (optional)" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />
-      <Button onClick={go} disabled={!file || busy}>{busy ? "Inspecting…" : mode === "publish" ? "Inspect & publish" : "Inspect & preserve"}</Button>
+      <Button onClick={go} disabled={!file || busy}>{busy ? "Inspecting…" : method === "source" ? "Inspect source" : mode === "publish" ? "Inspect & publish" : "Inspect & preserve"}</Button>
+      </>}
       {result && (
         <div className={`rounded-2xl border p-5 text-sm ${result.ok ? "border-border" : "border-destructive/50"}`}>
           <p className="font-medium text-foreground">{result.code === "deps_blocked" ? "Critical security issues found." : !result.ok ? "Not saved." : result.pending_approval ? "Waiting for approval." : result.published ? "Live." : `${STATUS_LABEL[result.status!] ?? "Saved"}.`}</p>

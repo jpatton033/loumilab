@@ -23,7 +23,7 @@ const css = `body{margin:0;font-family:system-ui,sans-serif;background:#F6F5F2;c
 const js = `const show=()=>{document.getElementById("route").textContent="Route: "+(location.hash.slice(1)||"/")};addEventListener("hashchange",show);show();`;
 const readme = `# Spaces Starter Kit
 
-A minimal static app that follows the Spaces App Specification v1.0.
+A minimal static app that follows the Spaces App Specification v1.1.
 It works on any static host — Spaces is optional.
 
 ## Use it

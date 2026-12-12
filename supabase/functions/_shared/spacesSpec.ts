@@ -2,7 +2,8 @@
  * Spaces App Specification v1 — the single validator shared by the website,
  * the dashboard and the spaces-api deploy function. Pure TS, no imports.
  */
-export const SPEC_VERSION = "1.0";
+export const SPEC_VERSION = "1.1";
+export const SUPPORTED_SPEC_VERSIONS = ["1.0", "1.1"];
 export const LIMITS = {
   maxZipBytes: 50 * 1024 * 1024,
   maxUnpackedBytes: 150 * 1024 * 1024,
@@ -19,8 +20,12 @@ export interface SpacesManifest {
   type: "static";
   entry: string;
   builtWith?: (typeof BUILT_WITH)[number];
-  routing?: "hash" | "none";
-  build?: { command?: string; output?: string };
+  routing?: "hash" | "none" | "spa";
+  build?: { command?: string; output?: string; install?: string; packageManager?: string; framework?: string };
+  runtime?: { type: "static"; node?: string };
+  source?: { type: "zip" | "github" | "compiled"; repository?: string; branch?: string; root?: string };
+  publicConfig?: { name: string; description?: string }[];
+  deployment?: { type: "static" };
   dependencies?: { external?: { name: string; url?: string; purpose?: string }[] };
   license?: string;
   repository?: string;
@@ -38,14 +43,20 @@ export function validateManifest(input: unknown): Report & { manifest?: SpacesMa
   const claims = ["official", "verified", "officialLoumilab", "loumilabOfficial", "designation", "verification"].filter((k) => k in m);
   for (const k of claims) delete m[k];
   if (claims.length) warnings.push("Official Loumilab status can't be set from spaces.json and was ignored.");
-  if (m.specVersion !== SPEC_VERSION) errors.push(`specVersion must be "${SPEC_VERSION}".`);
+  if (!SUPPORTED_SPEC_VERSIONS.includes(String(m.specVersion))) errors.push(`specVersion must be one of: ${SUPPORTED_SPEC_VERSIONS.join(", ")}.`);
+  if (/-----BEGIN [A-Z ]*PRIVATE KEY|\b(sk_live|sk_test|ghp|github_pat)_[A-Za-z0-9_]{10,}|service_role/i.test(JSON.stringify(m))) errors.push("spaces.json must never contain private keys or secret values.");
+  if (m.routing !== undefined && m.specVersion === "1.1" && m.routing === "spa") { /* 1.1 adds SPA fallback */ }
+  else if (m.routing !== undefined && !["hash", "none"].includes(String(m.routing))) errors.push('routing must be "hash", "none" or (1.1) "spa".');
+  if (m.runtime !== undefined && !(isObj(m.runtime) && m.runtime.type === "static")) errors.push('runtime.type must be "static".');
+  if (m.source !== undefined && !(isObj(m.source) && ["zip", "github", "compiled"].includes(String(m.source.type)))) errors.push("source.type must be zip, github or compiled.");
+  if (m.publicConfig !== undefined && !(Array.isArray(m.publicConfig) && m.publicConfig.every((c) => isObj(c) && typeof c.name === "string" && /^VITE_[A-Z0-9_]{1,60}$/.test(c.name) && !("value" in c)))) errors.push("publicConfig lists VITE_ names only, never values.");
+  if (m.deployment !== undefined && !(isObj(m.deployment) && m.deployment.type === "static")) errors.push('deployment.type must be "static".');
   if (!str(m.name, 80)) errors.push("name is required (1–80 characters).");
   if (!str(m.version, 40) || !/^\d+\.\d+\.\d+([-+][\w.-]+)?$/.test(String(m.version))) errors.push("version must be semantic, like 1.0.0.");
   if (m.type !== "static") errors.push('type must be "static" — only static and compiled frontend apps are supported today.');
   if (!str(m.entry, 200) || !String(m.entry).endsWith(".html") || String(m.entry).includes("..")) errors.push("entry must be an .html file inside the package, like index.html.");
   if (m.description !== undefined && !(typeof m.description === "string" && m.description.length <= 500)) errors.push("description must be 500 characters or fewer.");
   if (m.builtWith !== undefined && !BUILT_WITH.includes(m.builtWith as never)) errors.push(`builtWith must be one of: ${BUILT_WITH.join(", ")}.`);
-  if (m.routing !== undefined && !["hash", "none"].includes(String(m.routing))) errors.push('routing must be "hash" or "none".');
   if (m.build !== undefined && !isObj(m.build)) errors.push("build must be an object.");
   if (m.dependencies !== undefined) {
     const ext = isObj(m.dependencies) ? m.dependencies.external : undefined;

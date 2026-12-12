@@ -7152,6 +7152,156 @@ export type Database = {
           },
         ]
       }
+      spaces_build_events: {
+        Row: {
+          actor_id: string | null
+          build_id: string
+          created_at: string
+          id: string
+          note: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          build_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          status: string
+        }
+        Update: {
+          actor_id?: string | null
+          build_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_build_events_build_id_fkey"
+            columns: ["build_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_builds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spaces_builds: {
+        Row: {
+          app_id: string
+          artifact_bytes: number | null
+          branch: string | null
+          commit_sha: string | null
+          created_at: string
+          duration_ms: number | null
+          extracted_bytes: number | null
+          failure: string | null
+          finished_at: string | null
+          id: string
+          log: string[]
+          provider: string
+          repo: string | null
+          requested_by: string | null
+          result_version_id: string | null
+          root_dir: string | null
+          settings: NonNullable<Json>
+          source_bytes: number | null
+          source_kind: string
+          source_version_id: string | null
+          started_at: string | null
+          status: string
+          updated_at: string
+          usage: NonNullable<Json>
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          artifact_bytes?: number | null
+          branch?: string | null
+          commit_sha?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          extracted_bytes?: number | null
+          failure?: string | null
+          finished_at?: string | null
+          id?: string
+          log?: string[]
+          provider?: string
+          repo?: string | null
+          requested_by?: string | null
+          result_version_id?: string | null
+          root_dir?: string | null
+          settings?: NonNullable<Json>
+          source_bytes?: number | null
+          source_kind?: string
+          source_version_id?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          usage?: NonNullable<Json>
+          workspace_id: string
+        }
+        Update: {
+          app_id?: string
+          artifact_bytes?: number | null
+          branch?: string | null
+          commit_sha?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          extracted_bytes?: number | null
+          failure?: string | null
+          finished_at?: string | null
+          id?: string
+          log?: string[]
+          provider?: string
+          repo?: string | null
+          requested_by?: string | null
+          result_version_id?: string | null
+          root_dir?: string | null
+          settings?: NonNullable<Json>
+          source_bytes?: number | null
+          source_kind?: string
+          source_version_id?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          usage?: NonNullable<Json>
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_builds_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spaces_builds_result_version_id_fkey"
+            columns: ["result_version_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spaces_builds_source_version_id_fkey"
+            columns: ["source_version_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spaces_builds_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spaces_custom_domains: {
         Row: {
           app_id: string
@@ -7245,6 +7395,42 @@ export type Database = {
             columns: ["app_id"]
             isOneToOne: false
             referencedRelation: "spaces_apps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spaces_github_connections: {
+        Row: {
+          account_login: string | null
+          connected_by: string | null
+          created_at: string
+          id: string
+          installation_id: number
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_login?: string | null
+          connected_by?: string | null
+          created_at?: string
+          id?: string
+          installation_id: number
+          workspace_id: string
+        }
+        Update: {
+          account_login?: string | null
+          connected_by?: string | null
+          created_at?: string
+          id?: string
+          installation_id?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_github_connections_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "spaces_workspaces"
             referencedColumns: ["id"]
           },
         ]

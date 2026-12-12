@@ -5,14 +5,19 @@ import { downloadStarterKit } from "@/lib/spaces/starterKit";
 import { STARTER_MANIFEST, LIMITS } from "@/lib/spaces/spec";
 
 const fields: [string, string][] = [
-  ["specVersion", 'Required. Always "1.0" for this version.'],
+  ["specVersion", 'Required. "1.1" (current) or "1.0" — older manifests keep working.'],
   ["name", "Required. 1–80 characters."],
   ["version", "Required. Semantic version, like 1.2.0."],
   ["type", 'Required. "static" — static and compiled frontend apps.'],
   ["entry", "Required. The start page, usually index.html."],
   ["builtWith", "traditional, ai-assisted, hybrid, open-source or unspecified."],
   ["routing", '"hash" for single-page apps (#/page), or "none".'],
-  ["build", "How to rebuild: { command, output }."],
+  ["routing (1.1)", '1.1 also allows "spa" for apps that need every path to open index.html.'],
+  ["build", "How to rebuild: { command, output, install?, packageManager?, framework? }. Spaces fills these in automatically from your project."],
+  ["runtime (1.1)", '{ type: "static", node? } — the Node version used to build.'],
+  ["source (1.1)", "{ type: zip | github | compiled, repository?, branch?, root? }."],
+  ["publicConfig (1.1)", "Names of public VITE_ settings the app reads. Names only — values and private keys never go in spaces.json."],
+  ["deployment (1.1)", '{ type: "static" }.'],
   ["dependencies.external", "Outside services the app calls, with name, url and purpose."],
   ["license, repository", "Optional ownership details."],
 ];
@@ -24,7 +29,7 @@ export default function SpacesSpecification() {
         description="spaces.json, spaces.schema.json and SPACES.md: an open, portable way to describe static web apps. Download the starter kit." />
       <section className="section-padding pt-36">
         <div className="section-container max-w-4xl">
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Specification v1.0</p>
+          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Specification v1.1</p>
           <h1 className="font-hero text-5xl font-semibold tracking-tight text-foreground lg:text-7xl">The Spaces App Specification.</h1>
           <p className="mt-6 max-w-2xl text-lg text-muted-foreground">Three small files describe an app so it can be deployed, understood and moved — inside Spaces or anywhere else.</p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
