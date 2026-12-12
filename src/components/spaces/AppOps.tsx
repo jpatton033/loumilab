@@ -215,20 +215,30 @@ export function WorkspaceSettings({ ws, onSaved }: { ws: Tables<"spaces_workspac
         <input type="checkbox" className="mt-1" checked={ws.require_approval} onChange={(e) => save({ require_approval: e.target.checked })} />
         <span><span className="font-medium text-foreground">Require approval for contributor deploys</span><span className="block text-muted-foreground">A contributor's new version waits as "Pending approval" until an owner or administrator approves it. Owners and administrators deploy straight away.</span></span>
       </label>
+      <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={ws.allow_public} onChange={e=>save({allow_public:e.target.checked})}/><span>Allow public application publishing in this workspace. Existing public apps must be taken offline before disabling.</span></label>
+      {ws.role === "owner" && <Button variant="outline" onClick={async()=>{if(!window.confirm(ws.archived_at?"Restore this workspace?":"Archive this workspace? Retire its active apps first; history stays available."))return;const {error}=await supabase.rpc("spaces_workspace_archive",{_ws:ws.id,_archive:!ws.archived_at});if(error)toast.error(error.message);else{toast.success("Workspace updated.");onSaved();}}}>{ws.archived_at?"Restore workspace":"Archive workspace"}</Button>}
     </div>
   );
 }
 
 export function ActivityFeed({ wsId }: { wsId: string }) {
   const [rows, setRows] = useState<Tables<"spaces_activity">[] | null>(null);
+  const [filter,setFilter]=useState("");
+  const shown=rows?.filter(r=>r.kind.toLowerCase().includes(filter.toLowerCase()))??[];
+  const exportActivity=()=>{
+    const cell=(v:string)=>`"${(/^[=+@-]/.test(v)?"'":"")+v.replace(/"/g,'""')}"`;
+    const csv=["Timestamp,Event,Actor",...shown.map(r=>[r.created_at,r.kind,r.actor_id??"System"].map(cell).join(","))].join("\r\n");
+    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="spaces-activity.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  };
   useEffect(() => { supabase.from("spaces_activity").select("*").eq("workspace_id", wsId).order("created_at", { ascending: false }).limit(200).then(({ data }) => setRows(data ?? [])); }, [wsId]);
   return (
     <div className="mt-14 border-t border-border pt-8">
       <h2 className="font-hero text-2xl font-semibold text-foreground">Activity.</h2>
       <p className="mt-2 text-sm text-muted-foreground">Members, roles, apps, deploys and approvals in this workspace. Entries can't be edited.</p>
+      <div className="mt-4 flex gap-3"><Input aria-label="Filter activity events" placeholder="Filter by event" value={filter} onChange={e=>setFilter(e.target.value)} className="max-w-sm"/><Button variant="outline" disabled={!rows} onClick={exportActivity}>Export activity CSV</Button></div><p className="mt-2 text-xs text-muted-foreground">Latest 200 recorded events. Export includes timestamps, event types and actors, never configuration values.</p>
       {rows === null ? <p className="mt-4 text-sm text-muted-foreground">Loading…</p> : rows.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No activity yet.</p> : (
         <ol className="mt-4 divide-y divide-border rounded-2xl border border-border">
-          {rows.map((r) => (
+          {shown.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
               <span className="font-medium text-foreground">{eventLabel(r.kind)}</span>
               <span className="text-muted-foreground">{detailText(r.detail)}</span>

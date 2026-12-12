@@ -99,7 +99,7 @@ export const PageHero = ({
   const ref = useSceneProgress<HTMLElement>("exit");
   return (
   <section ref={ref} data-page-hero className="scene-hero relative isolate -mt-16 overflow-hidden bg-ink text-inverse lg:-mt-20" aria-label="Introduction">
-    <img src={image} alt={imageAlt} width={1920} height={1080} fetchPriority="high" decoding="async" className="scene-hero-media absolute inset-0 -z-10 h-full w-full object-cover" />
+    <img src={image} alt={imageAlt} width={1920} height={1080} {...{ fetchpriority: "high" }} decoding="async" className="scene-hero-media absolute inset-0 -z-10 h-full w-full object-cover" />
     <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/55 via-ink/35 to-ink/75" aria-hidden />
     <div className="scene-hero-dim pointer-events-none absolute inset-0 -z-10 bg-ink" aria-hidden />
     <div className="scene-hero-copy section-container flex min-h-[78svh] flex-col items-center justify-center pb-16 pt-32 text-center lg:min-h-[88svh] lg:pt-40">

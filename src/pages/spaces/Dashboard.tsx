@@ -20,6 +20,7 @@ import { eventLabel, ActivityFeed, DeployHistory, DepsSummary, IncomingTransfers
 import { BuildsPanel, GitHubImport, GitHubCallback } from "@/components/spaces/Builds";
 import { DocumentationPanel, ConfigurationPanel, SharingPanel, NotificationCenter, OrganizationPanel } from "@/components/spaces/Management";
 import SpacesLibrary from "./Library";
+import { VersionCompare } from "@/components/spaces/VersionCompare";
 import { LIMITS, KIND_LABEL, STATUS_LABEL, type ArchiveKind, type VersionStatus } from "@/lib/spaces/spec";
 
 type App = Tables<"spaces_apps">;
@@ -35,9 +36,13 @@ function useWorkspaces(uid?: string) {
   const load = useCallback(async () => {
     if (!uid) return;
     const { data: mem } = await supabase.from("spaces_members").select("workspace_id, role").eq("user_id", uid);
-    const ids = (mem ?? []).map((m) => m.workspace_id);
-    const { data: ws } = ids.length ? await supabase.from("spaces_workspaces").select("*").in("id", ids) : { data: [] };
-    const out = (ws ?? []).map((w) => ({ ...w, role: mem!.find((m) => m.workspace_id === w.id)!.role as Role }));
+    const { data: ws } = await supabase.from("spaces_workspaces").select("*");
+    const out = (ws ?? []).map((w) => {
+      const direct=(mem??[]).find(m=>m.workspace_id===w.id)?.role as Role|undefined;
+      const parent=(mem??[]).find(m=>m.workspace_id===w.parent_id)?.role as Role|undefined;
+      const inherited=parent && ROLE_RANK[parent]>=3 ? "admin" : "viewer";
+      return {...w,role:direct&&ROLE_RANK[direct]>=ROLE_RANK[inherited]?direct:inherited as Role};
+    });
     setList(out);
     setCurrent((c) => (c && out.some((w) => w.id === c) ? c : out[0]?.id ?? null));
   }, [uid]);
@@ -98,6 +103,7 @@ function CreateWorkspace({ onDone, first }: { onDone: (id: string) => void; firs
   const go = async () => {
     const { data, error } = await supabase.rpc("spaces_create_workspace", { _name: name || "My workspace", _kind: kind });
     if (error) return toast.error(error.message);
+    window.__lovableEvents?.track?.("project.spaces_workspace_created",{kind});
     onDone(data as string);
   };
   return (
@@ -178,6 +184,7 @@ function NewApp({ ws, uid, open, onOpenChange }: { ws: Ws; uid: string; open: bo
     if (!/^[a-z0-9]([a-z0-9-]{1,46}[a-z0-9])$/.test(s)) return toast.error("Address must be 3–48 lowercase letters, numbers or dashes.");
     const { data, error } = await supabase.from("spaces_apps").insert({ workspace_id: ws.id, name, slug: s, built_with: built, visibility: vis, created_by: uid }).select("id").single();
     if (error) return toast.error(error.code === "23505" ? "That address is taken." : error.message);
+    window.__lovableEvents?.track?.("project.spaces_app_created");
     onOpenChange(false); nav(`/spaces/app/apps/${data.id}`);
   };
   return (
@@ -186,7 +193,7 @@ function NewApp({ ws, uid, open, onOpenChange }: { ws: Ws; uid: string; open: bo
         <DialogHeader><DialogTitle>New app</DialogTitle></DialogHeader>
         <div className="space-y-4">
           <label className="block text-sm">Name<Input className="mt-1" value={name} maxLength={80} onChange={(e) => { setName(e.target.value); setSlug(slugify(e.target.value)); }} /></label>
-          <label className="block text-sm">Address<div className="mt-1 flex items-center gap-1 text-muted-foreground"><Input value={slug} onChange={(e) => setSlug(slugify(e.target.value))} /><span className="text-xs">.loumilab.com</span></div></label>
+          <label className="block text-sm">Address name<Input className="mt-1" value={slug} onChange={(e) => setSlug(slugify(e.target.value))} /></label><p className="text-xs text-muted-foreground">Your confirmed public web address appears after deployment. Private apps open inside Spaces.</p>
           <label className="block text-sm">How it was built<select className={`${sel} mt-1 w-full`} value={built} onChange={(e) => setBuilt(e.target.value)}>{BUILT.map((b) => <option key={b}>{b}</option>)}</select></label>
           <label className="block text-sm">Who can open it<select className={`${sel} mt-1 w-full`} value={vis} onChange={(e) => setVis(e.target.value)}>{Object.entries(VIS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         </div>
@@ -199,7 +206,7 @@ function NewApp({ ws, uid, open, onOpenChange }: { ws: Ws; uid: string; open: bo
 /* ---------------- App detail ---------------- */
 type Ev = Tables<"spaces_passport_events">;
 
-function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
+function AppDetail({ ws: activeWs, workspaces }: { ws: Ws; workspaces: Ws[] }) {
   const { id = "" } = useParams();
   const nav = useNavigate();
   const [app, setApp] = useState<App | null | undefined>(undefined);
@@ -221,6 +228,7 @@ function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
   useEffect(() => { load(); }, [load]);
   if (app === undefined) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (app === null) return <p className="text-muted-foreground">This app doesn't exist or you don't have access. <Link className="underline" to="/spaces/app">Back to Library</Link></p>;
+  const ws=workspaces.find(w=>w.id===app.workspace_id)??{...activeWs,id:app.workspace_id,name:"Shared application",role:"viewer" as Role};
   const live = versions.find((v) => v.id === app.current_version_id);
   const storage = versions.filter((v) => v.status !== "failed").reduce((s, v) => s + Number(v.total_bytes), 0);
   const exportZip = async () => {
@@ -238,13 +246,14 @@ function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
     <>
       <Link to="/spaces/app" className="text-sm text-muted-foreground hover:text-foreground">← Library</Link>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="font-hero text-4xl font-semibold text-foreground">{app.name}.</h1><p className="mt-2 text-sm text-muted-foreground">{customerHost(app.slug)} · {app.built_with} · {app.status}</p><div className="mt-2"><OfficialBadge d={designation} owner={ws.name} /></div></div>
+        <div><h1 className="font-hero text-4xl font-semibold text-foreground">{app.name}.</h1><p className="mt-2 text-sm text-muted-foreground">{app.slug} · {app.built_with} · {app.status}</p><div className="mt-2"><OfficialBadge d={designation} owner={ws.name} /></div></div>
         <div className="flex flex-wrap gap-2">
           {live && app.status === "active" && <Button asChild><a href={customerHref("space", app.slug)} target="_blank" rel="noreferrer">Open app</a></Button>}
-          {canManage && live && <Button variant="outline" onClick={exportZip}>Export</Button>}
+          {canManage && versions.some(v=>v.has_compiled||v.source_path) && <Button variant="outline" onClick={exportZip}>Export</Button>}
         </div>
       </div>
       <EdgePanel app={app} canManage={canManage} onDone={load} />
+      {app.description && <p className="mt-6 max-w-3xl text-muted-foreground">{app.description}</p>}
       <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm sm:grid-cols-4">
         {[["Status", live ? "Live" : "Not deployed"], ["Live version", live ? `#${live.number}${(live.manifest as { version?: string } | null)?.version ? ` · ${(live.manifest as { version: string }).version}` : ""}` : "—"], ["Storage", fmtBytes(storage)], ["Last deploy", versions[0] ? new Date(versions[0].created_at).toLocaleString() : "—"]].map(([k, v]) => (
           <div key={k} className="bg-background p-5"><dt className="text-muted-foreground">{k}</dt><dd className="mt-1 font-medium text-foreground">{v}</dd></div>))}
@@ -256,6 +265,7 @@ function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
         <TabsContent value="sharing"><SharingPanel app={app} canManage={canManage} onDone={load} /></TabsContent>
         {canManage && <TabsContent value="deploy"><Deploy app={app} ws={ws} onDone={load} /></TabsContent>}
         <TabsContent value="versions">
+          {canManage && <VersionCompare appId={app.id} versions={versions} />}
           <ul className="divide-y divide-border rounded-2xl border border-border">
             {versions.length === 0 && <li className="p-5 text-sm text-muted-foreground">No versions yet.</li>}
             {versions.map((v) => {
@@ -263,19 +273,20 @@ function AppDetail({ ws, workspaces }: { ws: Ws; workspaces: Ws[] }) {
               return (
                 <li key={v.id} className="flex flex-wrap items-center gap-4 p-5 text-sm">
                   <span className="font-medium text-foreground">#{v.number}</span>
-                  <span className={v.status === "failed" || v.approval_status === "rejected" ? "text-destructive" : "text-foreground"}>{v.id === app.current_version_id ? "Live" : v.approval_status === "pending" ? "Pending approval" : v.approval_status === "rejected" ? "Turned down" : STATUS_LABEL[v.status as VersionStatus] ?? v.status}</span>
+                  <span className={v.status === "failed" || v.approval_status === "rejected" ? "text-destructive" : "text-foreground"}>{v.retired_at ? "Retired version" : v.id === app.current_version_id ? "Live" : v.approval_status === "pending" ? "Pending approval" : v.approval_status === "rejected" ? "Turned down" : STATUS_LABEL[v.status as VersionStatus] ?? v.status}</span>
                   <span className="text-muted-foreground">{KIND_LABEL[v.kind as ArchiveKind] ?? v.kind} · Compiled files: {v.has_compiled ? "yes" : "no"}{v.source_path ? " · Source kept" : ""}</span>
                   <span className="text-muted-foreground">{v.file_count} files · {fmtBytes(Number(v.total_bytes))} · {new Date(v.created_at).toLocaleString()}</span>
                   {val?.errors?.length ? <span className="w-full text-xs text-destructive">{val.errors.slice(0, 3).join(" · ")}</span> : null}
                   <DepsSummary deps={v.deps as DepReport | null} />
                   {v.notes && <p className="w-full text-muted-foreground">{v.notes}</p>}
-                  {canManage && v.status === "ready" && v.has_compiled && <Button size="sm" variant="outline" asChild><Link target="_blank" to={`/spaces/a/${app.slug}?preview=${v.id}&app=${app.id}`}>Review version #{v.number}</Link></Button>}
+                  {canManage && ROLE_RANK[ws.role]>=3 && v.id!==app.current_version_id && !v.retired_at && <Button size="sm" variant="ghost" onClick={async()=>{if(!window.confirm(`Retire version #${v.number}? It can still be exported, but no longer previewed or made live.`))return;try{await spacesApi({action:"retire_version",app_id:app.id,version_id:v.id});toast.success("Version retired.");load();}catch(e){toast.error((e as Error).message);}}}>Retire version</Button>}
+                  {canManage && v.status === "ready" && v.has_compiled && !v.retired_at && <Button size="sm" variant="outline" asChild><Link target="_blank" to={`/spaces/a/${app.slug}?preview=${v.id}&app=${app.id}`}>Review version #{v.number}</Link></Button>}
                   {v.approval_status === "pending" && ROLE_RANK[ws.role] >= 3 && (
                     <span className="ml-auto flex gap-2">
                       <Button size="sm" onClick={async () => { try { await spacesApi({ action: "decide_approval", app_id: app.id, version_id: v.id, approve: true }); toast.success(`Version #${v.number} approved and live.`); } catch (e) { toast.error((e as Error).message); } load(); }}>Approve</Button>
                       <Button size="sm" variant="ghost" onClick={async () => { try { await spacesApi({ action: "decide_approval", app_id: app.id, version_id: v.id, approve: false }); toast("Turned down."); } catch (e) { toast.error((e as Error).message); } load(); }}>Turn down</Button>
                     </span>)}
-                  {canManage && v.status === "ready" && v.id !== app.current_version_id && v.approval_status !== "pending" && v.approval_status !== "rejected" && !app.retired_at && (
+                  {canManage && v.status === "ready" && !v.retired_at && v.id !== app.current_version_id && v.approval_status !== "pending" && v.approval_status !== "rejected" && !app.retired_at && (
                     <Button size="sm" variant="outline" className="ml-auto" onClick={async () => { try { await spacesApi({ action: "rollback", app_id: app.id, version_id: v.id }); toast.success(`Version #${v.number} is live.`); load(); } catch (e) { toast.error((e as Error).message); } }}>Make live</Button>)}
                 </li>);
             })}
@@ -348,6 +359,8 @@ function Deploy({ app, ws, onDone }: { app: App; ws: Ws; onDone: () => void }) {
     try {
       const r = await spacesApi<NonNullable<typeof result>>({ action: "deploy", app_id: app.id, upload_path: path, mode, notes: noteOverride ?? (notes || undefined), accept_risk: acceptRisk || undefined });
       setResult(r);
+      window.__lovableEvents?.track?.("project.spaces_import_result",{success:r.ok===true});
+      if(r.published) window.__lovableEvents?.track?.("project.spaces_published");
       setBlockedPath(r.code === "deps_blocked" ? path : null);
       if (r.ok) toast.success(r.pending_approval ? "Sent for approval." : r.published ? "Published." : "Saved.");
     } catch (e) { setResult({ ok: false, errors: [(e as Error).message] }); setBlockedPath(null); }
@@ -357,6 +370,7 @@ function Deploy({ app, ws, onDone }: { app: App; ws: Ws; onDone: () => void }) {
     if (!file) return;
     if (file.size > LIMITS.maxZipBytes) return toast.error("The ZIP is over 50 MB.");
     setBusy(true); setResult(null); setBlockedPath(null);
+    window.__lovableEvents?.track?.("project.spaces_import_started",{method});
     const path = `uploads/${app.id}/${crypto.randomUUID()}.zip`;
     const { error } = await supabase.storage.from("spaces-artifacts").upload(path, file, { contentType: "application/zip" });
     if (error) { setBusy(false); return toast.error(error.message); }
@@ -389,7 +403,7 @@ function Deploy({ app, ws, onDone }: { app: App; ws: Ws; onDone: () => void }) {
           {blockedPath && (
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <p className="text-muted-foreground">Some packages this app uses have critical known vulnerabilities. Update them and upload again, or deploy anyway if you accept the risk.</p>
-              <Button size="sm" variant="destructive" disabled={busy} onClick={() => send(blockedPath, true)}>Deploy anyway</Button>
+              {ROLE_RANK[ws.role]>=3 ? <Button size="sm" variant="destructive" disabled={busy} onClick={() => send(blockedPath, true)}>Deploy anyway</Button> : <p className="text-sm">Ask an owner or administrator to accept critical dependency risk.</p>}
             </div>)}
           {result.kind && <p className="mt-1 text-muted-foreground">Detected: {KIND_LABEL[result.kind]}</p>}
           {result.reasons?.map((r) => <p key={r} className="mt-2 text-foreground">{r}</p>)}
@@ -471,7 +485,7 @@ function Members({ ws, uid, onNew, onChanged }: { ws: Ws; uid: string; onNew: (i
           <div className="mt-4 flex flex-wrap gap-2"><Input className="max-w-xs" type="email" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             <select aria-label="Invite role" className={sel} value={role} onChange={(e) => setRole(e.target.value)}>{(ws.role === "owner" ? ["admin", "developer", "viewer"] : ["developer", "viewer"]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select>
             <Button onClick={invite} disabled={!email}>Create invite</Button></div>
-          {link && <div className="mt-4 rounded-2xl border border-border p-4 text-sm"><p className="text-muted-foreground">Send this link to them. It works once, for that email, for 7 days.</p><div className="mt-2 flex gap-2"><Input readOnly value={link} /><Button variant="outline" onClick={() => { navigator.clipboard.writeText(link); toast.success("Copied."); }}>Copy</Button></div></div>}
+          {link && <div className="mt-4 rounded-2xl border border-border p-4 text-sm"><p className="text-muted-foreground">Send this link to them. It works once, for that email, for 7 days.</p><div className="mt-2 flex gap-2"><Input aria-label="Invitation link" readOnly value={link} /><Button variant="outline" onClick={() => { navigator.clipboard.writeText(link); toast.success("Copied."); }}>Copy</Button></div></div>}
         </div>
       )}
       <WorkspaceSettings ws={ws} onSaved={onChanged} />

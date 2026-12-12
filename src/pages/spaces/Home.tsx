@@ -30,9 +30,9 @@ const demos = [
 
 const ecosystem = [
   { name: "Spaces Personal", for: "Individuals, creators and developers", status: "Available in beta", live: true, body: "Deploy static apps, keep them private or share a link, track versions and export everything. Source imports are detected today; automated builds are in development." },
-  { name: "Spaces Teams", for: "Small businesses and departments", status: "Available in beta", live: true, body: "Team workspaces, invites, four roles, optional deploy approvals, app transfers between workspaces and an activity history work today. Shared libraries are in development." },
-  { name: "Spaces Enterprise", for: "Organizations that need oversight", status: "Partly available", live: true, body: "Organization workspaces own their apps, so tools outlast any one employee. Deploy approvals and an activity history work today. Organization-wide policies and administration are in development." },
-  { name: "Spaces Library", for: "Discovery and reuse", status: "In development", live: false, body: "Your private workspace Library exists today. Planned: shared organizational libraries and reusable apps." },
+  { name: "Spaces Teams", for: "Small businesses and departments", status: "Available in beta", live: true, body: "Team workspaces, invites, four roles, optional deploy approvals, app transfers between workspaces and an activity history work today. Shared Library publication is implemented and undergoing beta validation." },
+  { name: "Spaces Enterprise", for: "Organizations that need oversight", status: "Partly available", live: true, body: "Organization workspaces own their apps, so tools outlast any one employee. Deploy approvals and an activity history work today. Organization inventories, parent workspaces and offboarding controls are implemented and undergoing validation. Enterprise SSO remains planned." },
+  { name: "Spaces Library", for: "Discovery and reuse", status: "In validation", live: false, body: "Browse intentionally published apps and try working static examples. Shared collections and authorized template copying are implemented; multi-user validation is still required." },
 ];
 
 const ivory = "text-[hsl(var(--spaces-ivory))]";
@@ -59,7 +59,7 @@ export default function SpacesHome() {
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[hsl(var(--spaces-ivory)/0.85)] sm:text-xl">The freedom to build. The infrastructure to govern.</p>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-[hsl(var(--spaces-ivory)/0.6)]">Spaces is being developed to simplify how software is deployed, shared, and utilized — from individual applications to collaborative organizational environments.</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <Button size="lg" asChild className={btnPrimary}><Link to="/spaces/app">Start free in beta</Link></Button>
+                <Button size="lg" asChild className={btnPrimary}><Link to="/spaces/app" onClick={()=>window.__lovableEvents?.track?.("project.spaces_start_clicked")}>Start free in beta</Link></Button>
                 <Button size="lg" variant="outline" asChild className={btnGhost}><Link to="/spaces/guide">Deployment guide</Link></Button>
                 <Button size="lg" variant="outline" asChild className={btnGhost}><Link to="/spaces/library">Try an example</Link></Button>
               </div>

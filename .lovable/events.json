@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.spaces_app_created": {
+      "event_schema_version": 1,
+      "description": "A new Spaces application is successfully created.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    "project.spaces_import_result": {
+      "event_schema_version": 1,
+      "description": "Application inspection returns a success or failure.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      }
+    },
+    "project.spaces_import_started": {
+      "event_schema_version": 1,
+      "description": "A visitor begins uploading a compiled or source application.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "compiled",
+              "source",
+              "github"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "type": "object"
+      }
+    },
+    "project.spaces_published": {
+      "event_schema_version": 1,
+      "description": "A compiled version is published within Spaces; not a claim that the public hostname is active.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    "project.spaces_shared": {
+      "event_schema_version": 1,
+      "description": "An application manager saves a sharing choice.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "enum": [
+              "private",
+              "selected",
+              "workspace",
+              "organization",
+              "public"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope"
+        ],
+        "type": "object"
+      }
+    },
+    "project.spaces_start_clicked": {
+      "event_schema_version": 1,
+      "description": "A visitor selects the primary Spaces start button.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    "project.spaces_workspace_created": {
+      "event_schema_version": 1,
+      "description": "A Spaces workspace is successfully created.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "personal",
+              "team",
+              "organization"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

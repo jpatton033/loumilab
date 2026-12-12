@@ -21,3 +21,26 @@ describe('working static examples',()=>{
  it('adds actual expense inputs',()=>expect(expenseTotal([10,20,30])).toBe(60));
  it('refuses negative expense',()=>expect(()=>expenseTotal([10,-1])).toThrow());
 });
+
+import { routingErrors,routeFor } from '../../../supabase/functions/_shared/spacesRouting';
+import { servingStateAllowed,servingNeedsIdentity } from '../../../supabase/functions/_shared/spacesServing';
+describe('same-application routing',()=>{
+ it('refuses redirects to another origin',()=>expect(routingErrors({redirects:[{from:'/old',to:'https://example.com'}]})).not.toEqual([]));
+ it('refuses paths escaping an application',()=>expect(routingErrors({rewrites:[{from:'/old',to:'../another-app/index.html'}]})).not.toEqual([]));
+ it('resolves validated local redirects',()=>expect(routeFor('old',{redirects:[{from:'/old',to:'/new',status:301}]})).toEqual({path:'old',redirect:'/new',status:301}));
+ it('rewrites only to app-relative files',()=>expect(routeFor('about',{rewrites:[{from:'/about',to:'pages/about.html'}]})).toEqual({path:'pages/about.html'}));
+});
+describe('private serving state',()=>{
+ const app={status:'active',visibility:'private',sharing_scope:'inherit',access_epoch:2};
+ it('revokes tokens after a sharing epoch change',()=>expect(servingStateAllowed(app,{epoch:1},false)).toBe(false));
+ it('suspension denies every file',()=>expect(servingStateAllowed(app,{epoch:2},true)).toBe(false));
+ it('retirement denies every file',()=>expect(servingStateAllowed({...app,status:'archived'},{epoch:2},false)).toBe(false));
+ it('legacy public tokens do not open private apps',()=>expect(servingStateAllowed(app,{},false)).toBe(false));
+ it('private and preview files require current identity',()=>{expect(servingNeedsIdentity(app,false)).toBe(true);expect(servingNeedsIdentity({visibility:'link',sharing_scope:'inherit'},true)).toBe(true);});
+});
+
+import { versionChanges } from '../../../supabase/functions/_shared/spacesVersions';
+describe('actual version differences',()=>{
+ it('reports added, removed and changed compiled files',()=>expect(versionChanges({'old.html':{bytes:5,sha256:'a'},'index.html':{bytes:10,sha256:'b'}},{'new.html':{bytes:6,sha256:'c'},'index.html':{bytes:12,sha256:'d'}})).toEqual({available:true,added:['new.html'],removed:['old.html'],changed:['index.html'],bytes_before:15,bytes_after:18}));
+ it('does not fabricate differences for legacy versions',()=>expect(versionChanges(null,{}).available).toBe(false));
+});

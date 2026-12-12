@@ -7,6 +7,7 @@ import { agreementBlocks, AGREEMENT_REQUIRED } from "../_shared/spacesAgreement.
 import { detectBuild, validateBuildSettings, initialBuildStatus, isSensitive, BUILD_LIMITS, CANCELLABLE } from "../_shared/spacesSource.ts";
 import { parsePackages, checkPackages } from "../_shared/spacesVulns.ts";
 import { requiresReview } from "../_shared/spacesManagement.ts";
+import { versionChanges, type FileManifest } from "../_shared/spacesVersions.ts";
 import { syncEdge, recheckEdge, edgeUrl, fetchUsage } from "../_shared/spacesEdge.ts";
 import { validateManifest, validateFiles, checkEntryHtml, contentType, LIMITS, SPEC_VERSION, classifyArchive, checkZipEntry, preservable, statusForKind, UNZIP_LIMITS, type Classification } from "../_shared/spacesSpec.ts";
 
@@ -24,10 +25,12 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("restore"), app_id: z.string().uuid() }),
   z.object({ action: z.literal("decide_approval"), app_id: z.string().uuid(), version_id: z.string().uuid(), approve: z.boolean() }),
   z.object({ action: z.literal("rollback"), app_id: z.string().uuid(), version_id: z.string().uuid() }),
-  z.object({ action: z.literal("export"), app_id: z.string().uuid() }),
+  z.object({ action: z.literal("export"), app_id: z.string().uuid(), version_id: z.string().uuid().optional() }),
   z.object({ action: z.literal("passport"), app_id: z.string().uuid() }),
   z.object({ action: z.literal("open"), slug: z.string().max(60) }),
   z.object({ action: z.literal("preview"), app_id: z.string().uuid(), version_id: z.string().uuid() }),
+  z.object({ action:z.literal("compare_versions"),app_id:z.string().uuid(),before:z.string().uuid(),after:z.string().uuid() }),
+  z.object({ action:z.literal("retire_version"),app_id:z.string().uuid(),version_id:z.string().uuid() }),
   z.object({ action: z.literal("edge_sync"), app_id: z.string().uuid() }),
   z.object({ action: z.literal("edge_check"), app_id: z.string().uuid() }),
 ]);
@@ -111,8 +114,8 @@ Deno.serve(async (req) => {
   const { data: suspension } = await admin.from("spaces_suspensions").select("app_id").eq("app_id",app.id).maybeSingle();
   if (suspension && body.action !== "export") return json({ error: "This application is suspended. Contact Loumilab." }, 403);
   if (body.action === "preview") {
-    const { data: v } = await admin.from("spaces_versions").select("id,has_compiled,status,manifest").eq("id",body.version_id).eq("app_id",app.id).maybeSingle();
-    if (!v?.has_compiled || v.status !== "ready" || app.status !== "active") return json({ error: "This version has no usable compiled preview." },400);
+    const { data: v } = await admin.from("spaces_versions").select("id,has_compiled,status,manifest,retired_at").eq("id",body.version_id).eq("app_id",app.id).maybeSingle();
+    if (!v?.has_compiled || v.status !== "ready" || v.retired_at || app.status !== "active") return json({ error: "This version has no usable compiled preview." },400);
     const token = await signServe({ a:app.id,v:v.id,e:Math.floor(Date.now()/1000)+900,u:user.id,epoch:app.access_epoch,preview:true });
     return json({ name:app.name,base:`${Deno.env.get("SUPABASE_URL")}/functions/v1/spaces-serve/${token}/`,entry:(v.manifest as { entry?: string } | null)?.entry ?? "index.html" });
   }
@@ -120,11 +123,25 @@ Deno.serve(async (req) => {
   const governed = body.action === "deploy" || body.action === "rollback" || body.action === "restore" || (body.action === "decide_approval" && body.approve) || (body.action === "edge_sync" && app.visibility === "link" && app.status === "active");
   if (governed && await agreementBlocks(user.id)) return json({ error: AGREEMENT_REQUIRED, code: "agreement_required" }, 403);
   const { data: rankData } = await admin.rpc("spaces_role_rank", { _ws: app.workspace_id, _uid: user.id });
-  const rank = Number(rankData ?? 0);
-  const { data: wsRow } = await admin.from("spaces_workspaces").select("require_approval,allow_public,archived_at").eq("id", app.workspace_id).single();
+  let rank = Number(rankData ?? 0);
+  const { data: wsRow } = await admin.from("spaces_workspaces").select("require_approval,allow_public,archived_at,parent_id").eq("id", app.workspace_id).single();
+  const { data: org } = wsRow?.parent_id ? await admin.from("spaces_workspaces").select("require_approval,allow_public,archived_at").eq("id",wsRow.parent_id).single() : { data:null };
+  if(wsRow?.parent_id){const {data:parentRank}=await admin.rpc("spaces_role_rank",{_ws:wsRow.parent_id,_uid:user.id});rank=Math.max(rank,Number(parentRank??0));}
   if (wsRow?.archived_at && body.action !== "export") return json({ error: "Restore the workspace before changing this app." },400);
-  if (!wsRow?.allow_public && app.visibility === "link" && ["deploy","rollback","edge_sync","decide_approval"].includes(body.action)) return json({ error: "This workspace does not allow public publication." },403);
-  const needsApproval = requiresReview(!!wsRow?.require_approval,app.risk_level,rank);
+  if ((wsRow?.allow_public===false || org?.allow_public===false) && app.visibility === "link" && ["deploy","rollback","edge_sync","decide_approval"].includes(body.action)) return json({ error: "This workspace or organization does not allow public publication." },403);
+  const needsApproval = requiresReview(!!wsRow?.require_approval || !!org?.require_approval,app.risk_level,rank);
+  if(body.action==="compare_versions"){
+    const {data:versions}=await admin.from("spaces_versions").select("id,file_manifest").eq("app_id",app.id).in("id",[body.before,body.after]);
+    if(!versions?.some(v=>v.id===body.before)||!versions.some(v=>v.id===body.after))return json({error:"Choose two versions from this application."},400);
+    return json(versionChanges(versions.find(v=>v.id===body.before)!.file_manifest as FileManifest|null,versions.find(v=>v.id===body.after)!.file_manifest as FileManifest|null));
+  }
+  if(body.action==="retire_version"){
+    if(rank<3||body.version_id===app.current_version_id)return json({error:"Only administrators can retire unused versions. The current version cannot be retired."},403);
+    const {data:v}=await admin.from("spaces_versions").select("id,number").eq("app_id",app.id).eq("id",body.version_id).maybeSingle();
+    if(!v)return json({error:"Version not found."},404);
+    const {error}=await admin.from("spaces_versions").update({retired_at:new Date().toISOString()}).eq("id",v.id);if(error)return json({error:"Version could not be retired."},500);
+    await event(app,"version_retired",{number:v.number},user.id);return json({ok:true});
+  }
   const entryOf = async (verId: string) => {
     const { data: v } = await admin.from("spaces_versions").select("manifest").eq("id", verId).single();
     return (v?.manifest as { entry?: string } | null)?.entry ?? "index.html";
@@ -152,9 +169,9 @@ Deno.serve(async (req) => {
 
   if (body.action === "decide_approval") {
     if (rank < 3) return json({ error: "Only owners and administrators can approve deploys." }, 403);
-    const { data: ver } = await admin.from("spaces_versions").select("id,number,status,approval_status,created_by").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
+    const { data: ver } = await admin.from("spaces_versions").select("id,number,status,approval_status,created_by,retired_at").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
     if (!ver || ver.approval_status !== "pending") return json({ error: "That deploy isn't waiting for approval." }, 400);
-    if (body.approve && (app.retired_at || ver.status !== "ready")) return json({ error: "Restore the app and use a ready version before approving." },400);
+    if (body.approve && (app.retired_at || ver.retired_at || ver.status !== "ready")) return json({ error: "Restore the app and use a ready, non-retired version before approving." },400);
     await admin.from("spaces_versions").update({ approval_status: body.approve ? "approved" : "rejected", approval_decided_by: user.id, approval_decided_at: new Date().toISOString() }).eq("id", ver.id);
     if (!body.approve) { await event(app, "approval_rejected", { number: ver.number }, user.id); return json({ ok: true }); }
     if (app.retired_at) return json({ error: "Restore the app before approving a deploy." }, 400);
@@ -200,6 +217,7 @@ Deno.serve(async (req) => {
     const depText = (p: string) => (files[p] && files[p].length < 8 * 1024 * 1024 ? strFromU8(files[p]) : null);
     const parsed = parsePackages(Object.keys(files), depText);
     const deps = await checkPackages(parsed.pkgs, parsed.source);
+    if(deps.verdict === "blocked" && body.accept_risk && rank<3)return json({error:"An owner or administrator must accept critical dependency risk."},403);
     if (deps.verdict === "blocked" && !body.accept_risk) {
       return json({ ok: false, code: "deps_blocked", deps, error: "Critical security issues were found in this app's packages." }, 409);
     }
@@ -226,7 +244,7 @@ Deno.serve(async (req) => {
       let manifestRaw: unknown = null;
       if (manifestKey && files[manifestKey]) { try { manifestRaw = JSON.parse(strFromU8(files[manifestKey])); } catch { errors.push("spaces.json isn't valid JSON."); } }
       if (manifestRaw) { const r = validateManifest(manifestRaw); errors.push(...r.errors); warnings.push(...r.warnings); manifest = r.manifest as unknown as Record<string, unknown> ?? null; }
-      else if (!errors.length) warnings.push("No spaces.json found. Spaces used defaults; add one to describe your app.");
+      else if (!errors.length) manifest = { specVersion:SPEC_VERSION,name:app.name,version:`0.0.${number}`,type:"static",entry:"index.html",builtWith:app.built_with,routing:"spa",description:app.description??undefined };
       const entry = (manifest?.entry as string) ?? "index.html";
       const root = cls.compiledRoot ?? "";
       source = Object.fromEntries(Object.entries(files).filter(([p]) => p.startsWith(root)).map(([p, d]) => [p.slice(root.length), d]));
@@ -253,11 +271,14 @@ Deno.serve(async (req) => {
       if (sErr) source_path = null;
     }
     if (publish && fv) {
+      const fingerprints:FileManifest={};
       const queue = [...fv.kept];
       const worker = async () => {
         for (let f = queue.shift(); f; f = queue.shift()) {
           const { error: uErr } = await store().upload(`sites/${app.id}/${ver.id}/${f.path}`, source[fv!.root + f.path], { contentType: contentType(f.path), upsert: true });
           if (uErr) throw new Error(uErr.message);
+          const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",source[fv!.root+f.path]));
+          fingerprints[f.path]={bytes:f.size,sha256:Array.from(digest).map(x=>x.toString(16).padStart(2,"0")).join("")};
         }
       };
       try { await Promise.all(Array.from({ length: 8 }, worker)); }
@@ -266,15 +287,18 @@ Deno.serve(async (req) => {
         await store().remove([body.upload_path]);
         return json({ error: "Storing files failed. Try again." }, 500);
       }
+      await admin.from("spaces_versions").update({file_manifest:fingerprints}).eq("id",ver.id);
     }
-    await admin.from("spaces_versions").update({ has_compiled: publish, source_path }).eq("id", ver.id);
+    const {error:readyError}=await admin.from("spaces_versions").update({ has_compiled: publish, source_path }).eq("id", ver.id);
+    if(readyError)return json({error:"Files were stored, but the version could not be finalized. The previous production version remains unchanged."},500);
     await store().remove([body.upload_path]);
     if (publish && needsApproval) {
       await event(app, "approval_requested", { number, files: fv!.kept.length, deps: deps.verdict }, user.id);
       return json({ ok: true, published: false, pending_approval: true, status, kind: cls.kind, reasons: cls.reasons, version_id: ver.id, number, warnings, deps });
     }
     if (publish) {
-      await admin.from("spaces_apps").update({ current_version_id: ver.id }).eq("id", app.id);
+      const {error:publishError}=await admin.from("spaces_apps").update({ current_version_id: ver.id }).eq("id", app.id);
+      if(publishError)return json({error:"This version was saved, but could not be published. The previous production version remains unchanged."},500);
       await event(app, isExport ? "imported" : "deployed", { number, files: fv!.kept.length, bytes: total, version: manifest?.version ?? null, deps: deps.verdict, risk_accepted: deps.verdict === "blocked" || undefined, log: warnings.slice(0, 10) }, user.id);
       const edge = await syncEdge(app, ver.id, (manifest?.entry as string) ?? "index.html");
       await event(app, "edge_" + edge.edge_status, { number, url: edgeUrl(app.slug), log: edge.error ? [edge.error] : undefined }, user.id);
@@ -284,6 +308,7 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "request_build") {
+    await admin.rpc("spaces_expire_unavailable_builds");
     const { data: ver } = await admin.from("spaces_versions").select("id,number,status,source_path,classification,total_bytes,notes").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
     if (!ver || ver.status !== "build_required" || !ver.source_path) return json({ error: "That version has no source to build." }, 400);
     const plan = (ver.classification as { build?: ReturnType<typeof detectBuild> } | null)?.build;
@@ -318,8 +343,8 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "rollback") {
-    const { data: ver } = await admin.from("spaces_versions").select("id,number,status,approval_status").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
-    if (!ver || ver.status !== "ready" || ver.approval_status === "pending" || ver.approval_status === "rejected") return json({ error: "That version can't be restored." }, 400);
+    const { data: ver } = await admin.from("spaces_versions").select("id,number,status,approval_status,retired_at").eq("id", body.version_id).eq("app_id", app.id).maybeSingle();
+    if (!ver || ver.status !== "ready" || ver.retired_at || ver.approval_status === "pending" || ver.approval_status === "rejected") return json({ error: "That version can't be restored." }, 400);
     if (needsApproval) return json({ error: "This workspace requires approval; ask an owner or administrator to roll back." }, 403);
     await admin.from("spaces_apps").update({ current_version_id: ver.id }).eq("id", app.id);
     await event(app, "rolled_back", { number: ver.number }, user.id);
@@ -335,8 +360,10 @@ Deno.serve(async (req) => {
   if (body.action === "edge_check") return json(await recheckEdge(app));
 
   // export
-  if (!app.current_version_id) return json({ error: "Deploy a version before exporting." }, 400);
-  const { data: ver } = await admin.from("spaces_versions").select("*").eq("id", app.current_version_id).single();
+  const chosen = body.action === "export" ? body.version_id ?? app.current_version_id : app.current_version_id;
+  const verQuery=admin.from("spaces_versions").select("*").eq("app_id",app.id);
+  const { data: ver }=chosen?await verQuery.eq("id",chosen).maybeSingle():await verQuery.neq("status","failed").order("number",{ascending:false}).limit(1).maybeSingle();
+  if(!ver || (!ver.has_compiled && !ver.source_path))return json({error:"No retained source or compiled files are available for this version."},400);
   const prefix = `sites/${app.id}/${ver.id}`;
   const out: Record<string, Uint8Array> = {};
   const walk = async (dir: string): Promise<void> => {
@@ -351,13 +378,17 @@ Deno.serve(async (req) => {
     if (!data || data.length<1000) break;
     }
   };
-  await walk(prefix);
+  if(ver.has_compiled)await walk(prefix);
   const passport = await buildPassport(app.id);
   const manifest = ver.manifest ?? { specVersion: SPEC_VERSION, name: app.name, version: `0.0.${ver.number}`, type: "static", entry: "index.html", builtWith: app.built_with };
   if (ver.source_path) { const { data: src } = await store().download(ver.source_path); if (src) out["source.zip"] = new Uint8Array(await src.arrayBuffer()); }
   out["spaces.json"] = strToU8(JSON.stringify(manifest, null, 2));
   out["passport.json"] = strToU8(JSON.stringify(passport, null, 2));
+  out["documentation.md"] = strToU8(app.documentation??"");
+  const {data:configMeta}=await admin.from("spaces_app_config").select("environment,name,description").eq("app_id",app.id);
+  out["public-config-metadata.json"]=strToU8(JSON.stringify(configMeta??[],null,2));
   out["README.md"] = strToU8(`# ${app.name}\n\nPortable export from Loumilab Spaces (${new Date().toISOString().slice(0, 10)}).\n\n- \`app/\` — the built application. Host it on any static web host (open app/index.html).\n- \`spaces.json\` — Spaces App Specification manifest.\n- \`passport.json\` — identity, versions and history.\n\nTo bring it back into Spaces, create an app and upload this ZIP on the Deploy tab.\n`);
+  if(!ver.has_compiled)out["README.md"]=strToU8(`# ${app.name}\n\nSource-only export. Unpack source.zip to recover the retained source. No compiled application is present and this package cannot be published directly. External databases, credentials and service data are not included.\n`);
   const zip = zipSync(out, { level: 6 });
   const path = `exports/${app.id}/${Date.now()}.zip`;
   const { error: upErr } = await store().upload(path, zip, { contentType: "application/zip" });

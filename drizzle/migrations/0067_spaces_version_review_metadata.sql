@@ -1,0 +1,1 @@
+ALTER TABLE public.spaces_versions ADD COLUMN file_manifest jsonb, ADD COLUMN retired_at timestamptz;

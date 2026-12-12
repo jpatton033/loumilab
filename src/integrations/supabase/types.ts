@@ -7966,12 +7966,14 @@ export type Database = {
           created_by: string | null
           deps: Json | null
           file_count: number
+          file_manifest: Json | null
           has_compiled: boolean
           id: string
           kind: string
           manifest: Json | null
           notes: string | null
           number: number
+          retired_at: string | null
           source_path: string | null
           status: string
           total_bytes: number
@@ -7988,12 +7990,14 @@ export type Database = {
           created_by?: string | null
           deps?: Json | null
           file_count?: number
+          file_manifest?: Json | null
           has_compiled?: boolean
           id?: string
           kind?: string
           manifest?: Json | null
           notes?: string | null
           number: number
+          retired_at?: string | null
           source_path?: string | null
           status: string
           total_bytes?: number
@@ -8009,12 +8013,14 @@ export type Database = {
           created_by?: string | null
           deps?: Json | null
           file_count?: number
+          file_manifest?: Json | null
           has_compiled?: boolean
           id?: string
           kind?: string
           manifest?: Json | null
           notes?: string | null
           number?: number
+          retired_at?: string | null
           source_path?: string | null
           status?: string
           total_bytes?: number

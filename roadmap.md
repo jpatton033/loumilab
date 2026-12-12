@@ -8,3 +8,4 @@
 - [ ] Stage G: rule tests and end-to-end/security checks.
 - [ ] Stage H: readiness report, capacity and remaining actions.
 - [ ] External source execution/GitHub/custom hostname/SSO activation: deferred by current spending restriction; not beta prerequisites for compiled static apps.
+- [ ] Authorized temporary-account testing: accept current Spaces hosting agreement only as the temporary test user; exercise deploy, private review, updates, rollback/export and recovery. Personal acceptance stays untouched.

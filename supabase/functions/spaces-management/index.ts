@@ -65,11 +65,14 @@ Deno.serve(async req=>{
  const {data:old}=await admin.from("spaces_app_config").select("name").eq("app_id",app.id).eq("environment",body.environment);
  const removed=(old??[]).filter(e=>!body.entries.some(n=>n.name===e.name)).map(e=>e.name);if(removed.length){const {error}=await admin.from("spaces_app_config").delete().eq("app_id",app.id).eq("environment",body.environment).in("name",removed);if(error)throw error;}
  const {error}=await admin.from("spaces_config_events").insert({app_id:app.id,environment:body.environment,name:"Settings updated",actor_id:user.id});if(error)throw error;
- await record(app,user.id,"configuration_changed",{environment:body.environment,count:body.entries.length});return json({ok:true});}
+ await record(app,user.id,"configuration_changed",{environment:body.environment,count:body.entries.length});
+ if(body.environment==="production"&&app.visibility==="link"&&app.current_version_id){const {data:v}=await admin.from("spaces_versions").select("manifest").eq("id",app.current_version_id).single();const edge=await syncEdge(app,app.current_version_id,(v?.manifest as {entry?:string}|null)?.entry??"index.html");if(edge.error)return json({error:"Settings were saved, but public delivery could not be updated. Retry hosting before relying on them."},502);}
+ return json({ok:true});}
  if(body.action==="share"){
  const {data:ws}=await admin.from("spaces_workspaces").select("kind,parent_id,allow_public").eq("id",app.workspace_id).single();
+ const {data:org}=ws?.parent_id?await admin.from("spaces_workspaces").select("allow_public").eq("id",ws.parent_id).single():{data:null};
  if(body.scope==="organization"&&!ws?.parent_id&&ws?.kind!=="organization")return json({error:"Attach this workspace to an organization first."},400);
- if(body.scope==="public"&&!ws?.allow_public)return json({error:"This workspace prohibits public publishing."},403);
+ if(body.scope==="public"&&(ws?.allow_public===false||org?.allow_public===false))return json({error:"This workspace or organization prohibits public publishing."},403);
  if(body.scope!=="public"&&app.visibility==="link"){const edge=await syncEdge({...app,visibility:"private"},null);if(edge.error)return json({error:"Could not confirm the old public address is offline. Sharing was not changed."},502);}
  // Always revoke old explicit grants before changing scope; a failure stays fail-closed.
  const {error:del}=await admin.from("spaces_app_access").delete().eq("app_id",app.id);if(del)throw del;

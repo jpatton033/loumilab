@@ -463,6 +463,27 @@
       "when": 1797105172724,
       "tag": "0065_spaces_beta_resource_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1797105971683,
+      "tag": "0066_spaces_governance_permissions_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797106114788,
+      "tag": "0067_spaces_version_review_metadata",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797106584861,
+      "tag": "0068_spaces_organization_administrator_inheritance",
+      "breakpoints": true
     }
   ]
 }
