@@ -190,6 +190,47 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_nav_defaults: {
+        Row: {
+          id: number
+          layout: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          layout?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          layout?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      admin_nav_preferences: {
+        Row: {
+          layout: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          layout?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          layout?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_roles: {
         Row: {
           created_at: string
@@ -1714,6 +1755,8 @@ export type Database = {
         Row: {
           author: string | null
           body: string
+          body_doc: Json | null
+          body_format: string
           canonical_url: string | null
           created_at: string
           document_url: string | null
@@ -1743,6 +1786,8 @@ export type Database = {
         Insert: {
           author?: string | null
           body?: string
+          body_doc?: Json | null
+          body_format?: string
           canonical_url?: string | null
           created_at?: string
           document_url?: string | null
@@ -1771,6 +1816,8 @@ export type Database = {
         Update: {
           author?: string | null
           body?: string
+          body_doc?: Json | null
+          body_format?: string
           canonical_url?: string | null
           created_at?: string
           document_url?: string | null
@@ -8627,6 +8674,7 @@ export type Database = {
       }
       is_finance_admin: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      is_super_admin: { Args: { _uid: string }; Returns: boolean }
       is_valid_custom_project_upload_path: {
         Args: { object_name: string }
         Returns: boolean

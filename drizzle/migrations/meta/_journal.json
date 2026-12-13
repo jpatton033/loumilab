@@ -484,6 +484,13 @@
       "when": 1797106584861,
       "tag": "0068_spaces_organization_administrator_inheritance",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797171449765,
+      "tag": "0069_admin_nav_and_kc_rich_body",
+      "breakpoints": true
     }
   ]
 }
