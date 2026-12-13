@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import AdminShell from "@/components/admin/AdminShell";
@@ -7,14 +7,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import RichArticleEditor from "@/components/kc/RichArticleEditor";
+import StructuredArticleEditor, { type RichChange } from "@/components/kc/StructuredArticleEditor";
+import RichDocRenderer from "@/components/kc/rich/RichDocRenderer";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RICH_FORMAT, wordCount, type DocNode } from "@/lib/kc/richDoc";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadKcMedia, useAdminSections, useTags } from "@/lib/kc/queries";
 import { estimateReadMinutes, slugify, type KcArticleWithRelations, type KcStatus } from "@/lib/kc/types";
-import { ArrowLeft, ExternalLink, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, ExternalLink, Monitor, PanelRightClose, PanelRightOpen, Smartphone, Trash2, Upload } from "lucide-react";
 
 const ArticleEditor = () => {
   const { id } = useParams<{ id: string }>();
@@ -61,6 +64,11 @@ const ArticleEditor = () => {
     status: "draft" as KcStatus,
   });
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [rich, setRich] = useState<RichChange | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [showSettings, setShowSettings] = useState(true);
+  const [preview, setPreview] = useState<null | "desktop" | "mobile">(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -91,14 +99,16 @@ const ArticleEditor = () => {
     setSelectedTags((article.kc_article_tags ?? []).map((t) => t.kc_tags?.id).filter(Boolean) as string[]);
   }, [article]);
 
-  const save = async (statusOverride?: KcStatus) => {
+  const save = async (statusOverride?: KcStatus, silent = false) => {
     if (!id) return;
     const status = statusOverride ?? form.status;
     if (!form.title.trim() || !form.section_id) {
       toast({ title: "Title and section are required", variant: "destructive" });
       return;
     }
-    setSaving(true);
+    if (!silent) setSaving(true);
+    setSaveState("saving");
+    const bodyMd = rich ? rich.markdown : form.body;
     const slug = slugify(form.slug || form.title);
     const { error } = await supabase
       .from("kc_articles")
@@ -107,7 +117,8 @@ const ArticleEditor = () => {
         slug,
         section_id: form.section_id,
         summary: form.summary.trim() || null,
-        body: form.body,
+        body: bodyMd,
+        ...(rich ? { body_format: RICH_FORMAT, body_doc: rich.doc as never } : {}),
         author: form.author.trim() || null,
         hero_image_url: form.hero_image_url.trim() || null,
         seo_title: form.seo_title.trim() || null,
@@ -122,7 +133,7 @@ const ArticleEditor = () => {
         related_link_label: form.related_link_label.trim() || null,
         related_link_href: form.related_link_href.trim() || null,
         is_featured: form.is_featured,
-        read_minutes: estimateReadMinutes(form.body),
+        read_minutes: rich ? Math.max(1, Math.round(wordCount(rich.text) / 220)) : estimateReadMinutes(form.body),
         status,
         published_at:
           status === "published" ? article?.published_at ?? new Date().toISOString() : article?.published_at ?? null,
@@ -131,6 +142,7 @@ const ArticleEditor = () => {
 
     if (error) {
       setSaving(false);
+      setSaveState("error");
       toast({ title: "Save failed", description: error.message, variant: "destructive" });
       return;
     }
@@ -142,9 +154,36 @@ const ArticleEditor = () => {
 
     setForm((f) => ({ ...f, status, slug }));
     setSaving(false);
-    qc.invalidateQueries({ queryKey: ["kc"] });
-    toast({ title: status === "published" ? "Published" : "Saved" });
+    setDirty(false);
+    setSaveState("saved");
+    if (id) localStorage.removeItem(`kc.draft.${id}`);
+    if (!silent) {
+      qc.invalidateQueries({ queryKey: ["kc"] });
+      toast({ title: status === "published" ? "Published" : "Saved" });
+    }
   };
+
+  const onBodyChange = useCallback((c: RichChange) => {
+    setRich(c);
+    setDirty(true);
+    if (id) localStorage.setItem(`kc.draft.${id}`, JSON.stringify({ at: Date.now(), doc: c.doc }));
+  }, [id]);
+
+  // Autosave drafts 2.5s after the last edit. Published articles never auto-publish.
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useEffect(() => {
+    if (!dirty || form.status !== "draft") return;
+    const t = setTimeout(() => saveRef.current("draft", true), 2500);
+    return () => clearTimeout(t);
+  }, [dirty, rich, form, form.status]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirty]);
 
   const handleUpload = async (file: File, target: "hero" | "attachment") => {
     setUploading(true);
@@ -224,6 +263,14 @@ const ArticleEditor = () => {
                   </Link>
                 </Button>
               )}
+              <span className="text-xs text-muted-foreground" aria-live="polite">
+                {saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : dirty ? "Unsaved changes" : saveState === "saved" ? "All changes saved" : ""}
+              </span>
+              <Button variant="ghost" size="icon" aria-label="Desktop preview" onClick={() => setPreview("desktop")}><Monitor size={16} /></Button>
+              <Button variant="ghost" size="icon" aria-label="Mobile preview" onClick={() => setPreview("mobile")}><Smartphone size={16} /></Button>
+              <Button variant="ghost" size="icon" aria-label={showSettings ? "Hide article settings" : "Show article settings"} onClick={() => setShowSettings((x) => !x)}>
+                {showSettings ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
+              </Button>
               <Button variant="outline" disabled={saving} onClick={() => save("draft")}>
                 Save draft
               </Button>
@@ -233,7 +280,7 @@ const ArticleEditor = () => {
             </div>
           </div>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className={showSettings ? "mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]" : "mt-10 grid gap-10"}>
             <div className="space-y-6">
               <div>
                 <Label htmlFor="title">Title</Label>
@@ -266,15 +313,23 @@ const ArticleEditor = () => {
               </div>
               <div>
                 <Label>Body</Label>
-                <RichArticleEditor value={form.body} onChange={(body) => setForm((f) => ({ ...f, body }))} />
+                {article && (
+                  <StructuredArticleEditor
+                    key={article.id}
+                    articleId={article.id}
+                    doc={(article as any).body_format === RICH_FORMAT ? ((article as any).body_doc as never) : null}
+                    legacyMarkdown={article.body}
+                    onChange={onBodyChange}
+                  />
+                )}
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Estimated read time: {estimateReadMinutes(form.body)} min. Heading 2 sections build the on-page
-                  table of contents.
+                  Heading 2 sections build the on-page table of contents.{" "}
+                  {form.status === "draft" ? "Drafts save automatically." : "Published articles only change when you press Publish; unsaved edits are kept on this device."}
                 </p>
               </div>
             </div>
 
-            <aside className="space-y-6">
+            <aside className={showSettings ? "space-y-6" : "hidden"}>
               <div className="rounded-2xl border border-border bg-card p-5">
                 <Label>Section</Label>
                 <Select value={form.section_id} onValueChange={(v) => setForm({ ...form, section_id: v })}>
@@ -449,6 +504,16 @@ const ArticleEditor = () => {
           </div>
         </div>
       </section>
+      <Dialog open={!!preview} onOpenChange={(o) => !o && setPreview(null)}>
+        <DialogContent className={preview === "mobile" ? "max-h-[92vh] max-w-[420px] overflow-y-auto" : "max-h-[92vh] max-w-4xl overflow-y-auto"}>
+          <DialogHeader><DialogTitle>{preview === "mobile" ? "Mobile preview" : "Desktop preview"}</DialogTitle></DialogHeader>
+          <article className="rounded-2xl bg-[#f7f5f0] px-5 py-6 text-[#1a1a1a] [--foreground:0_0%_10%] [--border:40_15%_85%] [--muted:40_15%_92%]">
+            <h1 className="font-hero text-3xl font-semibold tracking-tight">{form.title || "Untitled"}</h1>
+            {form.summary && <p className="mt-3 text-[#555]">{form.summary}</p>}
+            {rich ? <RichDocRenderer doc={rich.doc as DocNode} /> : null}
+          </article>
+        </DialogContent>
+      </Dialog>
     </AdminShell>
   );
 };

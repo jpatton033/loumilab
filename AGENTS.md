@@ -3,9 +3,9 @@
 - Local Importer extraction runs only through the staff-only `local-import-run` edge function (Firecrawl via gateway), reading approved domains only and writing to candidates/evidence, never publishing — keeps approval the only path to public.
 - Anonymous Local listing submissions go only through the `submit_local_listing` RPC into `local_candidates` (source_type visitor) for staff review; sign-in is required only to claim — keeps approval the only path to public.
 - Admin people/merchant directory data (account email, verification, last sign-in) comes only through the staff-gated `admin_merchant_directory` RPC — auth tables are never exposed to the client.
-- Human photography sections use the shared brand PhotoSplit component and .photo-frame utility; card hover uses .glow-hover — keeps imagery and interaction consistent across Loumilab products.
+- Human photography sections use the shared brand PhotoSplit component and .photo-frame utility; card hover uses .glow-hover — consistent imagery.
 
-- Visual breaks (immersive image, statement, sequence, transition, editorial) use the shared components in src/components/brand/story — keeps the storytelling language consistent site-wide.
+- Visual breaks (immersive image, statement, sequence, transition, editorial) use the shared components in src/components/brand/story — consistent storytelling.
 - Homepage tiles use src/components/brand/apple/Tiles.tsx — consistent homepage.
 - Per-page SEO (title, description, canonical, og/twitter, WebPage + BreadcrumbList JSON-LD) goes only through SEOHead props; article overrides live on kc_articles SEO columns with automatic fallbacks — one place for head tags.
 - Raw-HTML SEO for public routes comes from scripts/prerender-heads.ts (postbuild), which writes dist/<route>/index.html with per-route head tags and an sr-only H1; add new public routes to its staticMeta and to generate-sitemap — crawlers that skip JS otherwise see only the homepage head.
@@ -31,7 +31,7 @@
 
 - Public pages open with Flow.tsx PageHero — one page flow.
 - Cinematic scroll scenes (Scene, LightsDown/LightsUp, hero exit) live in src/components/brand/story/Scene.tsx and only write a --p CSS var consumed by .scene-* utilities (transform/opacity/clip only, disabled for reduced motion) — keeps motion cheap, non-blocking and consistent.
-- Loumilab Spaces: customer code never runs on the loumilab.com origin (sandboxed srcdoc iframe, spaces-serve signed expiring tokens); deploy/rollback/export only via `spaces-api`, permissions only via spaces_can_view_app/spaces_can_manage_app, classification and safe-unzip rules only in _shared/spacesSpec.ts; only kind=static publishes; source/, sites/, exports/ stored separately; customer code is never built in Lovable Cloud — keeps sessions safe.
+- Loumilab Spaces: customer code never runs on loumilab.com (sandboxed iframe, signed spaces-serve tokens); deploy/rollback/export only via spaces-api, permissions via spaces_can_view/manage_app, rules in _shared/spacesSpec.ts; only kind=static publishes; never build customer code in Cloud.
 - Site atmosphere uses shared `--atmo-*` tokens and src/components/brand/atmosphere (Glow, Atmosphere, EditorialImage, Surface); `--spaces-*` alias them; color shifts come from overlapping glows and imagery, never scroll-driven background fades — one palette and one atmosphere system site-wide.
 - Customer site addresses (stores, Spaces apps, Local listings) are built only through src/lib/siteAddress.ts: displays always show <name>.loumilab.com, links use old paths until SUBDOMAINS_LIVE; subdomain hosts resolve via the resolve_customer_slug RPC and names are guarded cross-product by the guard_customer_slug trigger — one address rule and no collisions.
 - Post sign-in routing goes only through resolvePostAuthDestination in src/lib/portal.ts; Spaces and Orders use /spaces/sign-in and /orders/sign-in on one shared account and session — keeps each product its own portal without duplicate identities.
@@ -40,3 +40,5 @@
 - Orders showcase, public preview and builder share builder/schema.ts + SiteRenderer; presets/sample sites only in builder/presets.ts — visitors' designs stay publishable.
 - Sites (ex-Orders) pages live under /sites; old /orders paths forward via LegacyOrdersRedirect; store/receipt/quote/invoice/sign-in/legal stay on /orders — keeps old links and payment returns working.
 - Custom-solutions copy: only src/data/customSolutions.ts; CTAs → /custom?from=<key>.
+- Admin sidebar: pages only in the adminNav.ts registry (stable ids); saved layouts never grant access.
+- KC rich articles: body_format rich_v1 + body_doc JSON, rendered by RichDocRenderer without HTML injection; legacy Markdown untouched.

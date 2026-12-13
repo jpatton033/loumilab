@@ -8,6 +8,8 @@ import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import ArticleBody from "@/components/kc/ArticleBody";
+import RichDocRenderer, { docHeadings } from "@/components/kc/rich/RichDocRenderer";
+import type { DocNode } from "@/lib/kc/richDoc";
 import ArticleCard from "@/components/kc/ArticleCard";
 import TheDotSignup from "@/components/thedot/TheDotSignup";
 import EngagementPrompt from "@/components/thedot/EngagementPrompt";
@@ -30,7 +32,9 @@ const ResourceArticle = () => {
     }
   }, [article?.status, slug]);
 
+  const richDoc = (article as any)?.body_format === "rich_v1" ? ((article as any).body_doc as DocNode | null) : null;
   const headings = useMemo(() => {
+    if (richDoc) return docHeadings(richDoc);
     if (!article?.body) return [] as { id: string; text: string }[];
     return article.body
       .split("\n")
@@ -39,7 +43,7 @@ const ResourceArticle = () => {
         const text = line.replace(/^##\s+/, "").trim();
         return { id: slugify(text), text };
       });
-  }, [article?.body]);
+  }, [article?.body, richDoc]);
 
   const related = siblings.filter((a) => a.slug !== slug).slice(0, 3);
   const attachments = (article?.kc_attachments ?? []).slice().sort((a, b) => a.sort_order - b.sort_order);
@@ -190,7 +194,7 @@ const ResourceArticle = () => {
                 />
               )}
 
-              <ArticleBody body={article.body} />
+              {richDoc ? <RichDocRenderer doc={richDoc} /> : <ArticleBody body={article.body} />}
 
               {(attachments.length > 0 || article.document_url) && (
                 <div className="mt-12 rounded-3xl border border-border bg-surface-subtle p-7">

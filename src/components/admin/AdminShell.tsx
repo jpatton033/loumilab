@@ -104,18 +104,18 @@ const AdminSidebar = ({ email }: { email: string | null }) => {
     <Sidebar collapsible="icon" className="border-r border-border">
       <SidebarHeader className="gap-3 px-3 py-4">
         <Link to="/admin/overview" className="flex items-center gap-2 overflow-hidden">
-          <Wordmark size="sm" className={cn(collapsed && "hidden")} />
-          <span className={cn("font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/70", collapsed && "hidden")}>
+          <Wordmark size="sm" className={cn("[&_img]:invert [&_img]:hue-rotate-180", collapsed && "hidden")} />
+          <span className={cn("font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/70", collapsed && "hidden")}>
             Admin
           </span>
           {collapsed && <span className="font-display text-lg font-bold">L</span>}
         </Link>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Search (Ctrl K)" onClick={() => setSearchOpen(true)} className="border border-border text-foreground/75">
+            <SidebarMenuButton tooltip="Search (Ctrl K)" onClick={() => setSearchOpen(true)} className="border border-sidebar-border text-sidebar-foreground/80">
               <Search className="h-4 w-4 shrink-0" />
               {!collapsed && <span className="flex-1 text-left">Search pages</span>}
-              {!collapsed && <kbd className="rounded border border-border px-1 text-[10px]">⌘K</kbd>}
+              {!collapsed && <kbd className="rounded border border-sidebar-border px-1 text-[10px]">⌘K</kbd>}
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -124,7 +124,7 @@ const AdminSidebar = ({ email }: { email: string | null }) => {
       <SidebarContent>
         {layout.favorites.length > 0 && (
           <SidebarGroup>
-            <SidebarGroupLabel className="text-foreground/60">Favorites</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-sidebar-foreground/60">Favorites</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{layout.favorites.map(renderItem)}</SidebarMenu>
             </SidebarGroupContent>
@@ -139,12 +139,12 @@ const AdminSidebar = ({ email }: { email: string | null }) => {
           return (
             <div key={g.id}>
               {showSection && !collapsed && (
-                <p className="px-4 pb-0 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/45">{g.section}</p>
+                <p className="px-4 pb-0 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/50">{g.section}</p>
               )}
               <Collapsible open={expanded} onOpenChange={(v) => setGroupOpen(g.id, v)}>
                 <SidebarGroup className="py-1">
                   {!collapsed && (
-                    <SidebarGroupLabel asChild className="text-foreground/65 hover:text-foreground">
+                    <SidebarGroupLabel asChild className="text-sidebar-foreground/65 hover:text-sidebar-foreground">
                       <CollapsibleTrigger className="flex w-full items-center">
                         <span className="flex-1 text-left">{g.label}</span>
                         <ChevronRight className={cn("h-3.5 w-3.5 transition-transform", expanded && "rotate-90")} />
@@ -166,7 +166,7 @@ const AdminSidebar = ({ email }: { email: string | null }) => {
       <SidebarFooter className="gap-2 border-t border-border px-3 py-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Customize navigation" onClick={() => setCustomizing(true)} className="text-foreground/75">
+            <SidebarMenuButton tooltip="Customize navigation" onClick={() => setCustomizing(true)} className="text-sidebar-foreground/80">
               <Settings2 className="h-4 w-4 shrink-0" />
               {!collapsed && <span>Customize navigation</span>}
             </SidebarMenuButton>
@@ -174,13 +174,13 @@ const AdminSidebar = ({ email }: { email: string | null }) => {
         </SidebarMenu>
         {!collapsed && (
           <>
-            <p className="truncate text-xs text-foreground/70">{email ?? "Signed in"}</p>
-            <a href="/" className="inline-flex items-center gap-1.5 text-xs text-foreground/70 transition-colors hover:text-foreground">
+            <p className="truncate text-xs text-sidebar-foreground/70">{email ?? "Signed in"}</p>
+            <a href="/" className="inline-flex items-center gap-1.5 text-xs text-sidebar-foreground/70 transition-colors hover:text-sidebar-foreground">
               <ExternalLink className="h-3.5 w-3.5" /> View site
             </a>
           </>
         )}
-        <Button variant="outline" size="sm" onClick={signOut} className="w-full justify-center">
+        <Button variant="outline" size="sm" onClick={signOut} className="w-full justify-center border-sidebar-border bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
           <LogOut className="h-4 w-4" />
           {!collapsed && <span>Sign out</span>}
         </Button>

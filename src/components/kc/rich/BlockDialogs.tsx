@@ -115,7 +115,7 @@ export const ChartDialog = ({ open, onOpenChange, initial, onSave }: Base<ChartS
         </div>
         <div className="kc-light-surface rounded-2xl bg-[#f7f5f0] p-2 text-[#1a1a1a]">
           <p className="px-2 pt-1 text-xs font-semibold text-[#555]">Preview</p>
-          {v.ok ? <ChartBlock spec={v.spec} /> : <p className="p-6 text-sm text-[#555]">{v.error}</p>}
+          {v.ok ? <ChartBlock spec={v.spec} /> : <p className="p-6 text-sm text-[#555]">{(v as { error: string }).error}</p>}
         </div>
       </div>
     </Shell>

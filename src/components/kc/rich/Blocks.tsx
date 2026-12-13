@@ -40,7 +40,7 @@ export const FigureBlock = ({ src, alt, caption, width, align, source }: { src?:
 export const ChartBlock = ({ spec }: { spec: ChartSpec }) => {
   const [showData, setShowData] = useState(false);
   const v = validateChart(spec);
-  if (!v.ok) return <div className="my-8 rounded-2xl border border-dashed border-border p-6 text-sm text-foreground/60">Chart unavailable: {v.error}</div>;
+  if (!v.ok) return <div className="my-8 rounded-2xl border border-dashed border-border p-6 text-sm text-foreground/60">Chart unavailable: {(v as { error: string }).error}</div>;
   const s = v.spec;
   const summary = s.description || `${s.title || "Chart"}: ${s.columns.slice(1).join(", ")} by ${s.columns[0]}.`;
   return (
