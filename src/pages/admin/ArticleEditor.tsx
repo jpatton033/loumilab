@@ -66,6 +66,9 @@ const ArticleEditor = () => {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [rich, setRich] = useState<RichChange | null>(null);
   const [dirty, setDirty] = useState(false);
+  const editVersion = useRef(0);
+  const [localCopy, setLocalCopy] = useState<(RichChange & { at: number }) | null>(null);
+  const [restoredDoc, setRestoredDoc] = useState<RichChange["doc"] | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [showSettings, setShowSettings] = useState(true);
   const [preview, setPreview] = useState<null | "desktop" | "mobile">(null);
@@ -96,6 +99,12 @@ const ArticleEditor = () => {
       is_featured: article.is_featured,
       status: article.status,
     });
+    try {
+      const raw = localStorage.getItem(`kc.draft.${article.id}`);
+      const c = raw ? JSON.parse(raw) : null;
+      const savedAt = new Date((article as any).updated_at ?? 0).getTime();
+      setLocalCopy(c?.doc && typeof c.markdown === "string" && c.at > savedAt ? c : null);
+    } catch { setLocalCopy(null); }
     setSelectedTags((article.kc_article_tags ?? []).map((t) => t.kc_tags?.id).filter(Boolean) as string[]);
   }, [article]);
 
@@ -108,6 +117,7 @@ const ArticleEditor = () => {
     }
     if (!silent) setSaving(true);
     setSaveState("saving");
+    const startVersion = editVersion.current;
     const bodyMd = rich ? rich.markdown : form.body;
     const slug = slugify(form.slug || form.title);
     const { error } = await supabase
@@ -154,9 +164,14 @@ const ArticleEditor = () => {
 
     setForm((f) => ({ ...f, status, slug }));
     setSaving(false);
-    setDirty(false);
-    setSaveState("saved");
-    if (id) localStorage.removeItem(`kc.draft.${id}`);
+    if (editVersion.current === startVersion) {
+      setDirty(false);
+      setSaveState("saved");
+      if (id) localStorage.removeItem(`kc.draft.${id}`);
+    } else {
+      // Edits arrived while saving: stay dirty so autosave/guards pick them up.
+      setSaveState("idle");
+    }
     if (!silent) {
       qc.invalidateQueries({ queryKey: ["kc"] });
       toast({ title: status === "published" ? "Published" : "Saved" });
@@ -164,9 +179,12 @@ const ArticleEditor = () => {
   };
 
   const onBodyChange = useCallback((c: RichChange) => {
+    editVersion.current += 1;
     setRich(c);
     setDirty(true);
-    if (id) localStorage.setItem(`kc.draft.${id}`, JSON.stringify({ at: Date.now(), doc: c.doc }));
+    if (id) {
+      try { localStorage.setItem(`kc.draft.${id}`, JSON.stringify({ at: Date.now(), ...c })); } catch { /* storage full */ }
+    }
   }, [id]);
 
   // Autosave drafts 2.5s after the last edit. Published articles never auto-publish.
@@ -313,18 +331,37 @@ const ArticleEditor = () => {
               </div>
               <div>
                 <Label>Body</Label>
+                {localCopy && (
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 p-3 text-sm">
+                    <span>Unsaved edits from {new Date(localCopy.at).toLocaleString()} were found on this device.</span>
+                    <span className="flex gap-2">
+                      <Button type="button" size="sm" onClick={() => {
+                        const { at: _at, ...c } = localCopy;
+                        setRestoredDoc(c.doc);
+                        editVersion.current += 1;
+                        setRich(c);
+                        setDirty(true);
+                        setLocalCopy(null);
+                      }}>Restore edits</Button>
+                      <Button type="button" size="sm" variant="ghost" onClick={() => {
+                        if (id) localStorage.removeItem(`kc.draft.${id}`);
+                        setLocalCopy(null);
+                      }}>Discard</Button>
+                    </span>
+                  </div>
+                )}
                 {article && (
                   <StructuredArticleEditor
-                    key={article.id}
+                    key={`${article.id}-${restoredDoc ? "restored" : "saved"}`}
                     articleId={article.id}
-                    doc={(article as any).body_format === RICH_FORMAT ? ((article as any).body_doc as never) : null}
+                    doc={restoredDoc ? (restoredDoc as never) : (article as any).body_format === RICH_FORMAT ? ((article as any).body_doc as never) : null}
                     legacyMarkdown={article.body}
                     onChange={onBodyChange}
                   />
                 )}
                 <p className="mt-2 text-xs text-muted-foreground">
                   Heading 2 sections build the on-page table of contents.{" "}
-                  {form.status === "draft" ? "Drafts save automatically." : "Published articles only change when you press Publish; unsaved edits are kept on this device."}
+                  {form.status === "draft" ? "Drafts save automatically." : "Published articles only change when you press Publish; unsaved edits are kept on this device and offered back when you return."}
                 </p>
               </div>
             </div>
