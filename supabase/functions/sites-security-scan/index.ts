@@ -18,6 +18,47 @@ async function hasType(name: string, type: string) {
   return (j.Answer ?? []).length > 0;
 }
 
+
+/** Only public internet addresses may be fetched: no private, loopback, link-local or metadata ranges. */
+function publicIp(ip: string): boolean {
+  const v4 = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return !(a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19)));
+  }
+  const v6 = ip.toLowerCase();
+  return v6.includes(":") && !/^(::|f[cd]|fe[89ab]|ff|64:ff9b|2001:db8)/.test(v6);
+}
+async function addresses(host: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const [type, code] of [["A", 1], ["AAAA", 28]] as const) {
+    const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`, { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(5000) });
+    const j = await r.json().catch(() => ({}));
+    for (const a of (j.Answer ?? []) as { type: number; data: string }[]) if (a.type === code) out.push(a.data);
+  }
+  return out;
+}
+async function publicHost(host: string): Promise<boolean> {
+  const h = host.toLowerCase().replace(/\.$/, "");
+  if (!/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*$/.test(h)) return false; // no IP literals, no single-label names
+  const ips = await addresses(h);
+  return ips.length > 0 && ips.every(publicIp);
+}
+/** Fetch that re-checks every redirect hop, standard ports only, and never follows to a private address. */
+async function safeFetch(start: string, timeout: number, follow: boolean): Promise<Response> {
+  let url = new URL(start);
+  for (let hop = 0; hop < 4; hop++) {
+    if (!["http:", "https:"].includes(url.protocol) || url.port || url.username || !(await publicHost(url.hostname))) throw new Error("blocked");
+    const r = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(timeout) });
+    const loc = r.headers.get("location");
+    if (!follow || r.status < 300 || r.status >= 400 || !loc) return r;
+    await r.body?.cancel();
+    url = new URL(loc, url);
+  }
+  throw new Error("too many redirects");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
@@ -26,6 +67,7 @@ Deno.serve(async (req) => {
     const p = Body.safeParse(await req.json().catch(() => null));
     if (!p.success) return json({ error: "Enter a domain like yourbusiness.com" }, 400);
     const domain = p.data.domain.toLowerCase().replace(/^www\./, "");
+    if (!(await publicHost(domain))) return json({ error: "Enter a public website domain like yourbusiness.com" }, 400);
     const { data: m } = await admin.from("merchants").select("id").eq("owner_id", user.id).maybeSingle();
     if (!m) return json({ error: "No business profile yet." }, 404);
     const { data: ent } = await admin.rpc("sites_module_entitled", { _merchant: m.id, _module: "security" });
@@ -49,12 +91,12 @@ Deno.serve(async (req) => {
 
     let headers: Headers | null = null;
     try {
-      const r = await fetch(`https://${domain}`, { redirect: "follow", signal: AbortSignal.timeout(10000) });
+      const r = await safeFetch(`https://${domain}`, 10000, true);
       headers = r.headers; await r.body?.cancel();
       checks.push({ id: "https", label: "HTTPS certificate", status: "pass", detail: "The site loads securely." });
     } catch { checks.push({ id: "https", label: "HTTPS certificate", status: "fail", detail: "The site didn't load over HTTPS." }); }
     try {
-      const r = await fetch(`http://${domain}`, { redirect: "manual", signal: AbortSignal.timeout(8000) });
+      const r = await safeFetch(`http://${domain}`, 8000, false);
       const loc = r.headers.get("location") ?? ""; await r.body?.cancel();
       checks.push({ id: "redirect", label: "HTTP redirects to HTTPS", status: r.status >= 300 && r.status < 400 && loc.startsWith("https://") ? "pass" : "warn", detail: loc || `Status ${r.status}` });
     } catch { checks.push({ id: "redirect", label: "HTTP redirects to HTTPS", status: "info", detail: "Couldn't check." }); }

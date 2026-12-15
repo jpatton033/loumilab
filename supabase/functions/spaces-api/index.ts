@@ -393,7 +393,7 @@ Deno.serve(async (req) => {
   const path = `exports/${app.id}/${Date.now()}.zip`;
   const { error: upErr } = await store().upload(path, zip, { contentType: "application/zip" });
   if (upErr) return json({ error: "Export failed" }, 500);
-  const { data: signed } = await store().createSignedUrl(path, 600, { download: `${app.slug}-v${ver.number}.zip` });
+  const { data: signed } = await store().createSignedUrl(path, 60, { download: `${app.slug}-v${ver.number}.zip` });
   await event(app, "exported", { number: ver.number, bytes: zip.length }, user.id);
   return json({ url: signed?.signedUrl });
 });

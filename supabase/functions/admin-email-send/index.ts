@@ -37,15 +37,21 @@ interface MerchantFacts {
   businessName: string | null;
 }
 
-const personalise = (html: string, email: string, facts?: MerchantFacts) => {
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const oneLine = (s: string) => s.replace(/[\r\n\t]+/g, " ").slice(0, 200);
+
+/** Merge values come from merchant-editable fields, so they are escaped before entering HTML. */
+const personalise = (html: string, email: string, facts?: MerchantFacts, asHtml = true) => {
+  const safe = (v: string) => (asHtml ? escapeHtml(oneLine(v)) : oneLine(v));
   const fromEmail = email.split("@")[0].split(/[._-]/)[0];
   const derived = fromEmail ? fromEmail.charAt(0).toUpperCase() + fromEmail.slice(1) : "there";
   const first = facts?.contactName?.trim().split(/\s+/)[0] || derived;
   return html
-    .replaceAll("{{first_name}}", first)
-    .replaceAll("{{contact_name}}", facts?.contactName?.trim() || first)
-    .replaceAll("{{business_name}}", facts?.businessName?.trim() || "your business")
-    .replaceAll("{{email}}", email);
+    .replaceAll("{{first_name}}", safe(first))
+    .replaceAll("{{contact_name}}", safe(facts?.contactName?.trim() || first))
+    .replaceAll("{{business_name}}", safe(facts?.businessName?.trim() || "your business"))
+    .replaceAll("{{email}}", safe(email));
 };
 
 Deno.serve(async (req) => {
@@ -161,7 +167,7 @@ Deno.serve(async (req) => {
 
     const result = await sendManagedEmail({
       to: recipient,
-      subject: personalise(subject, recipient, facts),
+      subject: personalise(subject, recipient, facts, false),
       html,
       text,
       displayName,

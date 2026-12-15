@@ -48,6 +48,7 @@ Deno.serve(async (req) => {
   const { data: claims, error: claimErr } = await userClient.auth.getClaims(authHeader.replace("Bearer ", ""));
   if (claimErr || !claims?.claims) return json({ error: "Unauthorized" }, 401);
   const userId = claims.claims.sub as string;
+  const callerEmail = String(claims.claims.email ?? "").trim().toLowerCase();
 
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const [appRole, superRole] = await Promise.all([
@@ -66,6 +67,9 @@ Deno.serve(async (req) => {
   if (!UUID_RE.test(issueId)) return json({ error: "issue_id is required" }, 400);
   if (testTo && (testTo.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(testTo)))
     return json({ error: "Enter a valid test email address." }, 400);
+  // Tests go only to the signed-in admin or a Loumilab mailbox, never an arbitrary address.
+  if (testTo && testTo !== callerEmail && !testTo.endsWith("@loumilab.com"))
+    return json({ error: "Tests can only be sent to your own sign-in email or a loumilab.com address." }, 400);
 
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");

@@ -94,7 +94,8 @@ Deno.serve(async (req) => {
       if (insErr) return json({ error: "Your business has already used its free trial." }, 409);
       await admin.from("merchants").update({ plan_slug: dbSlug }).eq("id", merchant.id);
 
-      const email = merchant.contact_email ?? user.email;
+      // Trial notices go only to the verified sign-in address, never a free-text contact email.
+      const email = user.email;
       if (email) {
         const endsOn = ends.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
         for (const e of trialEmailSchedule(start, ends)) {
