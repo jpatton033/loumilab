@@ -7,8 +7,9 @@
 
 - Visual breaks (immersive image, statement, sequence, transition, editorial) use the shared components in src/components/brand/story — consistent storytelling.
 - Homepage tiles use src/components/brand/apple/Tiles.tsx — consistent homepage.
-- Per-page SEO (title, description, canonical, og/twitter, WebPage + BreadcrumbList JSON-LD) goes only through SEOHead props; article overrides live on kc_articles SEO columns with automatic fallbacks — one place for head tags.
-- Raw-HTML SEO for public routes comes from scripts/prerender-heads.ts (postbuild), which writes dist/<route>/index.html with per-route head tags and an sr-only H1; add new public routes to its staticMeta and to generate-sitemap — crawlers that skip JS otherwise see only the homepage head.
+- Page SEO goes only through SEOHead; static public routes take title/description from src/data/seoRoutes.ts (overrides props) — one place for head tags.
+- prerender-heads.ts and generate-sitemap.ts read seoRoutes.ts (import-free); add public routes there and moved ones to LEGACY_REDIRECTS — crawlers skip JS.
+- Sitemap lastmod only from real per-page dates; IndexNow only via admin-only `indexnow-submit` — truthful, no open submitter.
 - Header logo motion: optional `Wordmark` state, once per page load, respects reduced motion — no loading-screen dependency.
 - The brand dot motion system lives in src/components/brand/dot (shared tokens in tokens.ts): calm ease-out, no bounce, no full-screen fills or scale bursts, small movements, scroll-triggered once, at most three moments per page, never replacing ordinary punctuation — keeps the dot present but quiet.
 - The Dot. issue emails go only through the admin-only `dot-issue-blast` function (Resend), claimed once per issue via `dot_issues.emailed_at` — prevents duplicate blasts and keeps newsletter mail off the transactional sender.

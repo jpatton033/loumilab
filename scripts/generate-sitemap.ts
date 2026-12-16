@@ -2,56 +2,19 @@
 // Static routes plus published storefronts and published Knowledge Center articles.
 import { readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
+import { SEO_ROUTES } from "../src/data/seoRoutes";
 
 const BASE_URL = "https://loumilab.com";
 
 interface Entry {
   path: string;
+  /** Only ever a real per-page change date from the database; never the build date. */
   lastmod?: string;
-  changefreq?: string;
-  priority?: string;
 }
 
-const staticEntries: Entry[] = [
-  { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/services", changefreq: "monthly", priority: "0.8" },
-  { path: "/how-we-work", changefreq: "monthly", priority: "0.7" },
-  { path: "/products", changefreq: "weekly", priority: "0.8" },
-  { path: "/sites", changefreq: "weekly", priority: "0.9" },
-  { path: "/sites/get-started", changefreq: "monthly", priority: "0.8" },
-  { path: "/custom", changefreq: "monthly", priority: "0.6" },
-  { path: "/services/website-development", changefreq: "monthly", priority: "0.7" },
-  { path: "/services/custom-software", changefreq: "monthly", priority: "0.7" },
-  { path: "/services/ai-automation", changefreq: "monthly", priority: "0.7" },
-  { path: "/services/workflow-optimization", changefreq: "monthly", priority: "0.7" },
-  { path: "/services/cybersecurity", changefreq: "monthly", priority: "0.7" },
-  { path: "/services/domains", changefreq: "monthly", priority: "0.7" },
-  { path: "/services/business-email", changefreq: "monthly", priority: "0.8" },
-  { path: "/sites/themes", changefreq: "monthly", priority: "0.7" },
-  { path: "/sites/pricing", changefreq: "monthly", priority: "0.8" },
-  { path: "/spaces", changefreq: "weekly", priority: "0.9" },
-  { path: "/spaces/specification", changefreq: "monthly", priority: "0.7" },
-  { path: "/spaces/guide", changefreq: "monthly", priority: "0.7" },
-  { path: "/senti", changefreq: "weekly", priority: "0.8" },
-  { path: "/senti/lab", changefreq: "monthly", priority: "0.6" },
-  { path: "/senti/research", changefreq: "weekly", priority: "0.6" },
-  { path: "/senti/updates", changefreq: "weekly", priority: "0.6" },
-  { path: "/spaces/pricing", changefreq: "monthly", priority: "0.6" },
-  { path: "/sites/compare/square", changefreq: "monthly", priority: "0.7" },
-  { path: "/sites/compare/shopify", changefreq: "monthly", priority: "0.7" },
-  { path: "/sites/compare/toast", changefreq: "monthly", priority: "0.7" },
-  { path: "/sites/tools", changefreq: "monthly", priority: "0.7" },
-  { path: "/sites/tools/food-pricing-calculator", changefreq: "monthly", priority: "0.8" },
-  { path: "/sites/local", changefreq: "daily", priority: "0.8" },
-  { path: "/sites/local/join", changefreq: "monthly", priority: "0.6" },
-  { path: "/orders/terms", changefreq: "yearly", priority: "0.3" },
-  { path: "/orders/privacy", changefreq: "yearly", priority: "0.3" },
-  { path: "/resources", changefreq: "weekly", priority: "0.8" },
-  { path: "/the-dot", changefreq: "weekly", priority: "0.7" },
-  { path: "/work", changefreq: "monthly", priority: "0.8" },
-  { path: "/about", changefreq: "monthly", priority: "0.6" },
-  { path: "/contact", changefreq: "monthly", priority: "0.7" },
-];
+const staticEntries: Entry[] = Object.entries(SEO_ROUTES)
+  .filter(([, r]) => !r.noindex)
+  .map(([path]) => ({ path }));
 
 function readEnv(): Record<string, string> {
   const env: Record<string, string> = { ...(process.env as Record<string, string>) };
@@ -117,27 +80,21 @@ async function dynamicEntries(): Promise<Entry[]> {
   ]);
 
   return [
-    ...sections.map((s) => ({ path: `/resources/${encodeURIComponent(s.slug)}`, changefreq: "weekly", priority: "0.7" })),
+    ...sections.map((s) => ({ path: `/resources/${encodeURIComponent(s.slug)}` })),
     ...dotIssues.map((i) => ({
       path: `/the-dot/issue/${encodeURIComponent(i.slug)}`,
       lastmod: day(i.updated_at),
-      changefreq: "monthly",
-      priority: "0.6",
     })),
-    ...local.map((l) => ({ path: `/sites/local/${encodeURIComponent(l.slug)}`, changefreq: "weekly", priority: "0.5" })),
+    ...local.map((l) => ({ path: `/sites/local/${encodeURIComponent(l.slug)}` })),
     ...stores.map((s) => ({
       path: `/orders/store/${encodeURIComponent(s.slug)}`,
       lastmod: day(s.updated_at),
-      changefreq: "weekly",
-      priority: "0.6",
     })),
     ...articles
       .filter((a) => a.kc_sections?.slug)
       .map((a) => ({
         path: `/resources/${a.kc_sections!.slug}/${encodeURIComponent(a.slug)}`,
         lastmod: day(a.updated_at),
-        changefreq: "monthly",
-        priority: "0.6",
       })),
   ];
 }
@@ -148,8 +105,6 @@ function render(entries: Entry[]) {
       "  <url>",
       `    <loc>${BASE_URL}${e.path}</loc>`,
       e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
-      e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
-      e.priority ? `    <priority>${e.priority}</priority>` : null,
       "  </url>",
     ]
       .filter(Boolean)

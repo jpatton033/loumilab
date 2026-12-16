@@ -2,647 +2,453 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://loumilab.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://loumilab.com/services</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/how-we-work</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/products</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/get-started</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/custom</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/services/website-development</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/services/custom-software</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/services/ai-automation</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/services/workflow-optimization</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/services/cybersecurity</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/services/domains</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/services/business-email</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/pricing</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://loumilab.com/how-we-work</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/spaces</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/spaces/specification</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/spaces/pricing</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/compare/square</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/compare/shopify</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/compare/toast</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/tools</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/tools/food-pricing-calculator</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/local</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/local/join</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/terms</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/orders/privacy</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/the-dot</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://loumilab.com/products</loc>
   </url>
   <url>
     <loc>https://loumilab.com/work</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://loumilab.com/about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/contact</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://loumilab.com/custom</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/the-dot</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/get-started</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/pricing</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/themes</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/compare/square</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/compare/shopify</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/compare/toast</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/tools</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/tools/food-pricing-calculator</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/local</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/local/join</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/spaces</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/spaces/specification</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/spaces/guide</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/spaces/pricing</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/senti</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/senti/lab</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/senti/research</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/senti/updates</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/orders/terms</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/orders/privacy</loc>
   </url>
   <url>
     <loc>https://loumilab.com/resources/business-growth</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/resources/orders-commerce</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/resources/technology-ai</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/resources/web-digital</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/resources/security-privacy</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/resources/templates-tools</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/the-habit-is-the-moat</loc>
     <lastmod>2026-10-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/what-were-building-testing-and-questioning-at-loumilab</loc>
     <lastmod>2026-10-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/the-website-isnt-dead-its-becoming-more-important</loc>
     <lastmod>2026-10-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/ai-is-getting-easier-good-technology-isnt</loc>
     <lastmod>2026-10-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/your-business-has-a-tech-stack-even-if-youve-never-built-one</loc>
     <lastmod>2026-10-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/cottage-food-laws-expanding-opportunities-home-businesses</loc>
     <lastmod>2026-10-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/the-internet-is-becoming-less-human</loc>
     <lastmod>2026-10-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/small-business-renaissance-technology-changing-competition</loc>
     <lastmod>2026-10-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/convenience-has-a-cost-frictionless-digital-life</loc>
     <lastmod>2026-10-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/next-generation-entrepreneurs-may-never-hire-developer</loc>
     <lastmod>2026-10-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/when-everything-becomes-a-subscription-what-do-we-own</loc>
     <lastmod>2026-10-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/the-internet-is-getting-smaller</loc>
     <lastmod>2026-10-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/the-disappearing-middle-technology-and-business</loc>
     <lastmod>2026-10-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/the-quiet-death-of-customer-service</loc>
     <lastmod>2026-10-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/the-price-of-being-seen</loc>
     <lastmod>2026-10-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/the-new-digital-divide-technology-literacy</loc>
     <lastmod>2026-11-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/how-small-buisnesses-are-using-ai-in-2026</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/true-cost-of-payment-processing-fees</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/hidden-cost-of-your-software-stack</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/how-ai-is-changing-business-email-scams</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/why-your-business-isnt-showing-up-on-google</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/small-business-economy-growing-but-under-pressure</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/who-should-pay-for-the-ai-boom</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/cybersecurity-small-business-responsibility</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/when-ai-becomes-the-customer</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://loumilab.com/the-dot/issue/we-built-a-world-we-no-longer-understand</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://loumilab.com/the-dot/issue/europes-push-for-digital-independence</loc>
     <lastmod>2026-11-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/taste-this</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/the-dot/issue/innovation-does-not-have-a-job-title</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/mcfaul-s-ironhorse-tavern</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/taste-this</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/class-act-catering</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/mcfaul-s-ironhorse-tavern</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/baltimore-catering-company</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/class-act-catering</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/biddle-street-catering</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/baltimore-catering-company</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/bonjour-bakery-cafe</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/biddle-street-catering</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/harmony-bakery</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/bonjour-bakery-cafe</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/loch-bar</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/harmony-bakery</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/blk-swan</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/loch-bar</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/baked-in-baltimore</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/blk-swan</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/fenwick-bakery</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/baked-in-baltimore</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/the-reserve-restaurant-carryout</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/fenwick-bakery</loc>
   </url>
   <url>
-    <loc>https://loumilab.com/orders/local/h-s-bakery</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://loumilab.com/sites/local/the-reserve-restaurant-carryout</loc>
+  </url>
+  <url>
+    <loc>https://loumilab.com/sites/local/h-s-bakery</loc>
   </url>
   <url>
     <loc>https://loumilab.com/orders/store/jays-kitchen</loc>
     <lastmod>2026-09-05</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/web-digital/does-your-business-still-need-a-website</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/orders-commerce/order-management-that-scales</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://loumilab.com/resources/business-growth/when-growth-becomes-a-problem</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/security-privacy/small-business-security-baseline</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/web-digital/website-that-converts</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/security-privacy/your-digital-footprint-is-bigger-than-you-think</loc>
-    <lastmod>2026-11-17</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/technology-ai/practical-ai-for-small-businesses</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/templates-tools/order-intake-template</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/technology-ai/where-ai-actually-helps-businesses</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/technology-ai/who-is-responsible-when-ai-makes-the-wrong-decision</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/web-digital/why-your-business-isnt-showing-up-on-google</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/business-growth/turn-first-time-buyers-into-regulars</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/web-digital/the-internet-is-changing-are-we-losing-control-of-our-digital-experiences</loc>
-    <lastmod>2026-11-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/business-growth/technology-is-getting-smarter-are-businesses-getting-better</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/business-growth/is-your-business-ready-to-grow</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/security-privacy/the-next-cybersecurity-attack-may-not-look-like-a-cyberattack</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/orders-commerce/are-dms-costing-your-business-sales</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/technology-ai/using-ai-the-right-way-smarter-business-workflows</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/web-digital/what-a-modern-business-website-should-do</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/business-growth/the-hidden-cost-of-doing-everything-yourself</loc>
-    <lastmod>2026-11-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/orders-commerce/from-instagram-to-checkout</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/technology-ai/should-your-business-be-using-ai</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/business-growth/the-new-economics-of-starting-a-business</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/security-privacy/small-business-cybersecurity-checklist</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/technology-ai/ai-automation-for-small-businesses</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/security-privacy/your-business-collects-more-customer-data-than-you-think</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://loumilab.com/resources/technology-ai/who-pays-for-ai-boom-data-centers-electricity</loc>
-    <lastmod>2026-11-17</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
-    <loc>https://loumilab.com/resources/orders-commerce/why-online-shopping-returns-are-a-billion-dollar-problem</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://loumilab.com/resources/technology-ai/practical-ai-for-small-businesses</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/web-digital/website-that-converts</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/business-growth/the-hidden-cost-of-doing-everything-yourself</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/security-privacy/small-business-security-baseline</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/templates-tools/order-intake-template</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/web-digital/why-your-business-isnt-showing-up-on-google</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/technology-ai/who-is-responsible-when-ai-makes-the-wrong-decision</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/orders-commerce/are-dms-costing-your-business-sales</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/technology-ai/digital-inheritance-generational-impact-technological-advancement</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/business-growth/is-your-business-ready-to-grow</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/business-growth/technology-is-getting-smarter-are-businesses-getting-better</loc>
+    <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/web-digital/what-a-modern-business-website-should-do</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/business-growth/the-new-economics-of-starting-a-business</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/orders-commerce/from-instagram-to-checkout</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/technology-ai/should-your-business-be-using-ai</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/security-privacy/small-business-cybersecurity-checklist</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/technology-ai/ai-automation-for-small-businesses</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/security-privacy/your-business-collects-more-customer-data-than-you-think</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/business-growth/economics-of-employee-led-innovation</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://loumilab.com/resources/technology-ai/the-real-cost-of-using-ai-token-usage</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://loumilab.com/resources/business-growth/the-business-you-own-platforms-you-depend-on</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/web-digital/does-your-business-still-need-a-website</loc>
+    <lastmod>2026-12-04</lastmod>
   </url>
   <url>
     <loc>https://loumilab.com/resources/business-growth/more-customers-wont-fix-a-broken-business-process</loc>
-    <lastmod>2026-11-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-04</lastmod>
   </url>
   <url>
     <loc>https://loumilab.com/resources/technology-ai/the-quiet-disappearance-of-the-human-internet</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://loumilab.com/resources/security-privacy/the-small-business-problem-nobody-talks-about</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://loumilab.com/resources/security-privacy/are-passwords-becoming-obsolete-the-rise-of-passkeys</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
-    <loc>https://loumilab.com/resources/orders-commerce/the-end-of-the-traditional-customer-journey</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://loumilab.com/resources/security-privacy/the-small-business-problem-nobody-talks-about</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
-    <loc>https://loumilab.com/resources/technology-ai/the-illusion-of-choice-in-the-digital-economy</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://loumilab.com/resources/technology-ai/where-ai-actually-helps-businesses</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/technology-ai/ai-productivity-paradox-technology-adoption-business-performance</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://loumilab.com/resources/business-growth/cashless-business-debate</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/technology-ai/the-illusion-of-choice-in-the-digital-economy</loc>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://loumilab.com/resources/technology-ai/is-ai-replacing-entry-level-jobs</loc>
-    <lastmod>2026-11-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/orders-commerce/the-end-of-the-traditional-customer-journey</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/orders-commerce/order-management-that-scales</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/technology-ai/using-ai-the-right-way-smarter-business-workflows</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/business-growth/turn-first-time-buyers-into-regulars</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/orders-commerce/why-online-shopping-returns-are-a-billion-dollar-problem</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/security-privacy/the-next-cybersecurity-attack-may-not-look-like-a-cyberattack</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/web-digital/the-internet-is-changing-are-we-losing-control-of-our-digital-experiences</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://loumilab.com/resources/security-privacy/your-digital-footprint-is-bigger-than-you-think</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
 </urlset>

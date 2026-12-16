@@ -5,7 +5,10 @@ import SEOHead from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAdminCounts, useRecentArticles, useRecentInquiries } from "@/lib/admin/queries";
-import { ArrowUpRight, BookOpen, Sparkles } from "lucide-react";
+import { ArrowUpRight, BookOpen, Search, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { notifySearchEngines } from "@/lib/seo/indexNow";
 
 const Metric = ({ label, value, hint }: { label: string; value: string | number; hint?: string }) => (
   <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
@@ -52,6 +55,16 @@ const AdminOverview = () => {
   const { data: counts, isLoading } = useAdminCounts();
   const { data: inquiries = [] } = useRecentInquiries();
   const { data: articles = [] } = useRecentArticles();
+  const { toast } = useToast();
+  const [notifying, setNotifying] = useState(false);
+  const notify = async () => {
+    setNotifying(true);
+    const r = await notifySearchEngines("all");
+    setNotifying(false);
+    toast(r.ok
+      ? { title: "Search engines notified", description: `${r.submitted ?? 0} pages sent to Bing and other IndexNow search engines.` }
+      : { title: "Could not notify search engines", description: "Publish the site first, then try again.", variant: "destructive" });
+  };
 
   return (
     <AdminShell
@@ -59,6 +72,9 @@ const AdminOverview = () => {
       description="Everything happening across Loumilab right now."
       actions={
         <>
+          <Button variant="outline" size="sm" disabled={notifying} onClick={notify}>
+            <Search size={14} /> {notifying ? "Notifying…" : "Notify search engines"}
+          </Button>
           <Button variant="outline" size="sm" asChild>
             <Link to="/admin/knowledge">
               <BookOpen size={14} /> Articles

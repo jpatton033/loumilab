@@ -1,22 +1,25 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# The same rules apply to every crawler, Googlebot and Bingbot included.
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /login
 Disallow: /sign-out
 Disallow: /reset-password
+Disallow: /sign-in
+Disallow: /orders/sign-in
+Disallow: /spaces/sign-in
 Disallow: /orders/dashboard
+Disallow: /sites/dashboard
+Disallow: /orders/book/
+Disallow: /orders/subscribe/
+Disallow: /sites/unsubscribe/
+Disallow: /the-dot/unsubscribe
+Disallow: /services/business-email/start
+Disallow: /services/business-email/status/
+Disallow: /spaces/app
+Disallow: /spaces/invite/
+Disallow: /senti/studio
+Disallow: /oauth/
 Disallow: /orders/receipt/
 Disallow: /orders/quote/
 Disallow: /orders/invoice/

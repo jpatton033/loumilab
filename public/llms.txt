@@ -1,26 +1,38 @@
 # Loumilab
 
-> Technology studio that designs, builds, launches, and secures digital products and technology businesses. Websites, software and SaaS, automation and applied AI, plus cybersecurity consulting.
+> Loumilab develops software, digital infrastructure and technology that helps people and businesses build, operate and grow. It runs its own products (Loumilab Sites, Loumilab Local, Loumilab Spaces) and a technology studio for websites, custom software, automation, applied AI and cybersecurity.
 
-## Pages
+## Products
 
-- [Home](/): Studio overview, capabilities, and the Loumilab product ecosystem.
-- [Services](/services): Design, Build, Innovate, Secure — website and product design, web/SaaS development, automation and AI, cybersecurity consulting.
-- [How We Work](/how-we-work): Six-step process from discovery to iteration.
-- [Products](/products): The Loumilab ecosystem — products built in house and Loumilab companies.
-- [Loumilab Orders](/orders): Order management platform. Sell anywhere, take orders in one place. Plans start free (Launch $0 + 5% platform fee), Starter $19/mo, Business $49/mo.
-- [Get started with Loumilab Orders](/orders/get-started): Create a storefront — account, industry, catalog, payments, publishing.
-- [Business Tools](/orders/tools): Free tools for small food businesses, no sign-up.
-- [Loumilab Local](/orders/local): Discover local home chefs, bakers, meal-prep businesses, caterers, food trucks and pop-ups, free to browse; businesses with Loumilab Orders can be ordered from directly.
-- [List on Loumilab Local](/orders/local/join): Free listing for local food businesses — no store, plan or payment setup required.
-- [Food Pricing Calculator](/orders/tools/food-pricing-calculator): Free food cost and pricing calculator — ingredients with unit conversion, packaging, extra costs, cost buffer, suggested price by margin, profit analysis.
-- [Custom build](/orders/custom): Request a custom ordering or commerce project from Loumilab.
-- [Loumilab Orders Terms](/orders/terms): Terms & Conditions for merchants and customers.
-- [Loumilab Orders Privacy](/orders/privacy): How Loumilab Orders handles personal data.
-- [Knowledge Center](/resources): Guides and playbooks on business growth, commerce, technology and AI, web, security, plus templates and tools.
-- [Work](/work): Selected case studies and outcomes.
-- [About](/about): Positioning as both technology partner and product builder.
-- [Contact](/contact): Start a project — hello@loumilab.com.
+- [Loumilab Sites](https://loumilab.com/sites): Free website builder and online store with modular business tools (ordering, booking, invoicing, customer management). Plans: Free $0, Plus $15/month, Pro $29/month, 20% off yearly. 0% Loumilab platform fees on every plan.
+- [Loumilab Sites pricing](https://loumilab.com/sites/pricing): Plan limits, add-on prices and the 7-day free trial of Plus or Pro.
+- [Get started with Loumilab Sites](https://loumilab.com/sites/get-started): Guided setup — pick a site type, add details, connect payments if you sell, publish.
+- [Themes](https://loumilab.com/sites/themes): Six themes that change layout, not just color.
+- [Loumilab Sites vs. Square](https://loumilab.com/sites/compare/square), [vs. Shopify](https://loumilab.com/sites/compare/shopify), [vs. Toast](https://loumilab.com/sites/compare/toast): Side-by-side comparisons.
+- [Free Food Cost Calculator](https://loumilab.com/sites/tools/food-pricing-calculator): Cost per serving, portion, plate or catering tray with unit conversion, packaging, buffer and price by profit margin. No sign-up.
+- [Business Tools](https://loumilab.com/sites/tools): Free tools for small food businesses.
+- [Loumilab Local](https://loumilab.com/sites/local): Free directory of local home chefs, bakers, meal-prep businesses, caterers, food trucks and pop-ups.
+- [List on Loumilab Local](https://loumilab.com/sites/local/join): Free listing — no store, plan or payment setup required.
+- [Loumilab Spaces](https://loumilab.com/spaces): Deployment, distribution and governance for static web apps. Free during the beta.
+- [Spaces guide](https://loumilab.com/spaces/guide) and [app specification](https://loumilab.com/spaces/specification).
+- [Senti](https://loumilab.com/senti): Experimental research initiative on how language, history, culture and world events connect across time.
+
+## Studio
+
+- [Services](https://loumilab.com/services): Website development, custom software, AI and workflow automation, cybersecurity, domains and business email setup.
+- [Custom solutions](https://loumilab.com/custom): Describe an idea or problem and request a custom build.
+- [How We Work](https://loumilab.com/how-we-work): From discovery to launch and growth.
+- [Work](https://loumilab.com/work): Selected projects and outcomes.
+- [About](https://loumilab.com/about) and [Contact](https://loumilab.com/contact) — hello@loumilab.com.
+
+## Reading
+
+- [Knowledge Center](https://loumilab.com/resources): Guides on business growth, commerce, technology and AI, web, security, plus templates and tools.
+- [The Dot.](https://loumilab.com/the-dot): A brief from Loumilab on the shifts shaping how businesses work, build and grow.
+
+## Legal
+
+- [Loumilab Sites Terms](https://loumilab.com/orders/terms) and [Privacy](https://loumilab.com/orders/privacy).
 
 ## Companies
 

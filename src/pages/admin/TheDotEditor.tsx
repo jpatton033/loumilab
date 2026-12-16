@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AdminShell from "@/components/admin/AdminShell";
 import SEOHead from "@/components/SEOHead";
+import { notifySearchEngines } from "@/lib/seo/indexNow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -235,6 +236,8 @@ const TheDotEditor = () => {
     setForm(savedForm);
     setSavedSnapshot(JSON.stringify(savedForm));
     toast({ title: status === "published" ? "Published" : "Saved" });
+
+    if (status === "published") void notifySearchEngines([`/the-dot/issue/${slug}`, "/the-dot"]);
 
     // Automatic email to all active subscribers, once per issue.
     const issueId = data?.id ?? id;

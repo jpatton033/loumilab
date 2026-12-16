@@ -1,9 +1,9 @@
 import { useEffect } from "react";
+import { SEO_ROUTES, seoRoute } from "@/data/seoRoutes";
 
 const BASE_URL = "https://loumilab.com";
-const DEFAULT_TITLE = "Loumilab | Technology Studio for Digital Products";
-const DEFAULT_DESCRIPTION =
-  "Loumilab designs, builds, launches, and secures digital products and technology businesses. Websites, software, AI automation, and cybersecurity.";
+const DEFAULT_TITLE = SEO_ROUTES["/"].title;
+const DEFAULT_DESCRIPTION = SEO_ROUTES["/"].description;
 
 export interface Crumb {
   name: string;
@@ -11,8 +11,9 @@ export interface Crumb {
 }
 
 interface SEOHeadProps {
-  title: string;
-  description: string;
+  /** Static public pages take title and description from src/data/seoRoutes.ts; these are used everywhere else. */
+  title?: string;
+  description?: string;
   path?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
@@ -36,9 +37,9 @@ const absolute = (u: string) =>
 const normalizePath = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
 
 const SEOHead = ({
-  title,
-  description,
-  path = "/",
+  title: titleProp,
+  description: descriptionProp,
+  path: pathProp,
   noindex = false,
   jsonLd,
   ogTitle,
@@ -51,6 +52,11 @@ const SEOHead = ({
   modifiedTime,
   canonicalUrl,
 }: SEOHeadProps) => {
+  // The manifest wins for indexable static pages so the browser, raw HTML and sitemap always agree.
+  const path = pathProp ?? "/";
+  const manifest = noindex || pathProp === undefined ? undefined : seoRoute(path);
+  const title = manifest?.title ?? titleProp ?? DEFAULT_TITLE;
+  const description = manifest?.description ?? descriptionProp ?? DEFAULT_DESCRIPTION;
   const jsonKey = JSON.stringify(jsonLd ?? null) + JSON.stringify(breadcrumbs ?? null);
 
   useEffect(() => {

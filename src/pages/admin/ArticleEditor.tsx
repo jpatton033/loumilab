@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import AdminShell from "@/components/admin/AdminShell";
 import SEOHead from "@/components/SEOHead";
+import { notifySearchEngines } from "@/lib/seo/indexNow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -171,6 +172,11 @@ const ArticleEditor = () => {
     } else {
       // Edits arrived while saving: stay dirty so autosave/guards pick them up.
       setSaveState("idle");
+    }
+    if (!silent && status === "published" && !form.noindex && !form.canonical_url.trim()) {
+      const sectionSlug = sections.find((x) => x.id === form.section_id)?.slug;
+      // Best effort: tell Bing about the new or changed article and its topic page.
+      if (sectionSlug) void notifySearchEngines([`/resources/${sectionSlug}/${slug}`, `/resources/${sectionSlug}`, "/resources"]);
     }
     if (!silent) {
       qc.invalidateQueries({ queryKey: ["kc"] });
