@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     const p = Body.safeParse(await req.json().catch(() => null));
     if (!p.success) return json({ error: p.error.flatten().fieldErrors }, 400);
     const origin = new URL(p.data.origin).origin;
-    if (!/^https:\/\/([a-z0-9-]+\.)*(loumilab\.com|lovable\.app)$/.test(origin) && !origin.startsWith("http://localhost")) return json({ error: "Invalid origin" }, 400);
+    if (!/^https:\/\/([a-z0-9-]+\.)*(loumilab\.com|lovable\.app)$/.test(origin) && !/^http:\/\/localhost(:\d{1,5})?$/.test(origin)) return json({ error: "Invalid origin" }, 400);
 
     const { data: c } = await admin.from("marketing_campaigns").select("id, merchant_id, subject, body, status").eq("id", p.data.campaign_id).maybeSingle();
     if (!c) return json({ error: "Campaign not found" }, 404);

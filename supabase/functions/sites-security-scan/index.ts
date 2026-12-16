@@ -3,7 +3,7 @@ import { z } from "npm:zod@3";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { scoreChecks, type Check } from "../_shared/securityChecks.ts";
 
-/** Cybersecurity add-on: public DNS, TLS and header checks for the merchant's own domain. Read-only, nothing is changed. */
+/** Cybersecurity add-on: public DNS, TLS and header checks for a domain the merchant has proven they control. Read-only, nothing is changed. */
 const Body = z.object({ domain: z.string().min(3).max(253).regex(/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i) });
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -72,6 +72,11 @@ Deno.serve(async (req) => {
     if (!m) return json({ error: "No business profile yet." }, 404);
     const { data: ent } = await admin.rpc("sites_module_entitled", { _merchant: m.id, _module: "security" });
     if (!ent) return json({ error: "Turn on the Cybersecurity add-on first." }, 402);
+    // The domain must belong to this merchant: their own Loumilab address, or a DNS record only the domain's owner can add.
+    const { data: stores } = await admin.from("merchant_storefronts").select("slug").eq("merchant_id", m.id);
+    const own = (stores ?? []).some((s) => domain === `${s.slug}.loumilab.com`);
+    const proof = { host: `_loumilab.${domain}`, value: `loumilab-verify=${m.id}` };
+    if (!own && !(await txt(proof.host)).some((t) => t.trim() === proof.value)) return json({ needs_verification: true, domain, ...proof });
     const { data: recent } = await admin.from("security_scans").select("id").eq("merchant_id", m.id).gte("created_at", new Date(Date.now() - 3600e3).toISOString());
     if ((recent?.length ?? 0) >= 10) return json({ error: "You've run 10 checks this hour. Try again later." }, 429);
 

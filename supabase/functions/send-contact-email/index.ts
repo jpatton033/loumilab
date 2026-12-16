@@ -166,12 +166,13 @@ serve(async (req) => {
       `,
     });
 
+    // The confirmation goes to an address nobody has verified, so it carries
+    // fixed wording only — never the name or message the visitor typed.
     const confirmationHtml = renderShell({
       preview: "We received your message — Loumilab will reply within 24 hours",
-      heading: `Thanks, ${safeName}`,
+      heading: "Thanks for reaching out",
       body: `
         <p style="${p}">Your message reached the Loumilab team. We read every inquiry and will get back to you within 24 hours.</p>
-        ${messagePanel(safeMessage)}
         ${button("https://loumilab.com", "Visit Loumilab")}
         ${hr}
         <p style="margin:20px 0 0;font-size:13px;line-height:1.6;color:${t.muted};">

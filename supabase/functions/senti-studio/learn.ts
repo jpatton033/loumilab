@@ -45,6 +45,12 @@ export async function handleLearn(b: B, uid: string, cors: Record<string, string
     return out({ relation: n });
   }
   if (b.op === "propose_hypotheses") {
+    const { data: x } = await admin.from("senti_explorations").select("owner_id").eq("id", b.exploration_id).maybeSingle();
+    if (!x) return out({ error: "Exploration not found" }, 404);
+    if (x.owner_id !== uid) {
+      const { data: staff } = await admin.rpc("is_staff", { _user_id: uid });
+      if (!staff) return out({ error: "Exploration not found" }, 404);
+    }
     const { data: src } = await admin.from("senti_sources").select("id,title,text").eq("exploration_id", b.exploration_id).limit(60);
     const props = propose((src ?? []).map((s) => ({ id: s.id, title: s.title, text: s.text ?? "" })), await eventKeys());
     let created = 0;

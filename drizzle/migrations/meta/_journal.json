@@ -498,6 +498,13 @@
       "when": 1797378913060,
       "tag": "0070_security_hardening_quotes_crm_spaces_marketing",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797399428664,
+      "tag": "0071_spaces_official_no_self_endorsement",
+      "breakpoints": true
     }
   ]
 }

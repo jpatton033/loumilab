@@ -69,6 +69,10 @@ Deno.serve(async (req) => {
       return json({ mode: stripeMode, plans: statuses });
     }
 
+    // Linking writes Stripe price IDs used for merchant billing: finance admins only.
+    const { data: isFinance } = await admin.rpc("is_finance_admin", { _user_id: user.id });
+    if (!isFinance) return json({ error: "Only finance admins can link plan prices." }, 403);
+
     if (!plan_id) return json({ error: "A plan is required." }, 400);
 
     const { data: plan, error } = await admin
