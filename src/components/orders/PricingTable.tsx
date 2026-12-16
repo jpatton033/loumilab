@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  */
 const PricingTable = () => {
   const { data: plans = [], isLoading } = usePublicPlans();
-  const [annual, setAnnual] = useState(true);
+  const [annual, setAnnual] = useState(false);
   const annualAvailable = plans.some((p) => p.annual_billing_active && p.annual_price_cents != null);
 
   if (isLoading) {
