@@ -81,6 +81,11 @@ Deno.serve(async (req) => {
       return json({ ok: true, token });
     }
 
+    // Prices for an admin's own request must be set by someone else.
+    if ((b.action === "quote" || b.action === "propose_change") && user.email && String(r.contact_email ?? "").trim().toLowerCase() === user.email.toLowerCase()) {
+      return json({ error: "You can't set the price on your own request. Ask another admin." }, 403);
+    }
+
     if (b.action === "quote") {
       const bal = await refreshBalance(r.id);
       if (bal.chargedCents > 0) return json({ error: "Already paid — use Change order instead." }, 409);

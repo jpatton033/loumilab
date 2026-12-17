@@ -2,6 +2,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { scoreChecks, type Check } from "../_shared/securityChecks.ts";
+import { pinnedRequest, type PinnedResponse } from "./pinned.ts";
 
 /** Cybersecurity add-on: public DNS, TLS and header checks for a domain the merchant has proven they control. Read-only, nothing is changed. */
 const Body = z.object({ domain: z.string().min(3).max(253).regex(/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i) });
@@ -39,21 +40,25 @@ async function addresses(host: string): Promise<string[]> {
   }
   return out;
 }
-async function publicHost(host: string): Promise<boolean> {
+/** The host's addresses when every one of them is public; otherwise null. */
+async function publicAddresses(host: string): Promise<string[] | null> {
   const h = host.toLowerCase().replace(/\.$/, "");
-  if (!/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*$/.test(h)) return false; // no IP literals, no single-label names
+  if (!/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*$/.test(h)) return null; // no IP literals, no single-label names
   const ips = await addresses(h);
-  return ips.length > 0 && ips.every(publicIp);
+  return ips.length > 0 && ips.every(publicIp) ? ips : null;
 }
-/** Fetch that re-checks every redirect hop, standard ports only, and never follows to a private address. */
-async function safeFetch(start: string, timeout: number, follow: boolean): Promise<Response> {
+const publicHost = async (host: string) => !!(await publicAddresses(host));
+/** Request that re-checks every redirect hop, standard ports only, and connects to the exact address that passed the check
+ *  (never a second DNS lookup), so the destination can't be switched to a private address after validation. */
+async function safeFetch(start: string, timeout: number, follow: boolean): Promise<PinnedResponse> {
   let url = new URL(start);
   for (let hop = 0; hop < 4; hop++) {
-    if (!["http:", "https:"].includes(url.protocol) || url.port || url.username || !(await publicHost(url.hostname))) throw new Error("blocked");
-    const r = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(timeout) });
+    if (!["http:", "https:"].includes(url.protocol) || url.port || url.username) throw new Error("blocked");
+    const ips = await publicAddresses(url.hostname);
+    if (!ips) throw new Error("blocked");
+    const r = await pinnedRequest(url, ips.find((i) => !i.includes(":")) ?? ips[0], timeout);
     const loc = r.headers.get("location");
     if (!follow || r.status < 300 || r.status >= 400 || !loc) return r;
-    await r.body?.cancel();
     url = new URL(loc, url);
   }
   throw new Error("too many redirects");
@@ -97,12 +102,12 @@ Deno.serve(async (req) => {
     let headers: Headers | null = null;
     try {
       const r = await safeFetch(`https://${domain}`, 10000, true);
-      headers = r.headers; await r.body?.cancel();
+      headers = r.headers;
       checks.push({ id: "https", label: "HTTPS certificate", status: "pass", detail: "The site loads securely." });
     } catch { checks.push({ id: "https", label: "HTTPS certificate", status: "fail", detail: "The site didn't load over HTTPS." }); }
     try {
       const r = await safeFetch(`http://${domain}`, 8000, false);
-      const loc = r.headers.get("location") ?? ""; await r.body?.cancel();
+      const loc = r.headers.get("location") ?? "";
       checks.push({ id: "redirect", label: "HTTP redirects to HTTPS", status: r.status >= 300 && r.status < 400 && loc.startsWith("https://") ? "pass" : "warn", detail: loc || `Status ${r.status}` });
     } catch { checks.push({ id: "redirect", label: "HTTP redirects to HTTPS", status: "info", detail: "Couldn't check." }); }
     const H: [string, string, string][] = [

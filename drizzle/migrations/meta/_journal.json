@@ -505,6 +505,13 @@
       "when": 1797399428664,
       "tag": "0071_spaces_official_no_self_endorsement",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797466999914,
+      "tag": "0072_security_invoice_claim_documents_guards",
+      "breakpoints": true
     }
   ]
 }

@@ -115,9 +115,9 @@ export function GitHubImport({ appId, workspaceId, canConnect, onImported }: { a
 export function GitHubCallback() {
   const [p] = useSearchParams(); const nav = useNavigate();
   useEffect(() => {
-    const id = p.get("installation_id"), state = p.get("state");
-    if (!id || !state) { nav("/spaces/app", { replace: true }); return; }
-    gh({ action: "callback", installation_id: Number(id), state }).then(() => toast.success("GitHub connected.")).catch((e) => toast.error(e.message)).finally(() => nav("/spaces/app", { replace: true }));
+    const id = p.get("installation_id"), state = p.get("state"), code = p.get("code");
+    if (!id || !state || !code) { nav("/spaces/app", { replace: true }); return; }
+    gh({ action: "callback", installation_id: Number(id), state, code }).then(() => toast.success("GitHub connected.")).catch((e) => toast.error(e.message)).finally(() => nav("/spaces/app", { replace: true }));
   }, []);
   return <p className="p-10 text-sm text-muted-foreground">Connecting GitHub…</p>;
 }

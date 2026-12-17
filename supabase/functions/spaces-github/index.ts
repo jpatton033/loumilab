@@ -10,13 +10,16 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 const APP_ID = Deno.env.get("SPACES_GITHUB_APP_ID");
 const APP_SLUG = Deno.env.get("SPACES_GITHUB_APP_SLUG");
 const KEY = Deno.env.get("SPACES_GITHUB_PRIVATE_KEY");
-const configured = !!(APP_ID && APP_SLUG && KEY);
+// The app's client ID and secret prove, through GitHub, that the person connecting really has access to the installation.
+const CLIENT_ID = Deno.env.get("SPACES_GITHUB_CLIENT_ID");
+const CLIENT_SECRET = Deno.env.get("SPACES_GITHUB_CLIENT_SECRET");
+const configured = !!(APP_ID && APP_SLUG && KEY && CLIENT_ID && CLIENT_SECRET);
 const name = z.string().regex(/^[\w.-]{1,100}$/);
 
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("status"), workspace_id: z.string().uuid() }),
   z.object({ action: z.literal("install_url"), workspace_id: z.string().uuid() }),
-  z.object({ action: z.literal("callback"), installation_id: z.coerce.number().int().positive(), state: z.string().max(600) }),
+  z.object({ action: z.literal("callback"), installation_id: z.coerce.number().int().positive(), state: z.string().max(600), code: z.string().min(1).max(200) }),
   z.object({ action: z.literal("disconnect"), workspace_id: z.string().uuid(), installation_id: z.number().int().positive() }),
   z.object({ action: z.literal("repos"), workspace_id: z.string().uuid(), installation_id: z.number().int().positive() }),
   z.object({ action: z.literal("branches"), workspace_id: z.string().uuid(), installation_id: z.number().int().positive(), owner: name, repo: name }),
@@ -34,6 +37,23 @@ async function installToken(id: number) {
   const r = await gh(`/app/installations/${id}/access_tokens`, await appJwt(), { method: "POST", body: JSON.stringify({ permissions: { contents: "read", metadata: "read" } }) });
   if (!r.ok) throw new Error("GitHub refused access to that installation.");
   return (await r.json()).token as string;
+}
+/** True only when GitHub confirms the signed-in GitHub user can access this installation of our app. */
+async function userHasInstallation(code: string, id: number): Promise<boolean> {
+  const tr = await fetch("https://github.com/login/oauth/access_token", {
+    method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ client_id: CLIENT_ID, client_secret: CLIENT_SECRET, code }),
+  });
+  const token = (await tr.json().catch(() => ({}))).access_token as string | undefined;
+  if (!token) return false;
+  for (let page = 1; page <= 10; page++) {
+    const r = await gh(`/user/installations?per_page=100&page=${page}`, token);
+    if (!r.ok) return false;
+    const list = ((await r.json()).installations ?? []) as { id: number }[];
+    if (list.some((i) => i.id === id)) return true;
+    if (list.length < 100) break;
+  }
+  return false;
 }
 const rank = async (ws: string, uid: string) => Number((await admin.rpc("spaces_role_rank", { _ws: ws, _uid: uid })).data ?? 0);
 const linked = async (ws: string, inst: number) => !!(await admin.from("spaces_github_connections").select("id").eq("workspace_id", ws).eq("installation_id", inst).maybeSingle()).data;
@@ -63,6 +83,8 @@ Deno.serve(async (req) => {
     const st = await verifyServe(body.state);
     if (!st || st.v !== user.id) return json({ error: "This GitHub link expired. Try connecting again." }, 400);
     if (await rank(st.a, user.id) < 3) return json({ error: "Not allowed" }, 403);
+    // The installation number comes from the browser, so GitHub must confirm this person may use it.
+    if (!await userHasInstallation(body.code, body.installation_id)) return json({ error: "GitHub didn't confirm your access to that installation. Try connecting again." }, 403);
     const r = await gh(`/app/installations/${body.installation_id}`, await appJwt());
     if (!r.ok) return json({ error: "GitHub installation not found." }, 400);
     const inst = await r.json();
