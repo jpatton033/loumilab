@@ -24,9 +24,9 @@ const SetupChecklist = ({ snapshot, catalogLabel, onJump }: Props) => {
   if (!snapshot.merchantId) {
     return (
       <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8">
-        <h2 className="font-display text-base font-semibold">Set up your store</h2>
+        <h2 className="font-display text-base font-semibold">Set up your site</h2>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-          Register your business, add what you sell, connect payments and publish when you're ready.
+          Build and publish your website first. Activate payment processing whenever your business is ready.
         </p>
         <Button asChild className="mt-5 w-full rounded-full sm:w-auto">
           <Link to="/sites/get-started">

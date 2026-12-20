@@ -325,7 +325,6 @@ const Dashboard = () => {
                 }}
               />
             )}
-            <PayoutSetupCard />
           </div>
 
 
@@ -737,6 +736,7 @@ const Dashboard = () => {
               </Suspense>
             )}
 
+            {activeModule === "payments" && <div className="mb-6"><PayoutSetupCard /></div>}
             {activeModule === "payments" && (
               <PaymentsPanel merchantId={merchant?.id} planSlug={merchant?.plan_slug} />
             )}

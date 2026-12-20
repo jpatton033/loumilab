@@ -12,7 +12,7 @@ interface Props {
 }
 
 /** Shared storefront header — used by the live template, the demo, and onboarding preview. */
-const StorefrontHeader = ({ store, compact = false, className, demo = false }: Props & { demo?: boolean }) => (
+const StorefrontHeader = ({ store, compact = false, className, demo = false, hideOrderStatus = false }: Props & { demo?: boolean; /** Catalog-only sites don't take orders, so they shouldn't look closed. */ hideOrderStatus?: boolean }) => (
   <div className={cn("flex flex-col gap-4", className)}>
     <div className="flex items-center gap-4">
       {store.logoUrl ? (
@@ -47,7 +47,7 @@ const StorefrontHeader = ({ store, compact = false, className, demo = false }: P
 
 
     <div className="flex flex-wrap items-center gap-2">
-      <span
+      {!hideOrderStatus && <span
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold",
           store.acceptingOrders
@@ -57,7 +57,7 @@ const StorefrontHeader = ({ store, compact = false, className, demo = false }: P
       >
         <span className={cn("h-1.5 w-1.5 rounded-full", store.acceptingOrders ? "bg-accent" : "bg-muted-foreground")} />
         {store.acceptingOrders ? "Accepting Orders" : "Not Accepting Orders"}
-      </span>
+      </span>}
       <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
         <Clock size={12} /> {store.hours}
       </span>

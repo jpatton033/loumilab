@@ -74,6 +74,6 @@ export const INDEPENDENCE = [
   { t: "Your brand", d: "Themes, colors, type and layout you control in Site Studio." },
   { t: "Clear pricing", d: "Three plans, published prices, and no percentage taken by Loumilab." },
   { t: "Your customers", d: "Your customer list, with import and export." },
-  { t: "Secure payments", d: "Payments run through Stripe straight to your own account." },
+  { t: "Secure payments", d: "Payments run through Stripe straight to your own account. Connect it whenever your business is ready." },
   { t: "Only what you need", d: "Turn tools on and off instead of paying for a bundle." },
 ];

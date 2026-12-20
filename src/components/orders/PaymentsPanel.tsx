@@ -169,8 +169,8 @@ const PaymentsPanel = ({ merchantId, planSlug }: Props) => {
 
         {!payoutsReady ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            Finish payments setup above to see your balance and payout history. Once Stripe has
-            verified your details, your payouts appear here automatically.
+            Your website can stay published without Stripe. Connect it above when you're ready to take
+            online payments, and your balance and payout history appear here automatically.
           </p>
         ) : payoutsLoading ? (
           <p className="mt-3 text-sm text-muted-foreground">Loading your Stripe balance…</p>

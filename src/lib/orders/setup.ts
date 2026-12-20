@@ -44,11 +44,11 @@ export const STATUS_LABELS: Record<StorefrontStatus, string> = {
 };
 
 export const STATUS_DESCRIPTIONS: Record<StorefrontStatus, string> = {
-  setup: "Your store isn't public yet. Finish the steps below to launch.",
-  ready: "Everything's in place. Publish whenever you're ready to take orders.",
-  published: "Your store is live and customers can order from your link.",
-  paused: "You've paused your store. Customers can't place new orders right now.",
-  restricted: "Payouts need attention before your store can be public again.",
+  setup: "Your site isn't public yet. Finish the steps below to launch.",
+  ready: "Everything's in place. Publish whenever you're ready — payments can come later.",
+  published: "Your site is live at your link.",
+  paused: "You've paused your site. Visitors can't see it right now.",
+  restricted: "Loumilab has restricted this site. Contact support to make it public again.",
 };
 
 
@@ -102,6 +102,8 @@ interface SetupSource {
   } | null;
   catalogCount: number;
   payoutStatus: string;
+  /** Basic Commerce or Food & Ordering is on. Defaults to true for older callers. */
+  sells?: boolean;
 }
 
 const emptySnapshot: SetupSnapshot = {
@@ -119,7 +121,8 @@ const emptySnapshot: SetupSnapshot = {
 
 export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): SetupSnapshot => {
   const { merchant, storefront, catalogCount, payoutStatus } = source;
-  const status: StorefrontStatus = storefront?.status ?? "setup";
+  const sells = source.sells ?? true;
+  const rawStatus: StorefrontStatus = storefront?.status ?? "setup";
   const payoutsReady = payoutStatus === "payout_enabled";
 
   const tasks: SetupTask[] = [
@@ -158,7 +161,8 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
           : `Add at least one of your ${catalogLabel.toLowerCase()}.`,
       done: catalogCount > 0,
       href: "/sites/dashboard",
-      required: true,
+      // Mirrors storefront_can_publish: items are needed only when the site sells.
+      required: sells,
     },
     {
       id: "fulfilment",
@@ -169,7 +173,7 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
           : "Choose pickup, delivery or both.",
       done: !!(storefront?.pickup_enabled || storefront?.delivery_enabled),
       href: "/sites/get-started?step=5",
-      required: true,
+      required: sells,
     },
     {
       id: "payments",
@@ -177,26 +181,30 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
       detail: payoutsReady
         ? "Payouts are active — you'll get paid automatically."
         : payoutStatus === "not_started"
-          ? "Connect payments securely through Stripe."
-          : "A few details are still needed before payouts start.",
+          ? "Connect Stripe whenever you're ready to take online payments."
+          : "A few details are still needed before you can take online payments.",
       done: payoutsReady,
       href: "/sites/dashboard",
-      required: true,
+      // Stripe is needed to take payments, never to publish.
+      required: false,
     },
     {
       id: "publish",
       label: "Publish your store",
       detail:
-        status === "published"
-          ? "Your store is live."
+        rawStatus === "published"
+          ? "Your site is live."
           : "Go live when you're happy with your preview.",
-      done: status === "published",
+      done: rawStatus === "published",
       href: "/sites/dashboard",
       required: false,
     },
   ];
 
   const required = tasks.filter((t) => t.required && t.id !== "publish");
+  const canPublish = required.every((t) => t.done) && rawStatus !== "restricted";
+  // "Setup incomplete" only while something required is missing.
+  const status: StorefrontStatus = rawStatus === "setup" && canPublish && !!storefront ? "ready" : rawStatus;
 
   return {
     merchantId: merchant?.id ?? null,
@@ -206,7 +214,7 @@ export const buildSnapshot = (source: SetupSource, catalogLabel = "items"): Setu
     tasks,
     completed: tasks.filter((t) => t.done).length,
     total: tasks.length,
-    canPublish: required.every((t) => t.done) && status !== "restricted",
+    canPublish,
     payoutStatus,
     isPublic: status === "published",
   };
@@ -236,7 +244,7 @@ export const useMerchantSetup = (catalogLabel = "items") => {
 
       if (!merchant) return { ...emptySnapshot, tasks: buildSnapshot({ merchant: null, storefront: null, catalogCount: 0, payoutStatus: "not_started" }, catalogLabel).tasks };
 
-      const [{ data: storefront }, { data: account }] = await Promise.all([
+      const [{ data: storefront }, { data: account }, { data: selling }] = await Promise.all([
         supabase
           .from("merchant_storefronts")
           .select(
@@ -251,6 +259,12 @@ export const useMerchantSetup = (catalogLabel = "items") => {
           .select("payout_status")
           .eq("merchant_id", merchant.id)
           .maybeSingle(),
+        supabase
+          .from("merchant_modules")
+          .select("module_key")
+          .eq("merchant_id", merchant.id)
+          .eq("enabled", true)
+          .in("module_key", ["commerce", "food"]),
       ]);
 
       let catalogCount = 0;
@@ -276,6 +290,7 @@ export const useMerchantSetup = (catalogLabel = "items") => {
           storefront: (storefront ?? null) as SetupSource["storefront"],
           catalogCount,
           payoutStatus: livePayoutStatus ?? account?.payout_status ?? "not_started",
+          sells: (selling ?? []).length > 0,
         },
         catalogLabel,
       );

@@ -512,6 +512,13 @@
       "when": 1797466999914,
       "tag": "0072_security_invoice_claim_documents_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797740293421,
+      "tag": "0073_decouple_stripe_from_publishing",
+      "breakpoints": true
     }
   ]
 }

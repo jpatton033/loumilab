@@ -225,7 +225,7 @@ const GetStarted = () => {
     `Add your ${terms.catalog.toLowerCase()}`,
     industry?.is_food ? "Fulfilment & hours" : "Availability",
     "Save your store",
-    "Payments & payouts",
+    "Payments (optional)",
     "Choose your plan",
     "Preview & publish",
   ];
@@ -450,7 +450,7 @@ const GetStarted = () => {
     <Layout>
       <SEOHead
         title="Get Started with Loumilab Sites | Create Your Storefront"
-        description="Set up your Loumilab Sites storefront in a few guided steps: create your account, add business details and your menu, connect payments, and publish your store."
+        description="Set up your Loumilab Sites storefront in a few guided steps: create your account, add business details and what you offer, and publish. Connect payments whenever you're ready."
         path="/sites/get-started"
         jsonLd={GET_STARTED_JSONLD}
       />
@@ -850,8 +850,8 @@ const GetStarted = () => {
                     <div className="flex items-start gap-2 rounded-2xl border border-border bg-secondary p-4 text-sm text-muted-foreground">
                       <ShieldCheck size={16} className="mt-0.5 shrink-0 text-accent" />
                       <span>
-                        Payments and payouts are handled securely by Stripe. Loumilab Sites never stores your bank
-                        details — you enter them once with Stripe and payouts land in your account automatically.
+                        Build and publish your website first. Activate payment processing whenever your business is
+                        ready. Payments are handled securely by Stripe, and Loumilab Sites never stores your bank details.
                       </span>
                     </div>
                     {signedIn ? (
@@ -860,14 +860,19 @@ const GetStarted = () => {
                       </div>
                     ) : (
                       <p className="text-sm text-muted-foreground">
-                        Save your store with an account first to connect payments.
+                        You can skip this step. Save your site with an account first if you'd like to connect payments now.
                       </p>
                     )}
                     <p className="text-sm text-muted-foreground">
                       {setup?.payoutStatus === "payout_enabled"
                         ? "Payouts are active — continue to choose your plan."
-                        : "Stripe opens in a new tab and brings you straight back here when you're done. You can also finish this later from your dashboard."}
+                        : "This step is optional — your website can be published without it. Until Stripe is connected, visitors see your items with a contact button instead of checkout."}
                     </p>
+                    {setup?.payoutStatus !== "payout_enabled" && (
+                      <Button type="button" variant="outline" className="rounded-full" onClick={() => setStep(8)}>
+                        Set up later
+                      </Button>
+                    )}
                   </div>
                 )}
 

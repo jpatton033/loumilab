@@ -1,3 +1,6 @@
+import StartPaymentsDialog from "@/components/orders/StartPaymentsDialog";
+import { usePayoutStatus } from "@/lib/orders/connect";
+import { paymentsEligible } from "@/lib/orders/paymentsMode";
 import { useMemo, useState } from "react";
 import { Plus, Trash2, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,6 +36,8 @@ const EstimatesPanel = ({ merchantId, depositsEnabled, invoicingEnabled }: Estim
   const { data: invoices } = useInvoices(merchantId);
   const createQuote = useCreateQuote(merchantId);
   const createInvoice = useCreateInvoice(merchantId);
+  const { data: payouts } = usePayoutStatus();
+  const [startPayments, setStartPayments] = useState(false);
 
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -86,6 +91,8 @@ const EstimatesPanel = ({ merchantId, depositsEnabled, invoicingEnabled }: Estim
         amount_cents: amountCents,
       });
       toast.success("Invoice created");
+      // The invoice is saved; its pay button only works once Stripe is connected.
+      if (!paymentsEligible(payouts?.account?.payout_status)) setStartPayments(true);
     } catch (err) {
       toast.error("Couldn't create the invoice", {
         description: err instanceof Error ? err.message : "Please try again.",
@@ -95,6 +102,7 @@ const EstimatesPanel = ({ merchantId, depositsEnabled, invoicingEnabled }: Estim
 
   return (
     <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-soft)]">
+      <StartPaymentsDialog open={startPayments} onOpenChange={setStartPayments} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
         <p className="font-display font-semibold">Estimates</p>
         <Button size="sm" className="rounded-full" onClick={() => setOpen((v) => !v)}>

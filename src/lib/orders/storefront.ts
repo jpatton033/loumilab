@@ -32,6 +32,7 @@ export interface LiveStorefront {
   customer_fee_share_bps: number;
   currency: string;
   is_published: boolean;
+  inquiry_cta?: string;
   status: "setup" | "ready" | "published" | "paused" | "restricted";
 }
 
@@ -69,7 +70,10 @@ export interface PublicStore {
   store: LiveStorefront;
   products: LiveProduct[];
   industrySlug: string;
+  /** Online payments are active (Stripe fully enabled). */
   acceptingOrders: boolean;
+  /** Button shown instead of checkout when payments are not active. */
+  inquiryCta: string;
 }
 
 /** A published storefront by slug, with its catalog. */
@@ -99,13 +103,14 @@ export const usePublicStorefront = (slug?: string) =>
         supabase.rpc("get_public_store_context", { _storefront_id: store.id }),
       ]);
 
-      const context = merchant as { industry_slug: string; accepting_orders: boolean } | null;
+      const context = merchant as { industry_slug: string; accepting_orders: boolean; inquiry_cta?: string } | null;
 
       return {
         store,
         products: products ?? [],
         industrySlug: context?.industry_slug ?? "food-catering",
         acceptingOrders: context?.accepting_orders ?? false,
+        inquiryCta: context?.inquiry_cta ?? "contact",
       };
     },
   });

@@ -48,13 +48,13 @@ const PublishStoreButton = ({ snapshot, catalogLabel = "items", size = "sm", cla
             track("StorePublished");
             trackSitePublished({ method: "onboarding_publish" });
             trackStoreCreated({ method: "onboarding_publish" });
-            toast.success("Your store is live", {
-              description: "We've emailed your store link — share it and start taking orders.",
+            toast.success("Your site is live", {
+              description: "We've emailed your link. Share it whenever you like.",
             });
             onPublished?.();
           } else {
             toast.success("Store paused", {
-              description: "Customers can't order right now. Resume any time — your link stays the same.",
+              description: "Visitors can't see it right now. Resume any time — your link stays the same.",
             });
           }
         },
@@ -109,11 +109,11 @@ const PublishStoreButton = ({ snapshot, catalogLabel = "items", size = "sm", cla
           <AlertDialogHeader>
             <AlertDialogTitle>Publish your store?</AlertDialogTitle>
             <AlertDialogDescription>
-              Your store becomes publicly visible and starts taking orders at{" "}
+              Your site becomes publicly visible at{" "}
               <span className="font-semibold text-foreground">
                 loumilab.com{snapshot.slug ? storePath(snapshot.slug) : ""}
               </span>
-              . You can pause it any time and your link never changes.
+              . Online payments switch on once Stripe is connected; until then visitors can browse and contact you. You can pause it any time and your link never changes.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

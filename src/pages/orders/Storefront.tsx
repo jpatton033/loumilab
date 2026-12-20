@@ -18,6 +18,7 @@ import { getStorefront } from "@/data/orders/storefronts";
 import { usePublicStorefront, toStoreProduct } from "@/lib/orders/storefront";
 import { useIndustryExperience } from "@/lib/orders/industries";
 import { toast } from "sonner";
+import { inquiryCta, storefrontMode } from "@/lib/orders/paymentsMode";
 import SiteRenderer from "@/components/orders/builder/SiteRenderer";
 import { usePublishedDesign } from "@/lib/orders/builder/queries";
 
@@ -25,11 +26,11 @@ const jsonLdCache = new Map<string, Record<string, unknown>[]>();
 
 /** Structured data for a public storefront (cached so the head effect doesn't rerun each render). */
 const storeJsonLd = (
-  store: { name: string; slug: string; description: string; location: string; products: { name: string; description: string; priceCents: number; availability: string }[] },
+  store: { name: string; slug: string; description: string; location: string; acceptingOrders?: boolean; products: { name: string; description: string; priceCents: number; availability: string }[] },
   isFood: boolean,
 ) => {
   const url = customerShareUrl("store", store.slug);
-  const key = `${url}|${isFood}|${store.products.length}|${store.name}|${store.location}`;
+  const key = `${url}|${isFood}|${store.products.length}|${store.name}|${store.location}|${!!store.acceptingOrders}`;
   const hit = jsonLdCache.get(key);
   if (hit) return hit;
   const business: Record<string, unknown> = {
@@ -37,8 +38,9 @@ const storeJsonLd = (
     "@type": isFood ? "FoodEstablishment" : "LocalBusiness",
     name: store.name,
     url,
-    potentialAction: { "@type": "OrderAction", target: url },
   };
+  // Only sites that can take an order online advertise one.
+  if (store.acceptingOrders) business.potentialAction = { "@type": "OrderAction", target: url };
   if (store.description) business.description = store.description;
   if (store.location) business.address = { "@type": "PostalAddress", addressLocality: store.location };
   const items = store.products.filter((p) => p.availability === "available").slice(0, 50);
@@ -89,6 +91,7 @@ const Storefront = () => {
   const demo = getStorefront(slug);
   const cart = useCart();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [inquiryAbout, setInquiryAbout] = useState("");
   /** Owner-aware: the merchant viewing their own store gets a way back and a publish control. */
   const { data: setup } = useMerchantSetup();
   const isOwner = !!setup?.slug && setup.slug === slug;
@@ -120,6 +123,21 @@ const Storefront = () => {
   const hidesBranding = useHidesBranding({ merchantId: live?.store.merchant_id });
   /** Service businesses lead with a request → estimate flow, not a cart. */
   const requestLed = !!industry && !industry.is_food && /request|inquiry/i.test(workflow[0] ?? "");
+
+  /** Live sites without active payments show their catalog with a contact button, never a checkout. */
+  const mode = storefrontMode({ requestLed, paymentsActive: live ? live.acceptingOrders : true });
+  const catalogOnly = mode === "inquiry";
+  const cta = inquiryCta(live?.inquiryCta);
+  const inquire = (p: { name: string }) => {
+    setInquiryAbout(p.name);
+    document.getElementById("store-inquiry")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const inquiryForm = live ? (
+    <div id="store-inquiry" className="scroll-mt-24">
+      <ServiceRequestForm key={inquiryAbout} terms={terms} merchantId={isPublic ? live.store.merchant_id : undefined}
+        defaultTitle={inquiryAbout} heading={cta.label} intro={cta.intro} successNote="The business will get back to you." />
+    </div>
+  ) : null;
 
   useEffect(() => {
     if (params.get("checkout") === "cancelled") {
@@ -204,8 +222,8 @@ const Storefront = () => {
   return (
     <Layout>
       <SEOHead
-        title={sitePage ? (sitePage.seoTitle || `${sitePage.title} — ${store.name}`) : `${store.name} — Order Online | Loumilab Sites`}
-        description={(sitePage?.seoDescription || store.description || `Order online from ${store.name} on Loumilab Sites.`).slice(0, 160)}
+        title={sitePage ? (sitePage.seoTitle || `${sitePage.title} — ${store.name}`) : catalogOnly ? `${store.name} | Loumilab Sites` : `${store.name} — Order Online | Loumilab Sites`}
+        description={(sitePage?.seoDescription || store.description || (catalogOnly ? `${store.name} on Loumilab Sites.` : `Order online from ${store.name} on Loumilab Sites.`)).slice(0, 160)}
         path={`/orders/store/${store.slug}${sitePage ? `/${sitePage.slug}` : ""}`}
         noindex={isLive && !isPublic}
         jsonLd={isLive && isPublic ? storeJsonLd(store, !!industry?.is_food) : undefined}
@@ -234,8 +252,8 @@ const Storefront = () => {
               </p>
               <p className="mt-1 text-muted-foreground">
                 {isPaused
-                  ? "The business has paused new orders. Please check back soon."
-                  : "Only you can see this page. Publish when you're ready to take orders."}
+                  ? "The business has paused this site. Please check back soon."
+                  : "Only you can see this page. Publish whenever you're ready."}
               </p>
               {isOwner && setup && (
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -262,7 +280,7 @@ const Storefront = () => {
           {!(isLive && design) && (<>
           <div className="mt-8">
 
-            <StorefrontHeader store={store} />
+            <StorefrontHeader store={store} hideOrderStatus={catalogOnly} />
           </div>
 
           <h2 className="mt-12 font-display text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -275,11 +293,13 @@ const Storefront = () => {
             </p>
           ) : (
             <div className="mt-5">
-              <ProductCatalog products={store.products} onAdd={cart.add}
-                quantity={(id) => cart.lines.find((l) => l.product.id === id)?.quantity ?? 0}
-                priceIsStarting={requestLed} actionLabel={requestLed ? "Request" : undefined} />
+              <ProductCatalog products={store.products} onAdd={catalogOnly ? inquire : cart.add}
+                quantity={(id) => catalogOnly ? 0 : cart.lines.find((l) => l.product.id === id)?.quantity ?? 0}
+                priceIsStarting={requestLed} actionLabel={catalogOnly ? cta.button : requestLed ? "Request" : undefined} />
             </div>
           )}
+
+          {catalogOnly && <div className="mt-12">{inquiryForm}</div>}
 
           {requestLed && (
             <div className="mt-12">
@@ -304,9 +324,9 @@ const Storefront = () => {
             store={{ name: store.name, logoUrl: "logoUrl" in store ? store.logoUrl : null, monogram: store.monogram, hours: store.hours, pickupInfo: store.pickupInfo, location: store.location }}
             renderProducts={({ featured }) => {
               return (
-                <ProductCatalog products={store.products} featured={featured} themed onAdd={cart.add}
-                  quantity={(id) => cart.lines.find((l) => l.product.id === id)?.quantity ?? 0}
-                  priceIsStarting={requestLed} actionLabel={requestLed ? "Request" : undefined} />
+                <ProductCatalog products={store.products} featured={featured} themed onAdd={catalogOnly ? inquire : cart.add}
+                  quantity={(id) => catalogOnly ? 0 : cart.lines.find((l) => l.product.id === id)?.quantity ?? 0}
+                  priceIsStarting={requestLed} actionLabel={catalogOnly ? cta.button : requestLed ? "Request" : undefined} />
               );
             }}
           />
@@ -315,14 +335,15 @@ const Storefront = () => {
               <ServiceRequestForm terms={terms} merchantId={live.store.merchant_id} />
             </div>
           )}
+          {catalogOnly && <div className="section-container mt-12 max-w-3xl">{inquiryForm}</div>}
         </div>
       )}
 
-      {!requestLed && (
+      {mode === "checkout" && (
         <CartBar count={cart.count} subtotalCents={cart.subtotalCents} ctaLabel="Place order" onCheckout={checkout} />
       )}
 
-      {isLive && isPublic && (
+      {isLive && isPublic && mode === "checkout" && (
         <CheckoutSheet
           open={checkoutOpen}
           onOpenChange={setCheckoutOpen}

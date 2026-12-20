@@ -64,12 +64,12 @@ export const PAYOUT_LABELS: Record<PayoutStatus, string> = {
 };
 
 export const PAYOUT_DESCRIPTIONS: Record<PayoutStatus, string> = {
-  not_started: "Set up payments to start accepting orders and receiving payouts.",
+  not_started: "Optional. Connect Stripe whenever you're ready to take online payments. Your website can be published without it.",
   onboarding: "Your details are incomplete. Continue setup to finish verification.",
   pending_verification: "Your information is being reviewed. This usually takes a few minutes.",
-  restricted: "Additional information is required before payouts can resume.",
+  restricted: "Stripe needs more information before online payments can resume. Your website stays published.",
   payout_enabled: "You're verified. Payments and payouts are active.",
-  disabled: "Payouts are currently disabled. Review the requirements to restore them.",
+  disabled: "Online payments are currently off. Review the requirements to restore them. Your website stays published.",
 };
 
 /**

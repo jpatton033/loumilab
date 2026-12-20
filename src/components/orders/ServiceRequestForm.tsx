@@ -13,13 +13,17 @@ interface ServiceRequestFormProps {
   terms: IndustryTerms;
   /** Pre-selects the service the visitor tapped. */
   defaultTitle?: string;
+  /** Catalog-only sites: heading, intro and success note for a plain inquiry. */
+  heading?: string;
+  intro?: string;
+  successNote?: string;
 }
 
 /**
  * Public request → quote entry point for service businesses. Inserts a job in
  * the `request` state; pricing and scheduling are decided by the merchant.
  */
-const ServiceRequestForm = ({ merchantId, terms, defaultTitle = "" }: ServiceRequestFormProps) => {
+const ServiceRequestForm = ({ merchantId, terms, defaultTitle = "", heading, intro, successNote }: ServiceRequestFormProps) => {
   const [title, setTitle] = useState(defaultTitle);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -53,7 +57,7 @@ const ServiceRequestForm = ({ merchantId, terms, defaultTitle = "" }: ServiceReq
         service_address: address,
         problem_description: details,
       });
-      toast.success("Request sent", { description: "You'll receive an estimate shortly." });
+      toast.success("Request sent", { description: successNote ?? "You'll receive an estimate shortly." });
       setTitle("");
       setName("");
       setEmail("");
@@ -74,9 +78,9 @@ const ServiceRequestForm = ({ merchantId, terms, defaultTitle = "" }: ServiceReq
       onSubmit={submit}
       className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8"
     >
-      <h3 className="font-display text-lg font-semibold">{terms.cta}</h3>
+      <h3 className="font-display text-lg font-semibold">{heading ?? terms.cta}</h3>
       <p className="mt-2 text-sm text-muted-foreground">
-        Tell us what you need. You&apos;ll get an estimate before any work is scheduled.
+        {intro ?? "Tell us what you need. You'll get an estimate before any work is scheduled."}
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -113,7 +117,7 @@ const ServiceRequestForm = ({ merchantId, terms, defaultTitle = "" }: ServiceReq
       </div>
 
       <Button type="submit" disabled={busy} className="mt-6 rounded-full">
-        {busy ? "Sending…" : terms.cta}
+        {busy ? "Sending…" : heading ?? terms.cta}
       </Button>
     </form>
   );

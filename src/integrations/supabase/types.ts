@@ -3825,6 +3825,7 @@ export type Database = {
           hero_image_url: string | null
           hours: string | null
           id: string
+          inquiry_cta: string
           is_published: boolean
           location: string | null
           logo_url: string | null
@@ -3853,6 +3854,7 @@ export type Database = {
           hero_image_url?: string | null
           hours?: string | null
           id?: string
+          inquiry_cta?: string
           is_published?: boolean
           location?: string | null
           logo_url?: string | null
@@ -3880,6 +3882,7 @@ export type Database = {
           hero_image_url?: string | null
           hours?: string | null
           id?: string
+          inquiry_cta?: string
           is_published?: boolean
           location?: string | null
           logo_url?: string | null

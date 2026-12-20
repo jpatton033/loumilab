@@ -39,7 +39,7 @@ export const SEO_ROUTES: Record<string, SeoRoute> = {
   "/the-dot": { name: "The Dot.", title: "The Dot. | A Loumilab Brief", description: "The Dot. is a brief from Loumilab on the ideas, technology and shifts shaping how businesses work, build and grow — what matters, why, and what to watch next." },
 
   "/sites": { name: "Loumilab Sites", title: "Loumilab Sites — Free Website Builder & Online Store", description: "Build a free website or online store with Loumilab Sites. Add ordering, booking and business tools as you grow, with 0% Loumilab platform fees on every plan." },
-  "/sites/get-started": { name: "Get Started", title: "Get Started Free | Loumilab Sites", description: "Create your Loumilab Sites website in a few guided steps: pick a site type, add your details, connect payments if you sell, and publish. Free to start, no card." },
+  "/sites/get-started": { name: "Get Started", title: "Get Started Free | Loumilab Sites", description: "Create your Loumilab Sites website in a few guided steps: pick a site type, add your details and publish. Turn on payments whenever you're ready. Free to start, no card." },
   "/sites/pricing": { name: "Pricing", title: "Loumilab Sites Pricing — Free, Plus $15, Pro $29", description: "Loumilab Sites: Free forever, Plus $15/month and Pro $29/month, 20% off yearly, and a 7-day free trial of Plus or Pro. 0% Loumilab platform fees." },
   "/sites/themes": { name: "Themes", title: "Website Themes | Loumilab Sites", description: "Six Loumilab Sites themes — Essential, Editorial, Studio, Local, Signature and Expressive. Each changes layout, not just color, and keeps your content when you switch." },
   "/sites/compare/square": cmp("Square"),

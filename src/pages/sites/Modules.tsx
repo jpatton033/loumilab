@@ -18,6 +18,9 @@ const priceLabel = (k: string) => { const c = MODULE_PRICES.find((m) => m.key ==
 const day = (d: string) => new Date(d).toLocaleDateString(undefined, { month: "long", day: "numeric" });
 const PRO_INCLUDED = ["advanced_commerce", "advanced_analytics"];
 
+import StartPaymentsDialog from "@/components/orders/StartPaymentsDialog";
+import { usePayoutStatus } from "@/lib/orders/connect";
+import { paymentsEligible } from "@/lib/orders/paymentsMode";
 const ACTION: Record<string, string> = { enabled: "Turned on", disabled: "Turned off", admin_enabled: "Turned on by Loumilab", admin_disabled: "Paused by Loumilab" };
 
 const Modules = () => {
@@ -30,6 +33,9 @@ const Modules = () => {
   const { data: subs = {} } = useAddonSubscriptions(merchant?.id);
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
+  const [startPayments, setStartPayments] = useState(false);
+  const { data: payouts } = usePayoutStatus();
+  const stripeReady = paymentsEligible(payouts?.account?.payout_status);
   const isPro = ["pro", "business", "custom"].includes((merchant as { plan_slug?: string } | undefined)?.plan_slug ?? "");
   const paidFor = (k: string) => !isPaidModule(k) || (isPro && PRO_INCLUDED.includes(k)) || PAID.includes(subs[k]?.status ?? "") || (subs[k]?.status === "grace" && !!subs[k]?.grace_until && new Date(subs[k]!.grace_until!) > new Date());
   const grace = Object.values(subs).filter((x) => x.status === "grace" && x.grace_until && new Date(x.grace_until) > new Date());
@@ -51,6 +57,8 @@ const Modules = () => {
     if (enabled && !paidFor(key)) { await bill("checkout", key); return; }
     try {
       await setModule.mutateAsync({ key, enabled });
+      // The add-on still turns on so items can be prepared; payments wait for Stripe.
+      if (enabled && findModule(key).sells && !stripeReady) setStartPayments(true);
       toast.success(`${findModule(key).name} ${enabled ? "is on" : "is off"}`, { description: enabled ? "Its tools are now in your dashboard." : "Its data is kept. Turn it back on anytime." });
     } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't change that module"); }
   };
@@ -86,7 +94,7 @@ const Modules = () => {
                   </div>
                   <p className="mt-2 text-sm text-muted-foreground">{m.summary}</p>
                   {m.dependsOn.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Uses {m.dependsOn.map((d) => findModule(d).name).join(", ")}.</p>}
-                  {m.sells && on && <p className="mt-2 text-xs text-muted-foreground">Connect payouts before accepting orders.</p>}
+                  {m.sells && on && !stripeReady && <p className="mt-2 text-xs text-muted-foreground">Visitors see your items with a contact button until Stripe is connected. <button type="button" className="underline" onClick={() => setStartPayments(true)}>Connect Stripe</button></p>}
                   {(() => { const sub = subs[m.key]; if (!sub || !PAID.includes(sub.status)) return null; return (
                     <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       {sub.cancel_at_period_end ? `Cancelled — ends ${sub.current_period_end ? day(sub.current_period_end) : "soon"}.` : `Paid${sub.current_period_end ? ` · renews ${day(sub.current_period_end)}` : ""}.`}
@@ -109,6 +117,8 @@ const Modules = () => {
             </li>
           ))}
         </ul>
+
+        <StartPaymentsDialog open={startPayments} onOpenChange={setStartPayments} returnPath="/sites/dashboard/modules" />
 
         <FeatureRequest />
 

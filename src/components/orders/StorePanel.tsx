@@ -1,3 +1,5 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { INQUIRY_CTAS } from "@/lib/orders/paymentsMode";
 import { customerHost, customerHref, customerUrl } from "@/lib/siteAddress";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -148,6 +150,16 @@ const StorePanel = ({ merchantId, businessName, catalogLabel, itemLabel, priceOp
               defaultValue={store.hours ?? ""}
               onBlur={(e) => patch({ hours: e.target.value || null })}
             />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="store-inquiry-cta">Button shown when online payments are off</Label>
+            <Select defaultValue={(store as { inquiry_cta?: string }).inquiry_cta ?? "contact"} onValueChange={(v) => patch({ inquiry_cta: v })}>
+              <SelectTrigger id="store-inquiry-cta"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {INQUIRY_CTAS.map((c) => <SelectItem key={c.key} value={c.key}>{c.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">Until Stripe is connected, visitors see your items with this button instead of checkout.</p>
           </div>
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="store-desc">Description</Label>
