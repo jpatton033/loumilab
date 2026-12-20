@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { syncJobToCalendar } from "./calendarSync";
+import type { InquiryResponse } from "../../../supabase/functions/_shared/inquiryForm";
 
 /**
  * Service-side commerce spine: catalog, jobs, quotes and invoices.
@@ -84,7 +85,7 @@ export interface MerchantJob {
   request_type: "quote" | "inquire" | "service" | "contact" | null;
   quantity: number | null;
   preferred_date: string | null;
-  form_responses: { key: string; label: string; type: string; value: string | boolean }[];
+  form_responses: InquiryResponse[];
   request_status: "new" | "in_progress" | "awaiting_customer" | "quote_sent" | "accepted" | "declined" | "completed" | "archived";
   read_at: string | null;
   merchant_unread_count: number;

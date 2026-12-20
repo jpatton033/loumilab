@@ -42,7 +42,7 @@ export default function RequireMerchant({ children }: { children: ReactNode }) {
     isFetching: merchant.isFetching,
     hasMerchant: !!merchant.data,
   });
-  if (decision === "sign-in") return <Navigate replace to={merchantSignInHref(location.pathname)} />;
+  if (decision === "sign-in") return <Navigate replace to={merchantSignInHref(location.pathname + location.search)} />;
   if (decision === "loading") {
     return <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading your dashboard"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
   }

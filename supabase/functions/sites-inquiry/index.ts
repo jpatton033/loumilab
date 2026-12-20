@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
         // Rate-limit and email checks in the database carry a message meant for the visitor.
         const visitor = error?.code === "22023" ? error.message : "We couldn't send your request. Please try again.";
         if (error?.code !== "22023") console.error("Inquiry insert failed:", error?.code);
-        return json({ error: visitor }, error?.code === "22023" ? 429 : 500);
+        return json({ error: visitor }, error?.code === "22023" ? (/valid email/i.test(visitor) ? 400 : 429) : 500);
       }
 
       const type = REQUEST_TYPE_LABELS[input.request_type];

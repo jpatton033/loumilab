@@ -107,7 +107,7 @@ const InquiryForm = ({ form, requestType, heading, intro, businessName, item, sl
               </div>
             ) : (
               <div key={f.key} className={cn("space-y-2", (f.type === "textarea" || f.key === "item" || f.key === "address") && "sm:col-span-2")}>
-                <Label htmlFor={`inq-${f.key}`}>{f.label}{f.required ? <span aria-hidden="true"> *</span> : <span className={cn("font-normal", muted)}> (optional)</span>}</Label>
+                <Label htmlFor={`inq-${f.key}`}>{f.label}{f.key === "item" && item ? null : f.required ? <span aria-hidden="true"> *</span> : <span className={cn("font-normal", muted)}> (optional)</span>}</Label>
                 {control(f)}
                 {errors[f.key] && <p id={`inq-${f.key}-err`} role="alert" className="text-xs text-destructive">{errors[f.key]}</p>}
               </div>

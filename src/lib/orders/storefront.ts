@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { StoreProduct } from "@/data/orders/storefronts";
+import type { Json } from "@/integrations/supabase/types";
 
 /**
  * Live storefront data: published stores, their catalog, and the token-based
@@ -34,7 +35,7 @@ export interface LiveStorefront {
   is_published: boolean;
   inquiry_cta?: string;
   default_action?: string | null;
-  inquiry_form?: unknown;
+  inquiry_form?: Json;
   status: "setup" | "ready" | "published" | "paused" | "restricted";
 }
 

@@ -15,6 +15,7 @@ import {
 import { useUpdateStorefront } from "@/lib/orders/store-admin";
 import { toast } from "sonner";
 import type { CSSProperties } from "react";
+import type { Json } from "@/integrations/supabase/types";
 
 interface Props {
   merchantId: string;
@@ -44,7 +45,7 @@ const InquirySettingsCard = ({ merchantId, siteType, store, themeVars }: Props) 
   const save = () => {
     // Saved exactly as the server will read it, so the preview never differs from the live form.
     const clean = normalizeInquiryForm(form, siteType);
-    update.mutate({ id: store.id, inquiry_form: clean }, {
+    update.mutate({ id: store.id, inquiry_form: clean as unknown as Json }, {
       onSuccess: () => { setDirty(false); setForm(clean); toast.success("Inquiry form saved"); },
       onError: fail,
     });
