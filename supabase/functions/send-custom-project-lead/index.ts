@@ -153,11 +153,11 @@ serve(async (req) => {
 
     const confirmationHtml = renderShell({
       preview: "We received your custom project request",
-      heading: `Thanks, ${safeContact}`,
+      // Fixed wording only: the address is unverified, so nothing the visitor typed is included.
+      heading: "We received your request",
       body: `
         <p style="${p}">Your custom project request reached the Loumilab team. We review every request and will reach out to schedule a discovery conversation.</p>
-        ${panel("What you asked for", lead.build_goal as string | null)}
-        ${button("https://loumilab.com/orders", "Explore Loumilab Sites")}
+        <p style="${p}">If you didn't send this request, you can ignore this email.</p>
         <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:${t.muted};">
           Need to add anything? Reply to this email or write to
           <a href="mailto:hello@loumilab.com" style="color:${t.accent};text-decoration:none;">hello@loumilab.com</a>.
@@ -173,14 +173,14 @@ serve(async (req) => {
         html: notificationHtml,
         replyTo: lead.email as string,
         label: "custom-project-notification",
-        idempotencyKey: `custom-project-notify-${lead.id}`,
+        idempotencyKey: `custom-project-notify-${leadId}`,
       }),
       sendManagedEmail({
         to: lead.email as string,
         subject: "We received your custom project request — Loumilab",
         html: confirmationHtml,
         label: "custom-project-confirmation",
-        idempotencyKey: `custom-project-confirm-${lead.id}`,
+        idempotencyKey: `custom-project-confirm-${leadId}`,
       }),
     ]);
     const failures = results.filter(

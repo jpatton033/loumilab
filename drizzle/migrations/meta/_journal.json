@@ -526,6 +526,13 @@
       "when": 1797741554321,
       "tag": "0074_sites_inquiry_commerce",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1797774944393,
+      "tag": "0075_email_setup_client_update_guard",
+      "breakpoints": true
     }
   ]
 }

@@ -58,11 +58,12 @@ const ALLOWED_ORIGINS = [
   "https://www.loumilab.com",
   "https://loumilab.lovable.app",
   "http://localhost:8080",
+  // This project's own preview address. Other *.lovable.app sites are not ours.
+  "https://id-preview--9d4cc235-9092-4a42-a337-93a3ec2329a4.lovable.app",
 ];
 
 export function resolveReturnBase(returnUrl: string | undefined, requestOrigin: string): string {
-  const isAllowed = (origin: string) =>
-    ALLOWED_ORIGINS.includes(origin) || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(origin);
+  const isAllowed = (origin: string) => ALLOWED_ORIGINS.includes(origin);
 
   if (returnUrl) {
     try {

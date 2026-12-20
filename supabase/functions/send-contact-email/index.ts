@@ -87,8 +87,10 @@ serve(async (req) => {
 
     if (fetchError || !submission) {
       return new Response(
-        JSON.stringify({ error: "Recent submission not found" }),
-        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        // Same answer whether or not a submission exists, so the reply never
+        // reveals if an address recently contacted us.
+        JSON.stringify({ success: true }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
