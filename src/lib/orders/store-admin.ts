@@ -33,7 +33,7 @@ export const useStorefrontProducts = (storefrontId?: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("merchant_products")
-        .select("id, name, description, price_cents, image_url, category, availability, is_active, display_order")
+        .select("id, name, description, price_cents, image_url, category, availability, is_active, display_order, action, action_label")
         .eq("storefront_id", storefrontId as string)
         .order("display_order")
         .returns<LiveProduct[]>();
@@ -89,6 +89,8 @@ export interface ProductInput {
   image_url?: string | null;
   availability?: "available" | "sold_out" | "unavailable";
   is_active?: boolean;
+  action?: string | null;
+  action_label?: string | null;
 }
 
 export const useSaveProduct = (merchantId?: string, storefrontId?: string) => {

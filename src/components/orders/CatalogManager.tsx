@@ -13,6 +13,7 @@ import ImageUpload from "@/components/orders/ImageUpload";
 import { useDeleteProduct, useSaveProduct, useStorefrontProducts } from "@/lib/orders/store-admin";
 import { formatCents, type LiveProduct } from "@/lib/orders/storefront";
 import { catalogCollections, catalogPriceCents, filterCatalog } from "@/lib/orders/catalog";
+import { ITEM_ACTIONS } from "@/lib/orders/paymentsMode";
 import { toast } from "sonner";
 
 interface Props {
@@ -65,7 +66,7 @@ const CatalogManager = ({ merchantId, storefrontId, currency, catalogLabel, item
                 <div className="min-w-0">
                   <p className="break-words text-sm font-semibold">{p.name}</p>
                   <p className="mt-1 text-xs text-muted-foreground">{p.price_cents > 0 ? formatCents(p.price_cents, currency) : "Priced per request"}{p.category && ` · ${p.category}`}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{!p.is_active ? "Hidden" : p.availability === "sold_out" ? "Sold out" : p.availability === "unavailable" ? "Unavailable" : "Available"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{!p.is_active ? "Hidden" : p.availability === "sold_out" ? "Sold out" : p.availability === "unavailable" ? "Unavailable" : "Available"}{p.action && ` · ${ITEM_ACTIONS.find((a) => a.key === p.action)?.label ?? ""}`}</p>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
@@ -116,13 +117,16 @@ const ProductForm = ({ product, merchantId, currency, collections, itemLabel, pr
   const [image, setImage] = useState(product?.image_url ?? null);
   const [availability, setAvailability] = useState<LiveProduct["availability"]>(product?.availability ?? "available");
   const [active, setActive] = useState(product?.is_active ?? true);
+  const [action, setAction] = useState(product?.action ?? "default");
+  const [actionLabel, setActionLabel] = useState(product?.action_label ?? "");
 
   return <form className="space-y-5" onSubmit={(e) => {
     e.preventDefault();
     const cents = catalogPriceCents(price, priceOptional);
     if (name.trim().length < 2 || cents === null) { toast.error("Enter an item name and a valid price."); return; }
     onSave({ id: product?.id, name: name.trim(), description: description.trim(), price_cents: cents,
-      category: category.trim() || null, image_url: image, availability, is_active: active });
+      category: category.trim() || null, image_url: image, availability, is_active: active,
+      action: action === "default" ? null : action, action_label: action === "default" || action === "display" ? null : actionLabel.trim() || null });
   }}>
     <fieldset disabled={saving} className="space-y-5">
       <div className="space-y-2"><Label htmlFor="catalog-name">{itemLabel} name</Label><Input id="catalog-name" required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></div>
@@ -134,6 +138,12 @@ const ProductForm = ({ product, merchantId, currency, collections, itemLabel, pr
       <div className="space-y-2"><Label>Availability</Label><Select value={availability} onValueChange={(v) => { if (v === "available" || v === "sold_out" || v === "unavailable") setAvailability(v); }}>
         <SelectTrigger aria-label="Availability"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="available">Available</SelectItem><SelectItem value="sold_out">Sold out</SelectItem><SelectItem value="unavailable">Unavailable</SelectItem></SelectContent>
       </Select></div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2"><Label>Button</Label><Select value={action} onValueChange={setAction}>
+          <SelectTrigger aria-label="Button"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="default">Use website default</SelectItem>{ITEM_ACTIONS.map((a) => <SelectItem key={a.key} value={a.key}>{a.label}</SelectItem>)}</SelectContent>
+        </Select><p className="text-xs text-muted-foreground">{action === "default" ? "Follows the default set under Buttons & inquiry form." : ITEM_ACTIONS.find((a) => a.key === action)?.hint}</p></div>
+        {action !== "default" && action !== "display" && <div className="space-y-2"><Label htmlFor="catalog-action-label">Button text · optional</Label><Input id="catalog-action-label" maxLength={40} placeholder={ITEM_ACTIONS.find((a) => a.key === action)?.button} value={actionLabel} onChange={(e) => setActionLabel(e.target.value)} /></div>}
+      </div>
       <div className="flex items-center justify-between gap-4"><Label htmlFor="catalog-visible">Visible on website</Label><Switch id="catalog-visible" checked={active} onCheckedChange={setActive} /></div>
       <ImageUpload merchantId={merchantId} kind="item" shape="wide" label={`${itemLabel} image`} value={image} onChange={setImage} />
     </fieldset>

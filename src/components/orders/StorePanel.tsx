@@ -1,5 +1,4 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { INQUIRY_CTAS } from "@/lib/orders/paymentsMode";
+import InquirySettingsCard from "@/components/orders/InquirySettingsCard";
 import { customerHost, customerHref, customerUrl } from "@/lib/siteAddress";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -29,6 +28,7 @@ interface Props {
   itemLabel: string;
   /** Service businesses may quote individually instead of listing a fixed price. */
   priceOptional?: boolean;
+  siteType?: string | null;
 }
 
 const slugify = (value: string) =>
@@ -39,7 +39,7 @@ const slugify = (value: string) =>
     .slice(0, 48);
 
 /** Merchant-facing storefront settings and catalog editor. */
-const StorePanel = ({ merchantId, businessName, catalogLabel, itemLabel, priceOptional = false }: Props) => {
+const StorePanel = ({ merchantId, businessName, catalogLabel, itemLabel, priceOptional = false, siteType }: Props) => {
   const { data: store, isLoading } = useMyStorefront(merchantId);
   const create = useCreateStorefront(merchantId);
   const update = useUpdateStorefront(merchantId);
@@ -152,16 +152,6 @@ const StorePanel = ({ merchantId, businessName, catalogLabel, itemLabel, priceOp
             />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="store-inquiry-cta">Button shown when online payments are off</Label>
-            <Select defaultValue={(store as { inquiry_cta?: string }).inquiry_cta ?? "contact"} onValueChange={(v) => patch({ inquiry_cta: v })}>
-              <SelectTrigger id="store-inquiry-cta"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {INQUIRY_CTAS.map((c) => <SelectItem key={c.key} value={c.key}>{c.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">Until Stripe is connected, visitors see your items with this button instead of checkout.</p>
-          </div>
-          <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="store-desc">Description</Label>
             <Textarea
               id="store-desc"
@@ -203,6 +193,8 @@ const StorePanel = ({ merchantId, businessName, catalogLabel, itemLabel, priceOp
 
       <CatalogManager merchantId={merchantId} storefrontId={store.id} currency={store.currency}
         catalogLabel={catalogLabel} itemLabel={itemLabel} priceOptional={priceOptional} />
+
+      <InquirySettingsCard merchantId={merchantId} siteType={siteType} store={store} />
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import { customerHost, customerHref, customerUrl, customerShareUrl } from "@/lib/siteAddress";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Layout from "@/components/Layout";
@@ -9,7 +9,10 @@ import StorefrontHeader from "@/components/orders/StorefrontHeader";
 import ProductCatalog from "@/components/orders/ProductCatalog";
 import CartBar from "@/components/orders/CartBar";
 import CheckoutSheet from "@/components/orders/CheckoutSheet";
-import ServiceRequestForm from "@/components/orders/ServiceRequestForm";
+import InquiryForm from "@/components/orders/InquiryForm";
+import InquiryDialog from "@/components/orders/InquiryDialog";
+import { normalizeInquiryForm } from "@/lib/orders/inquiries";
+import type { StoreProduct } from "@/data/orders/storefronts";
 import PublishStoreButton from "@/components/orders/PublishStoreButton";
 import { useHidesBranding } from "@/lib/orders/branding";
 import { useMerchantSetup } from "@/lib/orders/setup";
@@ -18,8 +21,8 @@ import { getStorefront } from "@/data/orders/storefronts";
 import { usePublicStorefront, toStoreProduct } from "@/lib/orders/storefront";
 import { useIndustryExperience } from "@/lib/orders/industries";
 import { toast } from "sonner";
-import { inquiryCta, storefrontMode } from "@/lib/orders/paymentsMode";
-import SiteRenderer from "@/components/orders/builder/SiteRenderer";
+import { ITEM_ACTIONS, inquiryCta, requestTypeFor, resolveItemAction, type RequestType } from "@/lib/orders/paymentsMode";
+import SiteRenderer, { siteThemeVars } from "@/components/orders/builder/SiteRenderer";
 import { usePublishedDesign } from "@/lib/orders/builder/queries";
 
 const jsonLdCache = new Map<string, Record<string, unknown>[]>();
@@ -91,7 +94,8 @@ const Storefront = () => {
   const demo = getStorefront(slug);
   const cart = useCart();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [inquiryAbout, setInquiryAbout] = useState("");
+  /** The item (or general request) whose form is open. */
+  const [inquiry, setInquiry] = useState<{ item: StoreProduct | null; type: RequestType } | null>(null);
   /** Owner-aware: the merchant viewing their own store gets a way back and a publish control. */
   const { data: setup } = useMerchantSetup();
   const isOwner = !!setup?.slug && setup.slug === slug;
@@ -124,18 +128,45 @@ const Storefront = () => {
   /** Service businesses lead with a request → estimate flow, not a cart. */
   const requestLed = !!industry && !industry.is_food && /request|inquiry/i.test(workflow[0] ?? "");
 
-  /** Live sites without active payments show their catalog with a contact button, never a checkout. */
-  const mode = storefrontMode({ requestLed, paymentsActive: live ? live.acceptingOrders : true });
-  const catalogOnly = mode === "inquiry";
+  /**
+   * Every item has its own button: its own setting, then the site default, then
+   * the legacy behavior. Add to cart needs active payments; otherwise the item
+   * shows the owner's fallback button. The server applies the same rule.
+   */
+  const paymentsActive = live ? live.acceptingOrders : true;
   const cta = inquiryCta(live?.inquiryCta);
-  const inquire = (p: { name: string }) => {
-    setInquiryAbout(p.name);
-    document.getElementById("store-inquiry")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const actionFor = (p: StoreProduct) => resolveItemAction({
+    itemAction: p.action, itemLabel: p.actionLabel, siteDefault: live?.defaultAction,
+    requestLed, paymentsActive, fallback: live?.inquiryCta,
+  });
+  const anyCart = !!store?.products.some((p) => actionFor(p).action === "cart");
+  /** No item can be bought online: the site reads as a catalog with a request form. */
+  const catalogOnly = !anyCart && !requestLed;
+  const inquiryFormConfig = useMemo(() => normalizeInquiryForm(live?.inquiryForm, live?.siteType), [live?.inquiryForm, live?.siteType]);
+  const generalType: RequestType = requestLed ? "service" : (requestTypeFor(resolveItemAction({ itemAction: cta.key, paymentsActive: true }).action) ?? "contact");
+  const describe = (type: RequestType) => ({
+    title: ITEM_ACTIONS.find((a) => a.key === type)!.label,
+    intro: type === "quote" ? "Tell the business what you need and they'll reply with a quote."
+      : type === "service" ? "Tell the business what you need. Nothing is booked until they confirm with you."
+      : type === "inquire" ? "Ask your question and the business will get back to you."
+      : "Send a message and the business will get back to you.",
+  });
+  const onItem = (p: StoreProduct) => {
+    const a = actionFor(p);
+    const type = requestTypeFor(a.action);
+    if (a.action === "cart") cart.add(p);
+    else if (type) setInquiry({ item: p, type });
   };
-  const inquiryForm = live ? (
+  const themeVars = isLive && design ? siteThemeVars(design.theme) : undefined;
+  const formTarget = { form: inquiryFormConfig, businessName: store?.name, slug: isLive && isPublic ? live.store.slug : undefined, storefrontId: live?.store.id };
+  const catalogProps = {
+    onAdd: onItem, actionFor, priceIsStarting: requestLed,
+    quantity: (id: string) => cart.lines.find((l) => l.product.id === id)?.quantity ?? 0,
+  };
+  /** Sites with nothing to buy online end with a general request form. */
+  const generalForm = !anyCart ? (
     <div id="store-inquiry" className="scroll-mt-24">
-      <ServiceRequestForm key={inquiryAbout} terms={terms} merchantId={isPublic ? live.store.merchant_id : undefined}
-        defaultTitle={inquiryAbout} heading={cta.label} intro={cta.intro} successNote="The business will get back to you." />
+      <InquiryForm {...formTarget} requestType={generalType} heading={describe(generalType).title} intro={describe(generalType).intro} themeVars={themeVars} />
     </div>
   ) : null;
 
@@ -293,19 +324,11 @@ const Storefront = () => {
             </p>
           ) : (
             <div className="mt-5">
-              <ProductCatalog products={store.products} onAdd={catalogOnly ? inquire : cart.add}
-                quantity={(id) => catalogOnly ? 0 : cart.lines.find((l) => l.product.id === id)?.quantity ?? 0}
-                priceIsStarting={requestLed} actionLabel={catalogOnly ? cta.button : requestLed ? "Request" : undefined} />
+              <ProductCatalog products={store.products} {...catalogProps} />
             </div>
           )}
 
-          {catalogOnly && <div className="mt-12">{inquiryForm}</div>}
-
-          {requestLed && (
-            <div className="mt-12">
-              <ServiceRequestForm terms={terms} merchantId={isLive ? live.store.merchant_id : undefined} />
-            </div>
-          )}
+          {generalForm && <div className="mt-12">{generalForm}</div>}
 
           <p className="mt-10 text-sm text-muted-foreground">
             {store.pickupInfo} · {store.hours}
@@ -324,26 +347,26 @@ const Storefront = () => {
             store={{ name: store.name, logoUrl: "logoUrl" in store ? store.logoUrl : null, monogram: store.monogram, hours: store.hours, pickupInfo: store.pickupInfo, location: store.location }}
             renderProducts={({ featured }) => {
               return (
-                <ProductCatalog products={store.products} featured={featured} themed onAdd={catalogOnly ? inquire : cart.add}
-                  quantity={(id) => catalogOnly ? 0 : cart.lines.find((l) => l.product.id === id)?.quantity ?? 0}
-                  priceIsStarting={requestLed} actionLabel={catalogOnly ? cta.button : requestLed ? "Request" : undefined} />
+                <ProductCatalog products={store.products} featured={featured} themed {...catalogProps} />
               );
             }}
           />
-          {requestLed && (
-            <div className="section-container mt-12 max-w-3xl">
-              <ServiceRequestForm terms={terms} merchantId={live.store.merchant_id} />
-            </div>
-          )}
-          {catalogOnly && <div className="section-container mt-12 max-w-3xl">{inquiryForm}</div>}
+          {generalForm && <div className="section-container mt-12 max-w-3xl">{generalForm}</div>}
         </div>
       )}
 
-      {mode === "checkout" && (
+      {inquiry && (
+        <InquiryDialog open onOpenChange={(o) => { if (!o) setInquiry(null); }} {...formTarget} themeVars={themeVars}
+          requestType={inquiry.type} item={inquiry.item ? { id: isLive ? inquiry.item.id : null, name: inquiry.item.name } : null}
+          title={inquiry.item ? `${describe(inquiry.type).title}: ${inquiry.item.name}` : describe(inquiry.type).title}
+          description={describe(inquiry.type).intro} />
+      )}
+
+      {anyCart && (
         <CartBar count={cart.count} subtotalCents={cart.subtotalCents} ctaLabel="Place order" onCheckout={checkout} />
       )}
 
-      {isLive && isPublic && mode === "checkout" && (
+      {isLive && isPublic && anyCart && (
         <CheckoutSheet
           open={checkoutOpen}
           onOpenChange={setCheckoutOpen}

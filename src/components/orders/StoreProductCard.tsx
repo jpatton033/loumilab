@@ -13,6 +13,8 @@ interface Props {
   priceIsStarting?: boolean;
   /** Overrides the default "Add" action label. */
   actionLabel?: string;
+  /** This item's button: "cart" adds to the cart, "display" shows no button, anything else opens the request form. */
+  action?: { action: string; label: string };
   themed?: boolean;
   preview?: boolean;
 }
@@ -23,11 +25,13 @@ const StoreProductCard = ({
   onAdd,
   className,
   priceIsStarting = false,
-  actionLabel,
+  actionLabel: actionLabelProp,
+  action,
   themed = false,
   preview = false,
 }: Props) => {
   const unavailable = product.availability !== "available";
+  const actionLabel = action && action.action !== "cart" ? action.label : actionLabelProp;
 
 
   return (
@@ -70,7 +74,7 @@ const StoreProductCard = ({
             {formatMoney(product.priceCents)}
           </p>
         </div>
-        <Button
+        {action?.action !== "display" && <Button
           size="sm"
           style={themed ? siteButtonStyle : undefined}
           variant={quantity > 0 ? "secondary" : "default"}
@@ -88,7 +92,7 @@ const StoreProductCard = ({
               <Plus size={15} /> Add
             </>
           )}
-        </Button>
+        </Button>}
 
       </div>
     </article>

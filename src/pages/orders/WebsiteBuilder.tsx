@@ -24,7 +24,10 @@ import { LOCKED_SECTIONS, SECTION_LABELS, SECTION_TYPES, validateDesign, type De
 import { defaultSection, legacyToDesign } from "@/lib/orders/builder/templates";
 import { applyStoreDetails, takePendingDesign } from "@/lib/orders/builder/presets";
 import { clearPendingTemplate, getPendingTemplate, saveDraft, useDesignVersions, usePublishDesign, useRestoreDesign, useStorefrontDesign } from "@/lib/orders/builder/queries";
-import SiteRenderer from "@/components/orders/builder/SiteRenderer";
+import SiteRenderer, { siteThemeVars } from "@/components/orders/builder/SiteRenderer";
+import InquirySettingsCard from "@/components/orders/InquirySettingsCard";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { resolveItemAction } from "@/lib/orders/paymentsMode";
 import ProductCatalog from "@/components/orders/ProductCatalog";
 import PagesPanel from "@/components/orders/builder/PagesPanel";
 import { SectionSettings, ThemeSettings } from "@/components/orders/builder/SettingsPanel";
@@ -49,15 +52,15 @@ const useBuilderStore = (merchantId?: string) =>
     enabled: !!merchantId,
     queryFn: async () => {
       const { data: store, error } = await supabase.from("merchant_storefronts")
-        .select("id, merchant_id, slug, name, description, logo_url, hero_image_url, hours, pickup_info, location, monogram")
+        .select("id, merchant_id, slug, name, description, logo_url, hero_image_url, hours, pickup_info, location, monogram, default_action, inquiry_cta, inquiry_form")
         .eq("merchant_id", merchantId as string).order("created_at").limit(1).maybeSingle();
       if (error) throw error;
       if (!store) return null;
       const { data: products, error: productError } = await supabase.from("merchant_products")
-        .select("id, name, description, price_cents, image_url, category, availability, is_active, display_order")
+        .select("id, name, description, price_cents, image_url, category, availability, is_active, display_order, action, action_label")
         .eq("storefront_id", store.id).eq("is_active", true).order("display_order").returns<LiveProduct[]>();
       if (productError) throw productError;
-      return { store: store as BuilderStore, products: products ?? [] };
+      return { store: store as BuilderStore & { default_action: string | null; inquiry_cta: string; inquiry_form: unknown }, products: products ?? [] };
     },
   });
 
@@ -210,9 +213,12 @@ const WebsiteBuilder = () => {
   const products = storeData?.products ?? [];
   const renderProducts = useCallback(({ featured }: { featured?: number }) => {
     return (
-      <ProductCatalog products={products.map(toStoreProduct)} featured={featured} themed preview onAdd={() => undefined} />
+      <ProductCatalog products={products.map(toStoreProduct)} featured={featured} themed preview onAdd={() => undefined}
+        actionFor={(p) => resolveItemAction({ itemAction: p.action, itemLabel: p.actionLabel, siteDefault: store?.default_action,
+          paymentsActive: !!merchant?.accepting_orders, fallback: store?.inquiry_cta })} />
     );
-  }, [products]);
+  }, [products, store?.default_action, store?.inquiry_cta, merchant?.accepting_orders]);
+  const [formOpen, setFormOpen] = useState(false);
 
   const selectedSection = curSections.find((s) => s.id === selected) ?? design?.sections.find((s) => s.id === selected) ?? null;
   const addable = useMemo(() => SECTION_TYPES.filter((t) => curPage
@@ -278,11 +284,25 @@ const WebsiteBuilder = () => {
     </div>
   );
 
+  const formSettings = (
+    <div className="mt-6 border-t border-border pt-5">
+      <p className="text-sm font-medium">Buttons &amp; inquiry form</p>
+      <p className="mt-1 text-xs text-muted-foreground">Choose what each item's button does and edit the form visitors fill in.</p>
+      <Button type="button" size="sm" variant="outline" className="mt-3 rounded-full" onClick={() => setFormOpen(true)}>Edit buttons &amp; form</Button>
+      <Dialog open={formOpen} onOpenChange={setFormOpen}>
+        <DialogContent className="max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto bg-background p-0 sm:max-w-5xl">
+          <DialogHeader className="sr-only"><DialogTitle>Buttons &amp; inquiry form</DialogTitle><DialogDescription>Choose item buttons and edit the inquiry form.</DialogDescription></DialogHeader>
+          <InquirySettingsCard merchantId={store.merchant_id} siteType={merchant.site_type} store={store} themeVars={siteThemeVars(design.theme)} />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+
   const settings = selectedSection
     ? <div className="space-y-4"><button type="button" onClick={() => setSelected(null)} className="text-xs font-medium text-muted-foreground hover:text-foreground">← Site style</button>
         <SectionSettings section={selectedSection} merchantId={store.merchant_id} caps={caps} onChange={updateSection} /></div>
-    : <ThemeSettings design={design} caps={caps} onTheme={(theme) => commit({ ...design, theme })} onDesign={commit}
-        onTemplate={(key) => { if (key === design.template) return; if (window.confirm("Switch starting design? Your section text resets to the new design. You can undo this.")) { commit({ ...legacyToDesign({ ...store, industry_slug: merchant.industry_slug }, key), pages: design.pages }); setSelected(null); } }} />;
+    : <><ThemeSettings design={design} caps={caps} onTheme={(theme) => commit({ ...design, theme })} onDesign={commit}
+        onTemplate={(key) => { if (key === design.template) return; if (window.confirm("Switch starting design? Your section text resets to the new design. You can undo this.")) { commit({ ...legacyToDesign({ ...store, industry_slug: merchant.industry_slug }, key), pages: design.pages }); setSelected(null); } }} />{formSettings}</>;
 
   const canvas = (
     <div className="mx-auto overflow-hidden rounded-2xl border border-border bg-background shadow-sm transition-[max-width] duration-300" style={{ maxWidth: WIDTH[viewport] }}>

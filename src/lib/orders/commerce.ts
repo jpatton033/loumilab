@@ -61,6 +61,7 @@ export interface MerchantSummary {
   industry_slug: string;
   purchase_models: string[];
   accepting_orders: boolean;
+  site_type?: string | null;
 }
 
 export interface MerchantJob {
@@ -80,6 +81,13 @@ export interface MerchantJob {
   scheduled_window: string | null;
   total_cents: number | null;
   created_at: string;
+  request_type: "quote" | "inquire" | "service" | "contact" | null;
+  quantity: number | null;
+  preferred_date: string | null;
+  form_responses: { key: string; label: string; type: string; value: string | boolean }[];
+  request_status: "new" | "in_progress" | "awaiting_customer" | "quote_sent" | "accepted" | "declined" | "completed" | "archived";
+  read_at: string | null;
+  merchant_unread_count: number;
 }
 
 export interface QuoteLineItem {
@@ -129,7 +137,7 @@ export const useMyMerchant = () =>
       if (!auth.user) return null;
       const { data, error } = await supabase
         .from("merchants")
-        .select(sel("id, business_name, contact_email, plan_slug, industry_slug, purchase_models, accepting_orders"))
+        .select(sel("id, business_name, contact_email, plan_slug, industry_slug, purchase_models, accepting_orders, site_type"))
         .eq("owner_id", auth.user.id)
         .maybeSingle()
         .returns<MerchantSummary | null>();
@@ -147,11 +155,12 @@ export const useJobs = (merchantId?: string | null) =>
         .from("merchant_jobs")
         .select(
           sel(
-            "id, merchant_id, reference, status, title, customer_name, customer_email, customer_phone, service_address, problem_description, customer_notes, internal_notes, scheduled_for, scheduled_window, total_cents, created_at"
+            "id, merchant_id, reference, status, title, customer_name, customer_email, customer_phone, service_address, problem_description, customer_notes, internal_notes, scheduled_for, scheduled_window, total_cents, created_at, request_type, quantity, preferred_date, form_responses, request_status, read_at, merchant_unread_count"
           )
         )
         .eq("merchant_id", merchantId as string)
         .order("created_at", { ascending: false })
+        .limit(500)
         .returns<MerchantJob[]>();
       if (error) throw error;
       return data ?? [];
@@ -298,33 +307,4 @@ export const useCreateInvoice = (merchantId?: string | null) => {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orders", "invoices", merchantId] }),
   });
-};
-
-/** Public storefront: a visitor submits a service request. */
-export interface ServiceRequestInput {
-  merchant_id: string;
-  title: string;
-  customer_name: string;
-  customer_email?: string;
-  customer_phone?: string;
-  service_address?: string;
-  problem_description?: string;
-  customer_notes?: string;
-  service_id?: string | null;
-}
-
-export const submitServiceRequest = async (input: ServiceRequestInput) => {
-  const { error } = await supabase.from("merchant_jobs").insert({
-    merchant_id: input.merchant_id,
-    service_id: input.service_id ?? null,
-    title: input.title.slice(0, 160),
-    customer_name: input.customer_name.slice(0, 120),
-    customer_email: input.customer_email?.slice(0, 255) || null,
-    customer_phone: input.customer_phone?.slice(0, 40) || null,
-    service_address: input.service_address?.slice(0, 300) || null,
-    problem_description: input.problem_description?.slice(0, 4000) || null,
-    customer_notes: input.customer_notes?.slice(0, 2000) || null,
-    status: "request",
-  });
-  if (error) throw error;
 };

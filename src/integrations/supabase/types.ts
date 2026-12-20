@@ -1690,6 +1690,49 @@ export type Database = {
         }
         Relationships: []
       }
+      inquiry_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          job_id: string
+          merchant_id: string
+          sender: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          job_id: string
+          merchant_id: string
+          sender: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          job_id?: string
+          merchant_id?: string
+          sender?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inquiry_messages_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiry_messages_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kc_article_tags: {
         Row: {
           article_id: string
@@ -3085,6 +3128,43 @@ export type Database = {
           },
         ]
       }
+      merchant_inquiry_opens: {
+        Row: {
+          day: string
+          merchant_id: string
+          opens: number
+          product_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          merchant_id: string
+          opens?: number
+          product_id?: string | null
+        }
+        Update: {
+          day?: string
+          merchant_id?: string
+          opens?: number
+          product_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_inquiry_opens_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchant_inquiry_opens_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       merchant_invoices: {
         Row: {
           amount_cents: number
@@ -3241,11 +3321,20 @@ export type Database = {
           customer_name: string
           customer_notes: string | null
           customer_phone: string | null
+          form_responses: NonNullable<Json>
           id: string
           internal_notes: string | null
           merchant_id: string
+          merchant_unread_count: number
+          preferred_date: string | null
           problem_description: string | null
+          product_id: string | null
+          public_token: string
+          quantity: number | null
+          read_at: string | null
           reference: string | null
+          request_status: string
+          request_type: string | null
           scheduled_for: string | null
           scheduled_window: string | null
           service_address: string | null
@@ -3264,11 +3353,20 @@ export type Database = {
           customer_name: string
           customer_notes?: string | null
           customer_phone?: string | null
+          form_responses?: NonNullable<Json>
           id?: string
           internal_notes?: string | null
           merchant_id: string
+          merchant_unread_count?: number
+          preferred_date?: string | null
           problem_description?: string | null
+          product_id?: string | null
+          public_token?: string
+          quantity?: number | null
+          read_at?: string | null
           reference?: string | null
+          request_status?: string
+          request_type?: string | null
           scheduled_for?: string | null
           scheduled_window?: string | null
           service_address?: string | null
@@ -3286,11 +3384,20 @@ export type Database = {
           customer_name?: string
           customer_notes?: string | null
           customer_phone?: string | null
+          form_responses?: NonNullable<Json>
           id?: string
           internal_notes?: string | null
           merchant_id?: string
+          merchant_unread_count?: number
+          preferred_date?: string | null
           problem_description?: string | null
+          product_id?: string | null
+          public_token?: string
+          quantity?: number | null
+          read_at?: string | null
           reference?: string | null
+          request_status?: string
+          request_type?: string | null
           scheduled_for?: string | null
           scheduled_window?: string | null
           service_address?: string | null
@@ -3313,6 +3420,13 @@ export type Database = {
             columns: ["merchant_id"]
             isOneToOne: false
             referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchant_jobs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_products"
             referencedColumns: ["id"]
           },
           {
@@ -3543,6 +3657,8 @@ export type Database = {
       }
       merchant_products: {
         Row: {
+          action: string | null
+          action_label: string | null
           availability: string
           category: string | null
           created_at: string
@@ -3560,6 +3676,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          action?: string | null
+          action_label?: string | null
           availability?: string
           category?: string | null
           created_at?: string
@@ -3576,6 +3694,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          action?: string | null
+          action_label?: string | null
           availability?: string
           category?: string | null
           created_at?: string
@@ -3753,6 +3873,8 @@ export type Database = {
       }
       merchant_services: {
         Row: {
+          action: string | null
+          action_label: string | null
           category: string | null
           created_at: string
           description: string | null
@@ -3770,6 +3892,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          action?: string | null
+          action_label?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
@@ -3786,6 +3910,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          action?: string | null
+          action_label?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
@@ -3816,6 +3942,7 @@ export type Database = {
           created_at: string
           currency: string
           customer_fee_share_bps: number
+          default_action: string | null
           delivery_enabled: boolean
           delivery_fee_cents: number
           delivery_minimum_cents: number
@@ -3826,6 +3953,7 @@ export type Database = {
           hours: string | null
           id: string
           inquiry_cta: string
+          inquiry_form: NonNullable<Json>
           is_published: boolean
           location: string | null
           logo_url: string | null
@@ -3845,6 +3973,7 @@ export type Database = {
           created_at?: string
           currency?: string
           customer_fee_share_bps?: number
+          default_action?: string | null
           delivery_enabled?: boolean
           delivery_fee_cents?: number
           delivery_minimum_cents?: number
@@ -3855,6 +3984,7 @@ export type Database = {
           hours?: string | null
           id?: string
           inquiry_cta?: string
+          inquiry_form?: NonNullable<Json>
           is_published?: boolean
           location?: string | null
           logo_url?: string | null
@@ -3873,6 +4003,7 @@ export type Database = {
           created_at?: string
           currency?: string
           customer_fee_share_bps?: number
+          default_action?: string | null
           delivery_enabled?: boolean
           delivery_fee_cents?: number
           delivery_minimum_cents?: number
@@ -3883,6 +4014,7 @@ export type Database = {
           hours?: string | null
           id?: string
           inquiry_cta?: string
+          inquiry_form?: NonNullable<Json>
           is_published?: boolean
           location?: string | null
           logo_url?: string | null
@@ -4116,6 +4248,9 @@ export type Database = {
           fee_share_override_bps: number | null
           id: string
           industry_slug: string
+          inquiry_notify: boolean
+          inquiry_notify_email: string | null
+          inquiry_retention_months: number | null
           owner_id: string
           phone: string | null
           plan_slug: string
@@ -4142,6 +4277,9 @@ export type Database = {
           fee_share_override_bps?: number | null
           id?: string
           industry_slug?: string
+          inquiry_notify?: boolean
+          inquiry_notify_email?: string | null
+          inquiry_retention_months?: number | null
           owner_id: string
           phone?: string | null
           plan_slug?: string
@@ -4167,6 +4305,9 @@ export type Database = {
           fee_share_override_bps?: number | null
           id?: string
           industry_slug?: string
+          inquiry_notify?: boolean
+          inquiry_notify_email?: string | null
+          inquiry_retention_months?: number | null
           owner_id?: string
           phone?: string | null
           plan_slug?: string
@@ -8626,6 +8767,7 @@ export type Database = {
         Returns: Json
       }
       get_fee_schedule: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_inquiry_by_token: { Args: { _token: string }; Returns: Json }
       get_invoice_by_token: { Args: { _token: string }; Returns: Json }
       get_local_business: {
         Args: { _slug: string }
@@ -8674,6 +8816,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      inquiry_analytics: {
+        Args: { _days?: number; _merchant: string }
+        Returns: Json
       }
       is_finance_admin: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
@@ -8855,6 +9001,10 @@ export type Database = {
         Args: { _storefront: string }
         Returns: number
       }
+      record_inquiry_form_open: {
+        Args: { _product_id: string; _storefront_id: string }
+        Returns: undefined
+      }
       record_page_view: {
         Args: {
           _device: string
@@ -8967,6 +9117,10 @@ export type Database = {
           module_key: string
           reason: string
         }[]
+      }
+      sites_purge_old_inquiries: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       sites_set_module: {
         Args: { _enabled: boolean; _merchant: string; _module: string }

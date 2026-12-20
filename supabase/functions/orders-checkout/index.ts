@@ -4,6 +4,7 @@ import { admin, requireUser } from "../_shared/auth.ts";
 import { resolveReturnBase, stripe, stripeConfigured, stripeLivemode } from "../_shared/stripe.ts";
 import { loadMerchantContext, PaymentsError, priceOrderFee, releaseFeeReservation } from "../_shared/fees.ts";
 import { priceOrder, resolveCustomerShareBps } from "../_shared/pricing.ts";
+import { checkoutAllowed } from "../_shared/itemActions.ts";
 
 /**
  * Customer checkout for a Loumilab Sites storefront.
@@ -68,7 +69,7 @@ Deno.serve(async (req) => {
     const { data: store } = await admin
       .from("merchant_storefronts")
       .select(
-        "id, merchant_id, name, slug, location, currency, is_published, pickup_enabled, delivery_enabled, delivery_fee_cents, delivery_minimum_cents, delivery_tiers, service_fee_cents, service_fee_label, customer_fee_share_bps",
+        "id, merchant_id, name, slug, location, currency, is_published, default_action, pickup_enabled, delivery_enabled, delivery_fee_cents, delivery_minimum_cents, delivery_tiers, service_fee_cents, service_fee_label, customer_fee_share_bps",
       )
       .eq("slug", input.slug)
       .maybeSingle();
@@ -92,7 +93,7 @@ Deno.serve(async (req) => {
     const ids = input.items.map((i) => i.product_id);
     const { data: products } = await admin
       .from("merchant_products")
-      .select("id, name, description, price_cents, availability, is_active, tax_code, storefront_id")
+      .select("id, name, description, price_cents, availability, is_active, tax_code, storefront_id, action")
       .in("id", ids)
       .eq("storefront_id", store.id);
 
@@ -100,6 +101,10 @@ Deno.serve(async (req) => {
       const product = (products ?? []).find((p) => p.id === item.product_id);
       if (!product || !product.is_active || product.availability !== "available") {
         throw new PaymentsError("One of the items in your order is no longer available.", 409);
+      }
+      // Items the owner set to quote, inquiry or display are never sold through checkout.
+      if (!checkoutAllowed(product.action, store.default_action)) {
+        throw new PaymentsError(`${product.name} can't be ordered online. Please contact the business about it.`, 409);
       }
       return {
         product,

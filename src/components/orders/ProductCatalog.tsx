@@ -16,10 +16,12 @@ interface Props {
   preview?: boolean;
   priceIsStarting?: boolean;
   actionLabel?: string;
+  /** Per-item button (cart, request or display only). */
+  actionFor?: (product: StoreProduct) => { action: string; label: string };
 }
 
 /** The same collection browser and product cards on the live website and editor canvas. */
-const ProductCatalog = ({ products, onAdd, quantity, featured, themed = false, preview = false, priceIsStarting, actionLabel }: Props) => {
+const ProductCatalog = ({ products, onAdd, quantity, featured, themed = false, preview = false, priceIsStarting, actionLabel, actionFor }: Props) => {
   const [query, setQuery] = useState("");
   const [collection, setCollection] = useState("");
   const id = useId();
@@ -54,7 +56,7 @@ const ProductCatalog = ({ products, onAdd, quantity, featured, themed = false, p
       {list.length ? (
         <div className={`grid gap-5 sm:grid-cols-2 ${themed ? "lg:grid-cols-3" : ""}`}>
           {list.map((product) => <StoreProductCard key={product.id} product={product} quantity={quantity?.(product.id) ?? 0}
-            onAdd={onAdd} themed={themed} preview={preview} priceIsStarting={priceIsStarting} actionLabel={actionLabel} />)}
+            onAdd={onAdd} themed={themed} preview={preview} priceIsStarting={priceIsStarting} actionLabel={actionLabel} action={actionFor?.(product)} />)}
         </div>
       ) : <p role="status" className="py-8 text-sm opacity-70">No matching products.</p>}
     </div>

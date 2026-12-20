@@ -33,6 +33,9 @@ export interface StoreProduct {
   image?: string;
   category?: string | null;
   availability: "available" | "sold_out" | "unavailable";
+  /** Button for this item (cart, quote, inquire, service, contact, display); empty uses the site default. */
+  action?: string | null;
+  actionLabel?: string | null;
 }
 
 export interface Storefront {

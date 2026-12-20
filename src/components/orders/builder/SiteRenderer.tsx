@@ -65,6 +65,20 @@ const useFonts = (theme: Theme) => {
 const RADIUS = { none: "0px", soft: "14px", round: "28px" };
 const HSCALE = { sm: 0.85, md: 1, lg: 1.18 };
 const WIDTH = { narrow: "max-w-4xl", normal: "max-w-6xl", wide: "max-w-7xl" };
+/** The site theme as CSS variables, for anything drawn outside the page (e.g. the inquiry dialog). */
+export const siteThemeVars = (t: Theme): CSSProperties => {
+  const vars = {
+    "--site-bg": t.background, "--site-surface": t.surface, "--site-text": t.text, "--site-muted": t.muted,
+    "--site-accent": t.accent, "--site-accent-text": t.accentText,
+    "--site-heading": `"${t.headingFont}", serif`, "--site-body": `"${t.bodyFont}", sans-serif`,
+    "--site-radius": RADIUS[t.radius], "--site-hscale": HSCALE[t.headingScale],
+    "--site-btn-bg": t.buttonStyle === "outline" ? "transparent" : t.accent, "--site-btn-text": t.buttonStyle === "outline" ? t.text : t.accentText,
+    "--site-btn-radius": t.buttonStyle === "pill" ? "999px" : RADIUS[t.radius],
+    background: t.background, color: t.text, fontFamily: `"${t.bodyFont}", sans-serif`,
+  } as CSSProperties;
+  return vars;
+};
+
 /** Product/item card look from the site theme. Used by every products block (live, editor, previews). */
 export const siteCardStyle: CSSProperties = {
   background: "var(--site-surface)", borderRadius: "var(--site-radius)",
@@ -340,15 +354,7 @@ const SiteRenderer = ({ showBranding = false, design, store, renderProducts, sel
   const sections = pageSections(design, pageSlug, !!onSelect) ?? [];
   const t = design.theme;
   useFonts(t);
-  const vars = {
-    "--site-bg": t.background, "--site-surface": t.surface, "--site-text": t.text, "--site-muted": t.muted,
-    "--site-accent": t.accent, "--site-accent-text": t.accentText,
-    "--site-heading": `"${t.headingFont}", serif`, "--site-body": `"${t.bodyFont}", sans-serif`,
-    "--site-radius": RADIUS[t.radius], "--site-hscale": HSCALE[t.headingScale],
-    "--site-btn-bg": t.buttonStyle === "outline" ? "transparent" : t.accent, "--site-btn-text": t.buttonStyle === "outline" ? t.text : t.accentText,
-    "--site-btn-radius": t.buttonStyle === "pill" ? "999px" : RADIUS[t.radius],
-    background: t.background, color: t.text, fontFamily: `"${t.bodyFont}", sans-serif`,
-  } as CSSProperties;
+  const vars = siteThemeVars(t);
   const layout = t.layout ?? "essential";
   const L = LAYOUT[layout];
   const narrow = viewport !== "desktop";

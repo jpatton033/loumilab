@@ -30,3 +30,9 @@ export const START_PAYMENTS = {
 } as const;
 
 export const PUBLISH_FIRST = "Build and publish your website first. Activate payment processing whenever your business is ready.";
+
+/** Per-item buttons: one rule shared with the server (checkout and inquiries). */
+export {
+  ITEM_ACTIONS, REQUEST_TYPE_LABELS, chosenAction, checkoutAllowed, isItemAction, requestTypeFor, resolveItemAction,
+  type ItemAction, type RequestType,
+} from "../../../supabase/functions/_shared/itemActions";

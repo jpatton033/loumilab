@@ -28,3 +28,6 @@ verify_jwt = false
 
 [functions.senti-studio]
 verify_jwt = false
+
+[functions.sites-inquiry]
+verify_jwt = false

@@ -32,6 +32,7 @@ import OrdersStorefront from "./pages/orders/Storefront";
 import OrdersBook from "./pages/orders/Book";
 import OrdersReceipt from "./pages/orders/Receipt";
 import OrdersQuoteView from "./pages/orders/QuoteView";
+import OrdersRequestStatus from "./pages/orders/RequestStatus";
 import OrdersInvoiceView from "./pages/orders/InvoiceView";
 
 import Insights from "./pages/Insights";
@@ -170,6 +171,7 @@ const routes = (<>
           <Route path="/orders/store/:slug/:page" element={<OrdersStorefront />} />
           <Route path="/orders/receipt/:token" element={<OrdersReceipt />} />
           <Route path="/orders/quote/:token" element={<OrdersQuoteView />} />
+          <Route path="/orders/request/:token" element={<OrdersRequestStatus />} />
           <Route path="/orders/invoice/:token" element={<OrdersInvoiceView />} />
           <Route path="/sites/custom" element={<Navigate to="/custom?from=sites_home" replace />} />
           <Route path="/custom" element={<CustomRequest />} />

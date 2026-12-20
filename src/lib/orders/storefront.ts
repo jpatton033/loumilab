@@ -33,6 +33,8 @@ export interface LiveStorefront {
   currency: string;
   is_published: boolean;
   inquiry_cta?: string;
+  default_action?: string | null;
+  inquiry_form?: unknown;
   status: "setup" | "ready" | "published" | "paused" | "restricted";
 }
 
@@ -46,6 +48,9 @@ export interface LiveProduct {
   availability: "available" | "sold_out" | "unavailable";
   is_active: boolean;
   display_order: number;
+  /** Button for this item; null uses the site default. */
+  action?: string | null;
+  action_label?: string | null;
 }
 
 const STORE_COLUMNS =
@@ -53,7 +58,7 @@ const STORE_COLUMNS =
 
 
 const PRODUCT_COLUMNS =
-  "id, name, description, price_cents, image_url, category, availability, is_active, display_order";
+  "id, name, description, price_cents, image_url, category, availability, is_active, display_order, action, action_label";
 
 /** Maps a database product onto the shared storefront card shape. */
 export const toStoreProduct = (p: LiveProduct): StoreProduct => ({
@@ -64,6 +69,8 @@ export const toStoreProduct = (p: LiveProduct): StoreProduct => ({
   image: p.image_url ?? undefined,
   category: p.category,
   availability: p.availability,
+  action: p.action ?? null,
+  actionLabel: p.action_label ?? null,
 });
 
 export interface PublicStore {
@@ -74,6 +81,11 @@ export interface PublicStore {
   acceptingOrders: boolean;
   /** Button shown instead of checkout when payments are not active. */
   inquiryCta: string;
+  /** Site-wide default button for items that have none of their own. */
+  defaultAction: string | null;
+  /** Owner's inquiry form settings (cleaned with normalizeInquiryForm before use). */
+  inquiryForm: unknown;
+  siteType: string | null;
 }
 
 /** A published storefront by slug, with its catalog. */
@@ -103,7 +115,7 @@ export const usePublicStorefront = (slug?: string) =>
         supabase.rpc("get_public_store_context", { _storefront_id: store.id }),
       ]);
 
-      const context = merchant as { industry_slug: string; accepting_orders: boolean; inquiry_cta?: string } | null;
+      const context = merchant as { industry_slug: string; accepting_orders: boolean; inquiry_cta?: string; default_action?: string | null; inquiry_form?: unknown; site_type?: string | null } | null;
 
       return {
         store,
@@ -111,6 +123,9 @@ export const usePublicStorefront = (slug?: string) =>
         industrySlug: context?.industry_slug ?? "food-catering",
         acceptingOrders: context?.accepting_orders ?? false,
         inquiryCta: context?.inquiry_cta ?? "contact",
+        defaultAction: context?.default_action ?? null,
+        inquiryForm: context?.inquiry_form ?? null,
+        siteType: context?.site_type ?? null,
       };
     },
   });

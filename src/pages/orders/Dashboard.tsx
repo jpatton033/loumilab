@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Palette, RefreshCw } from "lucide-react";
 import Layout from "@/components/Layout";
 import SEOHead from "@/components/SEOHead";
@@ -9,6 +9,9 @@ import MetricCard from "@/components/orders/MetricCard";
 import PayoutSetupCard from "@/components/orders/PayoutSetupCard";
 import PaymentsPanel from "@/components/orders/PaymentsPanel";
 import StorePanel from "@/components/orders/StorePanel";
+import InquiriesPanel from "@/components/orders/InquiriesPanel";
+import InquiryAnalytics from "@/components/orders/InquiryAnalytics";
+import { isUnread } from "@/lib/orders/inquiries";
 import OrderQueue from "@/components/orders/OrderQueue";
 import LiveOrderQueue from "@/components/orders/LiveOrderQueue";
 import OrderSummaryPanel from "@/components/orders/OrderSummaryPanel";
@@ -105,7 +108,10 @@ const Dashboard = () => {
   const [orders, setOrders] = useState<MerchantOrder[]>([]);
   const [filter, setFilter] = useState<Filter>("All");
   const [accepting, setAccepting] = useState(true);
-  const [activeModule, setActiveModule] = useState<ModuleKey | "messages">("orders");
+  const [searchParams] = useSearchParams();
+  /** Links from request emails open the inbox directly. */
+  const [activeModule, setActiveModule] = useState<ModuleKey | "messages" | "inquiries">(
+    searchParams.get("tab") === "inquiries" || searchParams.get("request") ? "inquiries" : "orders");
   /** Order the merchant chose to message from the queue. */
   const [messageOrderId, setMessageOrderId] = useState<string | null>(null);
   /** Demo-only industry preview when the visitor has no merchant record. */
@@ -132,7 +138,8 @@ const Dashboard = () => {
   const unreadTotal = totalUnread(conversations);
 
 
-  const { data: jobs } = useJobs(merchant?.id);
+  const { data: jobs, isLoading: jobsLoading } = useJobs(merchant?.id);
+  const unreadRequests = (jobs ?? []).filter(isUnread).length;
   const advanceJob = useAdvanceJob(merchant?.id);
   const scheduleJob = useScheduleJob(merchant?.id);
   const calendarSyncOn = isEnabled(entitlements, "calendar.sync");
@@ -191,7 +198,7 @@ const Dashboard = () => {
   }, [liveFilters, liveFilter]);
 
   useEffect(() => {
-    if (activeModule !== "messages" && !modules.includes(activeModule)) setActiveModule(modules[0] ?? "messages");
+    if (activeModule !== "messages" && activeModule !== "inquiries" && !modules.includes(activeModule)) setActiveModule(modules[0] ?? "messages");
   }, [industrySlug]);
 
   useEffect(() => {
@@ -416,6 +423,22 @@ const Dashboard = () => {
             ))}
             <button
               type="button"
+              onClick={() => setActiveModule("inquiries")}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                activeModule === "inquiries"
+                  ? "border-transparent bg-foreground text-background"
+                  : "border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Inquiries
+              {unreadRequests > 0 && (
+                <span className="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-accent-foreground">
+                  {unreadRequests}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveModule("messages")}
               className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                 activeModule === "messages"
@@ -606,22 +629,29 @@ const Dashboard = () => {
                 )}
 
                 {merchant && jobs?.length ? (
-                  <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-soft)]">
-                    <div className="border-b border-border px-5 py-4 sm:px-6">
-                      <p className="font-display font-semibold">Requested work</p>
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6">
+                    <div>
+                      <p className="font-display font-semibold">Requests from your website</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{jobs.length} in Inquiries &amp; Requests{unreadRequests ? ` · ${unreadRequests} unread` : ""}. Schedule and move work forward from each request.</p>
                     </div>
-                    <div className="divide-y divide-border">
-                      {jobs.map((job) => (
-                        <div key={job.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
-                          <div className="min-w-0">
-                            <p className="truncate font-display text-sm font-semibold">{job.title}</p>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {job.customer_name}
-                              {job.service_address && ` · ${job.service_address}`} ·{" "}
-                              {JOB_STATUS_LABELS[job.status]}
-                            </p>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="outline" size="sm" className="rounded-full" onClick={() => setActiveModule("inquiries")}>Open Inquiries &amp; Requests</Button>
+                  </div>
+                ) : null}
+              </>
+            )}
+
+
+            {/* Inquiries & Requests: every plan */}
+            {activeModule === "inquiries" &&
+              (merchant ? (
+                <InquiriesPanel
+                  merchantId={merchant.id}
+                  businessName={merchant.business_name}
+                  jobs={jobs ?? []}
+                  loading={jobsLoading}
+                  messagingEnabled={messagingEnabled}
+                  renderWorkTools={modules.includes("jobs") ? (job) => (
+                    <>
                             <JobScheduleControls
                               job={job}
                               businessName={merchant.business_name}
@@ -638,15 +668,15 @@ const Dashboard = () => {
                             >
                               Move to {JOB_STATUS_LABELS[nextJobStatus(job.status)]}
                             </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </>
-            )}
-
+                    </>
+                  ) : undefined}
+                />
+              ) : (
+                <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8">
+                  <p className="font-display font-semibold">Inquiries &amp; Requests</p>
+                  <p className="mt-2 text-sm text-muted-foreground">Sign in with your business account to see quote requests, questions and service requests from your website.</p>
+                </div>
+              ))}
 
             {/* Catalog */}
             {(activeModule === "menu" || activeModule === "products" || activeModule === "services") && (
@@ -656,6 +686,7 @@ const Dashboard = () => {
                 catalogLabel={terms.catalog}
                 itemLabel={terms.catalogItem}
                 priceOptional={!industry?.is_food}
+                siteType={merchant?.site_type}
               />
 
             )}
@@ -749,6 +780,7 @@ const Dashboard = () => {
                     transactionsLabel={transactionsLabel}
                     catalogItemLabel={terms.catalogItem}
                   />
+                  <InquiryAnalytics merchantId={merchant.id} />
                   {!isEnabled(entitlements, "exports.enabled") && (
                     <LockedFeature
                       entitlement="exports.enabled"
