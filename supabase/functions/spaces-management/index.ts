@@ -3,7 +3,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { zipSync } from "npm:fflate@0.8.2";
 import { admin, requireUser } from "../_shared/auth.ts";
-import { publicConfigErrors, shareVisibility, cloneAllowed } from "../_shared/spacesManagement.ts";
+import { publicConfigErrors, shareVisibility, cloneAllowed, riskChangeAllowed } from "../_shared/spacesManagement.ts";
 import { syncEdge } from "../_shared/spacesEdge.ts";
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...corsHeaders,"Content-Type":"application/json"}});
 const id=z.string().uuid();
@@ -57,7 +57,7 @@ Deno.serve(async req=>{
  const {error}=await admin.from("spaces_suspensions").upsert({app_id:app.id,reason:body.reason,suspended_by:user.id});if(error)throw error;await record(app,user.id,"suspended");return json({ok:true});}
  if(body.action==="unsuspend"){const {error}=await admin.from("spaces_suspensions").delete().eq("app_id",app.id);if(error)throw error;await record(app,user.id,"unsuspended");return json({ok:true,note:"Suspension removed. A manager can retry public hosting."});}
  const {data:suspended}=await admin.from("spaces_suspensions").select("app_id").eq("app_id",app.id).maybeSingle();if(suspended)return json({error:"Suspended applications cannot be changed."},403);
- if(body.action==="save_details"){const {error}=await admin.from("spaces_apps").update({name:body.name,description:body.description,documentation:body.documentation,risk_level:body.risk_level}).eq("id",app.id);if(error)throw error;await record(app,user.id,"documentation_changed");return json({ok:true});}
+ if(body.action==="save_details"){const {data:rank}=await admin.rpc("spaces_role_rank",{_ws:app.workspace_id,_uid:user.id});if(!riskChangeAllowed(app.risk_level,body.risk_level,Number(rank??0)))return json({error:"Only an owner or administrator can lower the risk level."},403);const {error}=await admin.from("spaces_apps").update({name:body.name,description:body.description,documentation:body.documentation,risk_level:body.risk_level}).eq("id",app.id);if(error)throw error;await record(app,user.id,"documentation_changed");return json({ok:true});}
  if(body.action==="save_config"){
  const errors=publicConfigErrors(body.entries);if(errors.length)return json({error:errors.join(" ")},400);
  // Upsert first; delete removed names only after successful write. Values never enter the audit trail.

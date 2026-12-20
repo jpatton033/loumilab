@@ -14,4 +14,6 @@ export function publicConfigErrors(entries: { name: string; value: string; descr
 }
 export function shareVisibility(scope: string) { return scope === "public" ? "link" : scope === "workspace" || scope === "organization" ? "workspace" : "private"; }
 export function requiresReview(workspaceApproval: boolean, risk: number, rank: number) { return rank < 3 && (workspaceApproval || risk === 3); }
+/** Raising the risk label is open to any manager; lowering it would skip review, so only owners and administrators may. */
+export function riskChangeAllowed(current: number, next: number, rank: number) { return next >= current || rank >= 3; }
 export function cloneAllowed(listed: boolean, publisherPermission: boolean, compiled: boolean) { return listed && publisherPermission && compiled; }

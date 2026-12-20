@@ -1,3 +1,4 @@
+import { APP_ORIGINS } from "./appOrigins.ts";
 import Stripe from "npm:stripe@17";
 
 /** Pasted keys often carry stray whitespace or wrapping quotes — strip both. */
@@ -53,14 +54,7 @@ export const stripeKeyProblem: string | null = stripeConfigured
 
 
 /** Origins allowed as Stripe onboarding return/refresh targets. */
-const ALLOWED_ORIGINS = [
-  "https://loumilab.com",
-  "https://www.loumilab.com",
-  "https://loumilab.lovable.app",
-  "http://localhost:8080",
-  // This project's own preview address. Other *.lovable.app sites are not ours.
-  "https://id-preview--9d4cc235-9092-4a42-a337-93a3ec2329a4.lovable.app",
-];
+const ALLOWED_ORIGINS = APP_ORIGINS;
 
 export function resolveReturnBase(returnUrl: string | undefined, requestOrigin: string): string {
   const isAllowed = (origin: string) => ALLOWED_ORIGINS.includes(origin);

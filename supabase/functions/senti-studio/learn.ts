@@ -63,6 +63,12 @@ export async function handleLearn(b: B, uid: string, cors: Record<string, string
   }
   if (b.op === "decide_hypothesis") {
     const { data: h } = await admin.from("senti_hypotheses").select("*").eq("id", b.hypothesis_id).maybeSingle(); if (!h) return out({ error: "Hypothesis not found" }, 404);
+    // Only the exploration's owner (or staff) decides its hypotheses.
+    const { data: hx } = await admin.from("senti_explorations").select("owner_id").eq("id", h.exploration_id).maybeSingle();
+    if (hx?.owner_id !== uid) {
+      const { data: staff } = await admin.rpc("is_staff", { _user_id: uid });
+      if (!staff) return out({ error: "Hypothesis not found" }, 404);
+    }
     const { data: n } = await admin.from("senti_hypotheses").update({ status: b.decision, version: h.version + 1, updated_at: now() }).eq("id", h.id).select("*").single();
     await admin.from("senti_hypothesis_versions").insert({ hypothesis_id: h.id, version: n!.version, decision: b.decision, note: b.note, snapshot: n, decided_by: uid });
     return out({ hypothesis: n });

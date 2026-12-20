@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { publicConfigErrors,shareVisibility,requiresReview,cloneAllowed } from '../../../supabase/functions/_shared/spacesManagement';
+import { publicConfigErrors,shareVisibility,requiresReview,cloneAllowed,riskChangeAllowed } from '../../../supabase/functions/_shared/spacesManagement';
 import { sellingPrice,expenseTotal } from './demoTools';
 describe('Spaces public configuration',()=>{
  it('accepts intentional public text',()=>expect(publicConfigErrors([{name:'VITE_TITLE',value:'Welcome'}])).toEqual([]));
@@ -13,6 +13,8 @@ describe('Spaces governed sharing',()=>{
  it('high risk contributor requires review',()=>expect(requiresReview(false,3,2)).toBe(true));
  it('workspace approval applies to contributors',()=>expect(requiresReview(true,1,2)).toBe(true));
  it('administrators can decide a high risk deploy',()=>expect(requiresReview(true,3,3)).toBe(false));
+ it('contributors can raise but not lower the risk level',()=>{expect(riskChangeAllowed(1,3,2)).toBe(true);expect(riskChangeAllowed(3,1,2)).toBe(false);expect(riskChangeAllowed(3,3,2)).toBe(true);});
+ it('administrators can lower the risk level',()=>expect(riskChangeAllowed(3,1,3)).toBe(true));
  it('cloning needs visible listing, permission and compiled files',()=>{expect(cloneAllowed(true,true,true)).toBe(true);expect(cloneAllowed(false,true,true)).toBe(false);expect(cloneAllowed(true,false,true)).toBe(false);expect(cloneAllowed(true,true,false)).toBe(false);});
 });
 describe('working static examples',()=>{

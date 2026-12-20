@@ -1,3 +1,4 @@
+import { appOrigin } from "../_shared/appOrigins.ts";
 import { authorizeAppUserOAuth } from "../_shared/appUserConnector.ts";
 import { getConnectionKeyForUser } from "../_shared/appUserConnections.ts";
 import { GATEWAY_BASE_URL, PROVIDERS, isProvider, json, preflight, requireCalendarMerchant } from "../_shared/calendar.ts";
@@ -10,16 +11,9 @@ Deno.serve(async (req) => {
     if (ctx instanceof Response) return ctx;
     const body = await req.json().catch(() => ({}));
     if (!isProvider(body.provider)) return json({ error: "Unknown calendar provider" }, 400);
-    let origin: URL;
-    try {
-      origin = new URL(String(body.origin));
-      if (!/^https?:$/.test(origin.protocol)) throw new Error();
-      const h = origin.hostname;
-      const allowed = (origin.protocol === "https:" && (h === "loumilab.com" || h === "www.loumilab.com" || h.endsWith(".lovable.app") || h.endsWith(".lovableproject.com"))) || h === "localhost";
-      if (!allowed) throw new Error();
-    } catch {
-      return json({ error: "Invalid origin" }, 400);
-    }
+    // Calendar sign-in may only return to this app, never to another site.
+    const origin = appOrigin(body.origin);
+    if (!origin) return json({ error: "Invalid origin" }, 400);
     const p = PROVIDERS[body.provider];
     const clientAPIKey = Deno.env.get(p.clientEnv);
     if (!clientAPIKey) return json({ error: "Calendar provider is not configured yet" }, 500);
@@ -35,7 +29,7 @@ Deno.serve(async (req) => {
       connectorId: p.connectorId,
       appUserId: ctx.userId,
       clientAPIKey,
-      returnUrl: new URL(`/oauth/${slug}/return`, origin.origin).toString(),
+      returnUrl: new URL(`/oauth/${slug}/return`, origin).toString(),
       connectionAPIKey: existing ?? undefined,
       credentialsConfiguration,
     });

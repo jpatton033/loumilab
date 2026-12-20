@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { admin, requireUser } from "../_shared/auth.ts";
+import { appOrigin } from "../_shared/appOrigins.ts";
 import { sendManagedEmail } from "../_shared/managed-email.ts";
 
 /** Sends a draft Marketing campaign once to opted-in subscribers. Claimed atomically via status draft → sending. */
@@ -16,8 +17,9 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: "Unauthorized" }, 401);
     const p = Body.safeParse(await req.json().catch(() => null));
     if (!p.success) return json({ error: p.error.flatten().fieldErrors }, 400);
-    const origin = new URL(p.data.origin).origin;
-    if (!/^https:\/\/([a-z0-9-]+\.)*(loumilab\.com|lovable\.app)$/.test(origin) && !/^http:\/\/localhost(:\d{1,5})?$/.test(origin)) return json({ error: "Invalid origin" }, 400);
+    // Unsubscribe links may only point at this app.
+    const origin = appOrigin(p.data.origin);
+    if (!origin) return json({ error: "Invalid origin" }, 400);
 
     const { data: c } = await admin.from("marketing_campaigns").select("id, merchant_id, subject, body, status").eq("id", p.data.campaign_id).maybeSingle();
     if (!c) return json({ error: "Campaign not found" }, 404);
