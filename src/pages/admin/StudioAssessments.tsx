@@ -253,7 +253,7 @@ const AdminStudioAssessments = () => {
         <Table>
           <TableHeader><TableRow>
             <TableHead>Reference</TableHead><TableHead>Contact</TableHead><TableHead className="hidden md:table-cell">Services</TableHead>
-            <TableHead className="hidden lg:table-cell">Timeline</TableHead><TableHead className="hidden lg:table-cell">Budget</TableHead>
+            <TableHead className="hidden xl:table-cell">Timeline</TableHead><TableHead className="hidden 2xl:table-cell">Budget</TableHead>
             <TableHead>Status</TableHead><TableHead className="hidden sm:table-cell">Submitted</TableHead>
           </TableRow></TableHeader>
           <TableBody>
@@ -267,8 +267,8 @@ const AdminStudioAssessments = () => {
                 </TableCell>
                 <TableCell><div className="font-medium">{r.business || r.name}</div><div className="text-xs text-muted-foreground">{r.business ? `${r.name} · ` : ""}{r.email}</div></TableCell>
                 <TableCell className="hidden max-w-[16rem] truncate md:table-cell text-sm text-muted-foreground">{r.services.map((g) => labelOf(GOALS, g)).join(", ")}</TableCell>
-                <TableCell className="hidden whitespace-nowrap text-sm lg:table-cell">{labelOf(TIMELINES, r.timeline)}</TableCell>
-                <TableCell className="hidden whitespace-nowrap text-sm lg:table-cell">{labelOf(BUDGETS, r.budget_range) || "—"}</TableCell>
+                <TableCell className="hidden whitespace-nowrap text-sm xl:table-cell">{labelOf(TIMELINES, r.timeline)}</TableCell>
+                <TableCell className="hidden whitespace-nowrap text-sm 2xl:table-cell">{labelOf(BUDGETS, r.budget_range) || "—"}</TableCell>
                 <TableCell><Badge variant={statusTone(r.status)}>{labelOf(STATUSES, r.status)}</Badge></TableCell>
                 <TableCell className="hidden whitespace-nowrap text-sm text-muted-foreground sm:table-cell">{shortDate(r.created_at)}</TableCell>
               </TableRow>

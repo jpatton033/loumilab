@@ -28,7 +28,7 @@ export const TextField = ({ id, label, value, onChange, required, optional, type
   <div>
     <Label htmlFor={id} className="text-sm text-foreground">{label}{optional && <span className="ml-1.5 text-muted-foreground">(optional)</span>}</Label>
     <Input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} required={required} autoComplete={autoComplete}
-      maxLength={maxLength} placeholder={placeholder} inputMode={inputMode} aria-invalid={!!error} aria-describedby={[error ? `${id}-error` : "", hint ? `${id}-hint` : ""].filter(Boolean).join(" ") || undefined}
+      maxLength={maxLength} placeholder={placeholder} inputMode={inputMode} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
       className={cn("mt-2 h-12", fieldClass)} />
     {hint && !error && <p id={`${id}-hint`} className="mt-2 text-xs text-muted-foreground">{hint}</p>}
     <FieldError id={`${id}-error`} message={error} />

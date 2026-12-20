@@ -30,7 +30,7 @@ const Assessment = () => {
   const [done, setDone] = useState<{ reference: string; responseTime: string | null } | null>(null);
   const [honeypot, setHoneypot] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
-  const live = useRef({ started: draft.startedAt !== null, submitted: false, step: draft.step });
+  const live = useRef({ started: draft.startedAt !== null, submitted: false, step: draft.step, furthest: draft.step - 1 });
   const { data, step } = draft;
 
   const set = useCallback(<K extends keyof AssessmentInput>(key: K, value: AssessmentInput[K]) => {
@@ -57,11 +57,15 @@ const Assessment = () => {
   const go = (next: number) => {
     setErrors({}); setSubmitError("");
     setDraft((d) => ({ ...d, step: next }));
-    requestAnimationFrame(() => {
-      heading.current?.focus({ preventScroll: true });
-      document.getElementById("assessment-top")?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    });
   };
+
+  // After each step change (and on the confirmation), move focus to the new heading and bring it into view.
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return; }
+    heading.current?.focus({ preventScroll: true });
+    document.getElementById("assessment-top")?.scrollIntoView({ block: "start", behavior: "auto" });
+  }, [step, done]);
 
   const start = () => {
     live.current.started = true;
@@ -75,10 +79,17 @@ const Assessment = () => {
     requestAnimationFrame(() => (document.querySelector<HTMLElement>("[aria-invalid='true'], fieldset[aria-describedby]") ?? heading.current)?.focus());
   };
 
+  /** Each step counts once, however often the visitor goes back and forth. */
+  const completed = (n: number) => {
+    if (n <= live.current.furthest) return;
+    live.current.furthest = n;
+    trackStudio("studio_assessment_step_completed", { step: n });
+  };
+
   const next = () => {
     const found = validateStep(step, normalizeAssessment(data));
     if (Object.keys(found).length) return showErrors(found);
-    trackStudio("studio_assessment_step_completed", { step });
+    completed(step);
     go(step + 1);
   };
 
@@ -96,11 +107,10 @@ const Assessment = () => {
       return;
     }
     live.current.submitted = true;
-    trackStudio("studio_assessment_step_completed", { step: 6 });
+    completed(6);
     trackStudio("studio_assessment_submitted", { services: clean.goals.join(","), service_count: clean.goals.length, timeline: clean.timeline, budget: clean.budget || "not_given" });
     clearDraft();
     setDone({ reference: result.reference, responseTime: result.responseTime ?? null });
-    requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); });
   };
 
   const questions = useMemo(() => discoveryQuestions(data.goals), [data.goals]);
