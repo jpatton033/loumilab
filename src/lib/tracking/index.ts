@@ -1,3 +1,5 @@
+import { safeAnalyticsParams } from "../../../supabase/functions/_shared/studioAssessment";
+
 /**
  * Marketing conversion tracking (Meta Pixel, Google tag).
  *
@@ -304,4 +306,21 @@ export const trackCustom = (event: CustomEvent, params: Record<string, string> =
     if (typeof v === "string") safe[k] = v.slice(0, 60);
   }
   window.dataLayer?.push({ event, ...safe });
+};
+
+export type StudioEvent =
+  | "studio_assessment_viewed"
+  | "studio_assessment_started"
+  | "studio_assessment_step_completed"
+  | "studio_assessment_submitted"
+  | "studio_assessment_abandoned"
+  | "studio_assessment_converted";
+
+/**
+ * Studio Project Assessment events (GTM only). Only step numbers and option keys
+ * pass the allowlist: never names, contact details or anything a visitor typed.
+ */
+export const trackStudio = (event: StudioEvent, params: Record<string, unknown> = {}) => {
+  if (!allowed() || !googleLoaded) return;
+  window.dataLayer?.push({ event, ...safeAnalyticsParams(params) });
 };

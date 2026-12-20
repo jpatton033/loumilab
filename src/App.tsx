@@ -77,6 +77,8 @@ const StudioLibrary = lazy(() => import("./pages/senti/studio/Library"));
 const AdminDomains = lazy(() => import("./pages/admin/Domains"));
 const AdminSpacesLegal = lazy(() => import("./pages/admin/SpacesLegal"));
 const AdminCustomProjects = lazy(() => import("./pages/admin/CustomProjects"));
+const AdminStudioAssessments = lazy(() => import("./pages/admin/StudioAssessments"));
+const StudioAssessment = lazy(() => import("./pages/studio/Assessment"));
 const AdminIndustries = lazy(() => import("./pages/admin/Industries"));
 const AdminAuditLog = lazy(() => import("./pages/admin/AuditLog"));
 const AdminMail = lazy(() => import("./pages/admin/Mail"));
@@ -175,6 +177,8 @@ const routes = (<>
           <Route path="/orders/invoice/:token" element={<OrdersInvoiceView />} />
           <Route path="/sites/custom" element={<Navigate to="/custom?from=sites_home" replace />} />
           <Route path="/custom" element={<CustomRequest />} />
+          <Route path="/studio/assessment" element={<StudioAssessment />} />
+          <Route path="/studio" element={<Navigate to="/services" replace />} />
           <Route path="/sites/pricing" element={<OrdersPricing />} />
           <Route path="/sites/compare/:slug" element={<OrdersCompare />} />
           <Route path="/sites/tools" element={<BusinessTools />} />
@@ -245,6 +249,7 @@ const routes = (<>
           <Route path="/admin/promotions" element={<ProtectedRoute><AdminPromotions /></ProtectedRoute>} />
           <Route path="/admin/industries" element={<ProtectedRoute><AdminIndustries /></ProtectedRoute>} />
           <Route path="/admin/custom-projects" element={<ProtectedRoute><AdminCustomProjects /></ProtectedRoute>} />
+          <Route path="/admin/studio/assessments" element={<ProtectedRoute><AdminStudioAssessments /></ProtectedRoute>} />
           <Route path="/admin/email-setup" element={<ProtectedRoute><AdminEmailSetup /></ProtectedRoute>} />
           <Route path="/admin/local-importer" element={<ProtectedRoute><AdminLocalImporter /></ProtectedRoute>} />
           <Route path="/admin/the-dot" element={<ProtectedRoute><AdminTheDot /></ProtectedRoute>} />

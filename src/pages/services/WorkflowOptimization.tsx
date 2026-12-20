@@ -1,5 +1,6 @@
 import heroWorkflow from "@/assets/heroes/workflow.jpg";
 import CustomSolutions from "@/components/brand/CustomSolutions";
+import AssessmentCta from "@/components/studio/AssessmentCta";
 import { WORKFLOW_OUTCOMES } from "@/data/customSolutions";
 import { PageHero } from "@/components/brand/flow/Flow";
 import { useState } from "react";
@@ -390,6 +391,8 @@ const WorkflowOptimization = () => {
           </div>
         </div>
       </section>
+
+      <AssessmentCta service="workflow" title="Start with a short project assessment." />
 
       <CustomSolutions context="workflow" variant="section" items={WORKFLOW_OUTCOMES} />
 

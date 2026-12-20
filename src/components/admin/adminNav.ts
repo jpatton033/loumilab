@@ -1,5 +1,5 @@
 import {
-  AtSign, BadgeCheck, BadgePercent, BookOpen, Dot, FileClock, FlaskConical, Globe, Inbox,
+  AtSign, BadgeCheck, BadgePercent, BookOpen, ClipboardList, Dot, FileClock, FlaskConical, Globe, Inbox,
   LayoutDashboard, LifeBuoy, Mail, MapPinned, Puzzle, ScrollText, Send, ServerCog, ShoppingBag,
   SlidersHorizontal, Sparkles, Store, Tags, UserCog, Users, Wrench, type LucideIcon,
 } from "lucide-react";
@@ -20,6 +20,7 @@ export const adminNavGroups: NavGroupDef[] = [
   { id: "sites", label: "Loumilab Sites", section: "Products" },
   { id: "spaces", label: "Spaces", section: "Products" },
   { id: "senti", label: "Senti", section: "Products" },
+  { id: "studio", label: "Studio" },
   { id: "managed", label: "Managed Services" },
   { id: "support", label: "Customer Support" },
   { id: "content", label: "Content & Publishing" },
@@ -46,6 +47,8 @@ export const adminNavItems: AdminNavItem[] = [
   { id: "spaces.legal", title: "Legal Agreements", url: "/admin/spaces-legal", icon: ScrollText, group: "spaces", keywords: ["spaces", "terms", "agreement"] },
 
   { id: "senti", title: "Senti", url: "/admin/senti", icon: FlaskConical, group: "senti", keywords: ["research", "dataset", "model"] },
+
+  { id: "studio.assessments", title: "Project Assessments", url: "/admin/studio/assessments", icon: ClipboardList, group: "studio", keywords: ["studio", "assessment", "discovery", "leads", "project"], badge: (c) => (c?.studioNew ? c.studioNew : undefined) },
 
   { id: "managed.email", title: "Business Email", url: "/admin/email-setup", icon: AtSign, group: "managed", keywords: ["email setup", "mailbox"] },
   { id: "managed.domains", title: "Domains", url: "/admin/domains", icon: Globe, group: "managed", keywords: ["dns", "domain"] },

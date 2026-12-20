@@ -8400,6 +8400,192 @@ export type Database = {
         }
         Relationships: []
       }
+      studio_assessment_counters: {
+        Row: {
+          last_number: number
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          last_number?: number
+          year: number
+        }
+        Update: {
+          last_number?: number
+          year?: number
+        }
+        Relationships: []
+      }
+      studio_assessment_events: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          assessment_id: string
+          created_at: string
+          detail: NonNullable<Json>
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          assessment_id: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          assessment_id?: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_assessment_events_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "studio_assessments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_assessments: {
+        Row: {
+          answers: NonNullable<Json>
+          archived_at: string | null
+          assigned_to: string | null
+          attribution: NonNullable<Json>
+          budget_range: string | null
+          business: string | null
+          confirm_attempts: number
+          confirm_status: string
+          contact_method: string
+          content_hash: string
+          created_at: string
+          email: string
+          email_last_error: string | null
+          estimated_value_cents: number | null
+          final_value_cents: number | null
+          follow_up_at: string | null
+          id: string
+          industry: string | null
+          internal_notes: string | null
+          marketing_consent: boolean
+          name: string
+          notify_attempts: number
+          notify_status: string
+          org_size: string | null
+          phone: string | null
+          privacy_ack_at: string
+          reference: string
+          schema_version: number
+          services: string[]
+          status: Database["public"]["Enums"]["studio_assessment_status"]
+          submission_key: string
+          timeline: string | null
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          archived_at?: string | null
+          assigned_to?: string | null
+          attribution?: NonNullable<Json>
+          budget_range?: string | null
+          business?: string | null
+          confirm_attempts?: number
+          confirm_status?: string
+          contact_method?: string
+          content_hash: string
+          created_at?: string
+          email: string
+          email_last_error?: string | null
+          estimated_value_cents?: number | null
+          final_value_cents?: number | null
+          follow_up_at?: string | null
+          id?: string
+          industry?: string | null
+          internal_notes?: string | null
+          marketing_consent?: boolean
+          name: string
+          notify_attempts?: number
+          notify_status?: string
+          org_size?: string | null
+          phone?: string | null
+          privacy_ack_at?: string
+          reference: string
+          schema_version?: number
+          services?: string[]
+          status?: Database["public"]["Enums"]["studio_assessment_status"]
+          submission_key: string
+          timeline?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          archived_at?: string | null
+          assigned_to?: string | null
+          attribution?: NonNullable<Json>
+          budget_range?: string | null
+          business?: string | null
+          confirm_attempts?: number
+          confirm_status?: string
+          contact_method?: string
+          content_hash?: string
+          created_at?: string
+          email?: string
+          email_last_error?: string | null
+          estimated_value_cents?: number | null
+          final_value_cents?: number | null
+          follow_up_at?: string | null
+          id?: string
+          industry?: string | null
+          internal_notes?: string | null
+          marketing_consent?: boolean
+          name?: string
+          notify_attempts?: number
+          notify_status?: string
+          org_size?: string | null
+          phone?: string | null
+          privacy_ack_at?: string
+          reference?: string
+          schema_version?: number
+          services?: string[]
+          status?: Database["public"]["Enums"]["studio_assessment_status"]
+          submission_key?: string
+          timeline?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      studio_settings: {
+        Row: {
+          id: boolean
+          response_time_text: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          response_time_text?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          response_time_text?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       support_access_grants: {
         Row: {
           created_at: string
@@ -9249,6 +9435,17 @@ export type Database = {
         Args: { _storefront_id: string }
         Returns: boolean
       }
+      studio_assessment_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      studio_staff_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          label: string
+          user_id: string
+        }[]
+      }
       submit_local_claim: {
         Args: {
           _contact_name: string
@@ -9407,6 +9604,17 @@ export type Database = {
         | "published"
         | "paused"
         | "restricted"
+      studio_assessment_status:
+        | "new"
+        | "under_review"
+        | "contacted"
+        | "consultation_scheduled"
+        | "proposal_pending"
+        | "proposal_sent"
+        | "negotiating"
+        | "converted"
+        | "on_hold"
+        | "closed_lost"
       submission_status: "new" | "read" | "responded" | "archived"
     }
     CompositeTypes: {
@@ -9605,6 +9813,18 @@ export const Constants = {
         "published",
         "paused",
         "restricted",
+      ],
+      studio_assessment_status: [
+        "new",
+        "under_review",
+        "contacted",
+        "consultation_scheduled",
+        "proposal_pending",
+        "proposal_sent",
+        "negotiating",
+        "converted",
+        "on_hold",
+        "closed_lost",
       ],
       submission_status: ["new", "read", "responded", "archived"],
     },

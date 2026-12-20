@@ -31,3 +31,6 @@ verify_jwt = false
 
 [functions.sites-inquiry]
 verify_jwt = false
+
+[functions.studio-assessment]
+verify_jwt = false

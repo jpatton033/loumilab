@@ -17,6 +17,7 @@ export const navMenus: NavMenu[] = [
           { label: "Business Email", to: "/services/business-email", desc: "Email on your own domain, set up for you." },
           { label: "Domains", to: "/services/domains", desc: "Find, connect and manage your domain." },
           { label: "Workflow Optimization", to: "/services/workflow-optimization", desc: "Turn scattered tasks into one process." },
+          { label: "Project Assessment", to: "/studio/assessment", desc: "Tell us about your project in a few minutes." },
         ],
       },
       {

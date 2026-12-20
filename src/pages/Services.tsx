@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, PenTool, Code2, Sparkles, ShieldCheck, RefreshCw } from "lucide-react";
 import { DotMarker, DotThread } from "@/components/brand/dot";
+import AssessmentCta from "@/components/studio/AssessmentCta";
 
 const pillars = [
   {
@@ -139,6 +140,8 @@ const Services = () => (
       </div>
     </section>
 
+    <AssessmentCta />
+
     <CategoryTransition
       image={{ src: collaboration, alt: "Two people reviewing a product design together" }}
       label="After launch"
@@ -175,7 +178,7 @@ const Services = () => (
     </section>
 
     <CustomSolutions context="studio" variant="section" items={STUDIO_CAPABILITIES.map(([t, d]) => `${t} — ${d}`)} />
-    <ClosingCta tone="dark" title="Tell us what you're building." cta={{ label: "Start a Project", to: "/contact" }} />
+    <ClosingCta tone="dark" title="Tell us what you're building." lede="A short assessment helps us understand your business before we talk." cta={{ label: "Start a Project Assessment", to: "/studio/assessment" }} />
   </Layout>
 );
 

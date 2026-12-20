@@ -6,6 +6,12 @@ import { BenefitTrio, ClosingCta, FlowHero } from "@/components/brand/flow/Flow"
 import { BusinessDomainSearch } from "@/components/domains/DomainPlacements";
 import CustomSolutions from "@/components/brand/CustomSolutions";
 import { getServicePage, servicePages } from "@/data/services";
+import AssessmentCta from "@/components/studio/AssessmentCta";
+
+/** Which assessment service each Technology Studio page preselects. */
+const ASSESSMENT_SERVICE: Record<string, string> = {
+  "website-development": "website", "custom-software": "software", "ai-automation": "ai", cybersecurity: "consulting",
+};
 
 const ServiceDetail = () => {
   const slug = useLocation().pathname.split("/").filter(Boolean).pop();
@@ -80,6 +86,8 @@ const ServiceDetail = () => {
           </dl>
         </div>
       </section>
+
+      {s.group === "Technology Studio" && <AssessmentCta service={ASSESSMENT_SERVICE[s.slug]} title="Start with a short project assessment." />}
 
       {related.length > 0 && (
         <nav aria-label="Related solutions" className="section-container border-t border-border py-10">

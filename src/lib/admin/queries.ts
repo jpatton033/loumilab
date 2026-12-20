@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-const count = async (table: "contact_submissions" | "kc_articles" | "newsletter_subscribers" | "hero_products", build?: (q: any) => any) => {
+const count = async (table: "contact_submissions" | "kc_articles" | "newsletter_subscribers" | "hero_products" | "studio_assessments", build?: (q: any) => any) => {
   let q: any = supabase.from(table).select("id", { count: "exact", head: true });
   if (build) q = build(q);
   const { count: c, error } = await q;
@@ -12,6 +12,8 @@ const count = async (table: "contact_submissions" | "kc_articles" | "newsletter_
 export interface AdminCounts {
   inquiriesTotal: number;
   inquiriesNew: number;
+  /** Studio project assessments not yet reviewed. */
+  studioNew: number;
   articlesPublished: number;
   articlesDraft: number;
   subscribers: number;
@@ -42,7 +44,7 @@ export const useAdminCounts = () =>
     queryKey: ["admin", "counts"],
     staleTime: 60 * 1000,
     queryFn: async (): Promise<AdminCounts> => {
-      const [inquiriesTotal, inquiriesNew, articlesPublished, articlesDraft, subscribers, heroActive] =
+      const [inquiriesTotal, inquiriesNew, articlesPublished, articlesDraft, subscribers, heroActive, studioNew] =
         await Promise.all([
           count("contact_submissions"),
           count("contact_submissions", (q) => q.eq("status", "new")),
@@ -50,6 +52,7 @@ export const useAdminCounts = () =>
           count("kc_articles", (q) => q.eq("status", "draft")),
           count("newsletter_subscribers"),
           count("hero_products", (q) => q.eq("is_active", true)),
+          count("studio_assessments", (q) => q.eq("status", "new").is("archived_at", null)).catch(() => 0),
         ]);
 
       const [viewsRes, merchantsRes, storefrontsRes] = await Promise.all([
@@ -85,6 +88,7 @@ export const useAdminCounts = () =>
       return {
         inquiriesTotal,
         inquiriesNew,
+        studioNew,
         articlesPublished,
         articlesDraft,
         subscribers,
