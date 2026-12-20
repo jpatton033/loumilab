@@ -111,7 +111,7 @@ const ServiceRequestForm = ({ merchantId, terms, defaultTitle = "", heading, int
             rows={4}
             value={details}
             onChange={(e) => setDetails(e.target.value)}
-            placeholder="Describe the job, access details and anything we should know."
+            placeholder={heading ? "Anything the business should know." : "Describe the job, access details and anything we should know."}
           />
         </div>
       </div>
