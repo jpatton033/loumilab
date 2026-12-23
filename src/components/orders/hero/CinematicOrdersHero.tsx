@@ -129,8 +129,7 @@ export default function CinematicOrdersHero({ children, controlsLabel = "backgro
                     setReady((r) => (r[k] ? r : { ...r, [k]: true }));
                     if (once.current.started) return;
                     once.current.started = true;
-                    const entry = performance.getEntriesByName(new URL(clip, window.location.href).href).pop() as PerformanceResourceTiming | undefined;
-                    emit.current?.({ type: "video_started", ms: Math.round(performance.now()), bytes: entry?.transferSize || entry?.encodedBodySize || undefined });
+                    emit.current?.({ type: "video_started", ms: Math.round(performance.now()), bytes: tall ? s.clipTallBytes ?? s.clipBytes : s.clipBytes });
                   }}
                   onError={() => { emit.current?.({ type: "video_failed" }); setBlocked("error"); }} />
               )}

@@ -1,5 +1,5 @@
 import {
-  AtSign, BadgeCheck, BadgePercent, BookOpen, ClipboardList, Dot, FileClock, FlaskConical, Globe, Inbox,
+  AtSign, BadgeCheck, BadgePercent, BookOpen, ClipboardList, Dot, FileClock, FlaskConical, GitCompareArrows, Globe, Inbox,
   LayoutDashboard, LifeBuoy, Mail, MapPinned, Puzzle, ScrollText, Send, ServerCog, ShoppingBag,
   SlidersHorizontal, Sparkles, Store, Tags, UserCog, Users, Wrench, type LucideIcon,
 } from "lucide-react";
@@ -38,6 +38,7 @@ export const adminNavItems: AdminNavItem[] = [
   { id: "sites.merchants", title: "Merchants & Contacts", url: "/admin/merchants", icon: Users, group: "sites", keywords: ["merchant", "customers", "people", "accounts"] },
   { id: "sites.plans", title: "Plans & Pricing", url: "/admin/plans", icon: Tags, group: "sites", keywords: ["fees", "pricing", "trials", "subscription"] },
   { id: "sites.modules", title: "Modules", url: "/admin/sites-modules", icon: Puzzle, group: "sites", keywords: ["add-ons", "addons"] },
+  { id: "sites.experiments", title: "Experiments", url: "/admin/sites-experiments", icon: GitCompareArrows, group: "sites", keywords: ["analytics", "a/b", "ab test", "split test", "hero", "conversion"] },
   { id: "sites.promotions", title: "Promotions", url: "/admin/promotions", icon: BadgePercent, group: "sites", keywords: ["discount", "promo"] },
   { id: "sites.industries", title: "Industries", url: "/admin/industries", icon: Store, group: "sites", keywords: ["categories"] },
   { id: "sites.local", title: "Local Importer", url: "/admin/local-importer", icon: MapPinned, group: "sites", keywords: ["local", "listings", "claims"] },

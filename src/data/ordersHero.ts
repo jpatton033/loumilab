@@ -25,17 +25,19 @@ export type OrdersHeroScene = {
   kind: "film" | "storefront" | "order";
   still: string; stillTall: string;
   clip?: string; clipTall?: string;
+  /** File sizes of the clips in bytes, reported with the first play. */
+  clipBytes?: number; clipTallBytes?: number;
 };
 
 export const ORDERS_SCENE_SECONDS = 5;
 
 export const ORDERS_HERO_SCENES: OrdersHeroScene[] = [
-  { id: "dedication", kind: "film", still: dedication.url, stillTall: dedicationT.url, clip: dedicationV.url, clipTall: dedicationVT.url },
-  { id: "craft", kind: "film", still: craft.url, stillTall: craftT.url, clip: craftV.url, clipTall: craftVT.url },
-  { id: "challenge", kind: "film", still: challenge.url, stillTall: challengeT.url, clip: challengeV.url, clipTall: challengeVT.url },
+  { id: "dedication", kind: "film", still: dedication.url, stillTall: dedicationT.url, clip: dedicationV.url, clipTall: dedicationVT.url, clipBytes: dedicationV.size, clipTallBytes: dedicationVT.size },
+  { id: "craft", kind: "film", still: craft.url, stillTall: craftT.url, clip: craftV.url, clipTall: craftVT.url, clipBytes: craftV.size, clipTallBytes: craftVT.size },
+  { id: "challenge", kind: "film", still: challenge.url, stillTall: challengeT.url, clip: challengeV.url, clipTall: challengeVT.url, clipBytes: challengeV.size, clipTallBytes: challengeVT.size },
   { id: "connection", kind: "storefront", still: craft.url, stillTall: craftT.url },
   { id: "simplicity", kind: "order", still: challenge.url, stillTall: challengeT.url },
-  { id: "impact", kind: "film", still: impact.url, stillTall: impactT.url, clip: impactV.url, clipTall: impactVT.url },
+  { id: "impact", kind: "film", still: impact.url, stillTall: impactT.url, clip: impactV.url, clipTall: impactVT.url, clipBytes: impactV.size, clipTallBytes: impactVT.size },
 ];
 
 export const ORDERS_HERO_POSTER = { wide: dedication.url, tall: dedicationT.url };

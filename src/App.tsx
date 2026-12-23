@@ -52,6 +52,7 @@ const AdminPromotions = lazy(() => import("./pages/admin/Promotions"));
 const AdminSpacesOfficial = lazy(() => import("./pages/admin/SpacesOfficial"));
 const AdminSpacesOperations = lazy(() => import("./pages/admin/SpacesOperations"));
 const AdminSitesModules = lazy(() => import("./pages/admin/SitesModules"));
+const AdminSitesExperiments = lazy(() => import("./pages/admin/SitesExperiments"));
 const SitesModules = lazy(() => import("./pages/sites/Modules"));
 const SitesAddon = lazy(() => import("./pages/sites/Addon"));
 const SitesSubscribe = lazy(() => import("./pages/sites/Subscribe"));
@@ -223,6 +224,7 @@ const routes = (<>
           <Route path="/admin/merchants" element={<ProtectedRoute><AdminMerchantsDirectory /></ProtectedRoute>} />
           <Route path="/admin/plans" element={<ProtectedRoute><AdminPlans /></ProtectedRoute>} />
           <Route path="/admin/sites-modules" element={<ProtectedRoute><AdminSitesModules /></ProtectedRoute>} />
+          <Route path="/admin/sites-experiments" element={<ProtectedRoute><AdminSitesExperiments /></ProtectedRoute>} />
           <Route path="/admin/spaces-official" element={<ProtectedRoute><AdminSpacesOfficial /></ProtectedRoute>} />
           <Route path="/admin/spaces-operations" element={<ProtectedRoute><AdminSpacesOperations /></ProtectedRoute>} />
           <Route path="/senti" element={<SentiHome />} />

@@ -80,7 +80,12 @@ export function heroEvent(event: string, value?: number, detail?: string) {
   sent.add(event);
   const gtm = GTM[event];
   if (gtm) trackSitesHero(gtm, a.variant);
-  supabase.rpc("sites_experiment_event", { _experiment: a.exp, _visitor: a.visitor, _event: event, _value: value ?? null, _detail: detail ?? null }).then(() => {});
+  // keepalive lets the last steps (speed figures, a click that leaves the page) finish after the tab closes.
+  fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/sites_experiment_event`, {
+    method: "POST", keepalive: true,
+    headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
+    body: JSON.stringify({ _experiment: a.exp, _visitor: a.visitor, _event: event, _value: value ?? null, _detail: detail ?? null }),
+  }).catch(() => {});
 }
 
 async function staffPreview(): Promise<HeroVariant | null> {
@@ -166,10 +171,19 @@ export function useSitesHero(): { videoMode: HeroVideoMode; onMedia: (e: HeroMed
       heroEvent("hero_viewed");
       heroEvent("perf_cta_ready", mountedAt.current);
       queue.current.splice(0).forEach(report);
+      // Each figure is sent once: paint and layout a few seconds in (when the hero has settled), responsiveness when the tab is left.
       import("web-vitals").then(({ onLCP, onINP, onCLS }) => {
-        onLCP((m) => heroEvent("perf_lcp", Math.round(m.value)));
-        onINP((m) => heroEvent("perf_inp", Math.round(m.value)));
-        onCLS((m) => heroEvent("perf_cls", Math.round(m.value * 10000) / 10000));
+        const latest: { lcp?: number; cls?: number; inp?: number } = {};
+        onLCP((m) => { latest.lcp = m.value; }, { reportAllChanges: true });
+        onCLS((m) => { latest.cls = m.value; }, { reportAllChanges: true });
+        onINP((m) => { latest.inp = m.value; }, { reportAllChanges: true });
+        const flush = (final: boolean) => {
+          if (latest.lcp != null) heroEvent("perf_lcp", Math.round(latest.lcp));
+          if (latest.cls != null) heroEvent("perf_cls", Math.round(latest.cls * 10000) / 10000);
+          if (final && latest.inp != null) heroEvent("perf_inp", Math.round(latest.inp));
+        };
+        window.setTimeout(() => flush(false), 6000);
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(true); });
       }).catch(() => {});
     };
     // Never hold the film for a slow network: after 3s the default hero is shown and nothing is remembered.

@@ -51,8 +51,8 @@ const ConsentAndTracking = () => {
   // Page-version test: forward Sites funnel steps, and tie the browser's enrolment to the account after sign-in.
   useEffect(() => {
     const off = initExperimentSignals();
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN") window.setTimeout(linkExperimentVisitor, 0);
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) window.setTimeout(linkExperimentVisitor, 0);
     });
     return () => { off(); sub.subscription.unsubscribe(); };
   }, []);

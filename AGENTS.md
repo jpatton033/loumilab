@@ -43,3 +43,4 @@
 - Custom-solutions copy: only src/data/customSolutions.ts; CTAs → /custom?from=<key>.
 - Admin sidebar: pages only in the adminNav.ts registry (stable ids); saved layouts never grant access.
 - KC rich articles: body_format rich_v1 + body_doc JSON, rendered by RichDocRenderer without HTML injection; legacy Markdown untouched.
+- Page-version tests: only src/lib/experiments + sites_experiment_* RPCs; conversions from real records.

@@ -56,8 +56,8 @@ export function experimentStatus(i: StatusInput): StatusResult {
   const t = twoProportionTest(i.xA, i.nA, i.xB, i.nB);
   const planReached = i.target != null && Math.min(i.nA, i.nB) >= i.target && i.days >= i.minDays;
   const significant = planReached && t.p != null && t.p < 0.05;
-  const leader = t.rateA === t.rateB ? null : t.rateB > t.rateA ? "b" : "a";
-  const base = { planReached, significant, leader: significant ? leader : null };
+  const leader: "a" | "b" | null = t.rateA === t.rateB ? null : t.rateB > t.rateA ? "b" : "a";
+  const base: Pick<StatusResult, "planReached" | "significant" | "leader"> = { planReached, significant, leader: significant ? leader : null };
   if (i.status === "draft") return { ...base, label: "Not started", note: "The test has not been started." };
   if (i.status === "paused") return { ...base, label: "Paused", note: "No new visitors are being enrolled." };
   if (i.status === "completed") {
