@@ -22,7 +22,7 @@ export const GOOGLE_ADS_CONVERSIONS = {
 } as const;
 
 export const CONSENT_KEY = "loumilab-ad-consent";
-export const CONSENT_NOTICE_VERSION = "2026-10-14";
+export const CONSENT_NOTICE_VERSION = "2026-12-23";
 export const CONSENT_EVENT = "loumilab:consent-changed";
 
 // EEA + UK + Switzerland.
@@ -56,26 +56,41 @@ export const writeConsent = (choice: "granted" | "denied") => {
   window.dispatchEvent(new Event(CONSENT_EVENT));
 };
 
-let regionPromise: Promise<boolean> | null = null;
-/** True when the visitor is (or may be) in a consent-required region. */
-export const needsConsent = (): Promise<boolean> => {
-  if (!regionPromise) {
-    regionPromise = (async () => {
+let countryPromise: Promise<string | null> | null = null;
+/** Visitor's two-letter country from the host's own edge lookup, or null when unknown. Never stored with identity. */
+export const visitorCountry = (): Promise<string | null> => {
+  if (!countryPromise) {
+    countryPromise = (async () => {
       try {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 2000);
         const res = await fetch("/cdn-cgi/trace", { signal: ctrl.signal });
         clearTimeout(t);
-        if (!res.ok) return true;
+        if (!res.ok) return null;
         const loc = /(?:^|\n)loc=([A-Z0-9]+)/.exec(await res.text())?.[1];
-        if (!loc || loc === "XX" || loc === "T1") return true;
-        return CONSENT_COUNTRIES.has(loc);
+        return !loc || loc === "XX" || loc === "T1" ? null : loc;
       } catch {
-        return true;
+        return null;
       }
     })();
   }
-  return regionPromise;
+  return countryPromise;
+};
+
+/** True when the visitor is (or may be) in a consent-required region. */
+export const needsConsent = async (): Promise<boolean> => {
+  const loc = await visitorCountry();
+  return !loc || CONSENT_COUNTRIES.has(loc);
+};
+
+/**
+ * Whether optional measurement may be stored for this visitor right now: accepted, or outside
+ * consent-required regions with no refusal. Same rule the ad tags use.
+ */
+export const measurementAllowed = async (): Promise<boolean> => {
+  const c = readConsent();
+  if (c) return c.choice === "granted";
+  return !(await needsConsent());
 };
 
 let regulated: boolean | null = null;
@@ -174,6 +189,23 @@ export const initTracking = async () => {
   window.addEventListener("storage", (e) => e.key === CONSENT_KEY && applyConsent());
 };
 
+/**
+ * Sites funnel signals for the page-version test. Sent to listeners before any ad-consent check,
+ * because the test applies its own consent rule (src/lib/experiments/sitesHero.ts). No parameters, no identifiers.
+ */
+export type SitesSignal = "cta_clicked" | "designs_viewed" | "builder_started" | "pricing_viewed" | "plan_selected" | "trial_started" | "checkout_started";
+const signalListeners = new Set<(s: SitesSignal) => void>();
+export const onSitesSignal = (fn: (s: SitesSignal) => void) => { signalListeners.add(fn); return () => { signalListeners.delete(fn); }; };
+const signal = (s: SitesSignal) => signalListeners.forEach((fn) => { try { fn(s); } catch { /* never break the page */ } });
+const SITES_EVENT_SIGNAL: Partial<Record<string, SitesSignal>> = {
+  theme_explored: "designs_viewed",
+  pricing_viewed: "pricing_viewed",
+  plan_selected: "plan_selected",
+  premium_trial_started: "trial_started",
+  monthly_subscription_started: "checkout_started",
+  annual_subscription_started: "checkout_started",
+};
+
 /** Conversion names map to Meta standard events and GA4 recommended events. */
 const MAP = {
   PageView: { meta: "PageView", google: "page_view" },
@@ -230,6 +262,8 @@ export const trackDot = (event: DotEvent, params: Record<string, string | number
 
 /** CTA click (GTM only, so Meta conversions aren't double-counted). */
 export const trackCtaClick = (location: string, variant: string) => {
+  if (location === "hero") signal("cta_clicked");
+  if (location === "hero-secondary") signal("designs_viewed");
   if (!allowed() || !googleLoaded) return;
   window.dataLayer?.push({ event: "cta_click", cta_location: location, cta_variant: variant });
 };
@@ -247,6 +281,7 @@ export const trackPromoViewed = (promoId: string, surface: string) => {
 
 /** Builder started: first setup step completed, once per browser session (GTM only). */
 export const trackBuilderStarted = () => {
+  signal("builder_started");
   if (!allowed() || !googleLoaded) return;
   try {
     if (sessionStorage.getItem("loumilab-builder-started")) return;
@@ -272,8 +307,19 @@ export type SitesEvent =
   | "annual_subscription_started"
   | "monthly_to_annual_conversion";
 export const trackSites = (event: SitesEvent, params: Record<string, string | number> = {}) => {
+  const mapped = SITES_EVENT_SIGNAL[event];
+  if (mapped) signal(mapped);
   if (!allowed() || !googleLoaded) return;
   window.dataLayer?.push({ event, ...params });
+};
+
+/** Sites hero test events (GTM only): the event name plus the assigned version, nothing else. */
+export type SitesHeroEvent =
+  | "sites_hero_experiment_assigned" | "sites_hero_viewed" | "sites_hero_poster_loaded"
+  | "sites_hero_video_started" | "sites_hero_video_failed" | "sites_hero_video_fallback";
+export const trackSitesHero = (event: SitesHeroEvent, variant: "a" | "b") => {
+  if (!allowed() || !googleLoaded) return;
+  window.dataLayer?.push({ event, hero_variant: variant });
 };
 
 /**

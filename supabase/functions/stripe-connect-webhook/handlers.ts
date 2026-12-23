@@ -82,3 +82,37 @@ export async function handleChargeReversal(charge: Obj, kind: "refund" | "disput
     return;
   }
 }
+
+/**
+ * Records a paid plan or add-on invoice (platform account only) so revenue and "paying customer"
+ * are counted from money actually received, never from a trial or a started checkout.
+ */
+export async function handlePlanInvoicePaid(invoice: Obj) {
+  const invoiceId = str(invoice.id);
+  const amount = num(invoice.amount_paid);
+  if (!invoiceId || amount <= 0) return;
+  const parent = ((invoice.parent ?? {}) as Obj).subscription_details as Obj | undefined;
+  const subId = str(invoice.subscription) ?? str(parent?.subscription);
+  if (!subId) return;
+
+  let merchantId: string | null = null;
+  let kind: "plan" | "addon" = "plan";
+  const { data: plan } = await admin.from("merchant_subscriptions").select("merchant_id").eq("stripe_subscription_id", subId).maybeSingle();
+  if (plan?.merchant_id) merchantId = plan.merchant_id;
+  else {
+    const { data: addon } = await admin.from("merchant_module_subscriptions").select("merchant_id").eq("stripe_subscription_id", subId).limit(1).maybeSingle();
+    if (addon?.merchant_id) { merchantId = addon.merchant_id; kind = "addon"; }
+  }
+  if (!merchantId) return;
+
+  const paidAt = num(((invoice.status_transitions ?? {}) as Obj).paid_at);
+  await admin.from("sites_plan_payments").upsert({
+    merchant_id: merchantId,
+    stripe_invoice_id: invoiceId,
+    kind,
+    amount_cents: amount,
+    currency: str(invoice.currency) ?? "usd",
+    livemode: invoice.livemode === true,
+    paid_at: paidAt ? new Date(paidAt * 1000).toISOString() : new Date().toISOString(),
+  }, { onConflict: "stripe_invoice_id", ignoreDuplicates: true });
+}

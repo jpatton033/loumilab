@@ -7048,6 +7048,196 @@ export type Database = {
         }
         Relationships: []
       }
+      sites_experiment_actions: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          detail: NonNullable<Json>
+          experiment_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          experiment_id: string
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          experiment_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sites_experiment_actions_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "sites_experiments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sites_experiment_assignments: {
+        Row: {
+          assigned_at: string
+          browser: string | null
+          campaign: string | null
+          country: string | null
+          device: string
+          experiment_id: string
+          id: string
+          is_returning: boolean
+          linked_at: string | null
+          source: string | null
+          user_id: string | null
+          variant: string
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_at?: string
+          browser?: string | null
+          campaign?: string | null
+          country?: string | null
+          device?: string
+          experiment_id: string
+          id?: string
+          is_returning?: boolean
+          linked_at?: string | null
+          source?: string | null
+          user_id?: string | null
+          variant: string
+          visitor_id: string
+        }
+        Update: {
+          assigned_at?: string
+          browser?: string | null
+          campaign?: string | null
+          country?: string | null
+          device?: string
+          experiment_id?: string
+          id?: string
+          is_returning?: boolean
+          linked_at?: string | null
+          source?: string | null
+          user_id?: string | null
+          variant?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sites_experiment_assignments_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "sites_experiments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sites_experiment_events: {
+        Row: {
+          created_at: string
+          detail: string | null
+          event: string
+          experiment_id: string
+          id: number
+          value: number | null
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          event: string
+          experiment_id: string
+          id?: never
+          value?: number | null
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          event?: string
+          experiment_id?: string
+          id?: never
+          value?: number | null
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sites_experiment_events_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "sites_experiments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sites_experiments: {
+        Row: {
+          allocation_b: number
+          applied_variant: string | null
+          baseline_rate: number | null
+          created_at: string
+          default_variant: string
+          ended_at: string | null
+          id: string
+          key: string
+          mde_relative: number
+          min_days: number
+          name: string
+          run: number
+          started_at: string | null
+          status: string
+          target_per_variant: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allocation_b?: number
+          applied_variant?: string | null
+          baseline_rate?: number | null
+          created_at?: string
+          default_variant?: string
+          ended_at?: string | null
+          id?: string
+          key: string
+          mde_relative?: number
+          min_days?: number
+          name: string
+          run?: number
+          started_at?: string | null
+          status?: string
+          target_per_variant?: number | null
+          updated_at?: string
+        }
+        Update: {
+          allocation_b?: number
+          applied_variant?: string | null
+          baseline_rate?: number | null
+          created_at?: string
+          default_variant?: string
+          ended_at?: string | null
+          id?: string
+          key?: string
+          mde_relative?: number
+          min_days?: number
+          name?: string
+          run?: number
+          started_at?: string | null
+          status?: string
+          target_per_variant?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sites_module_catalog: {
         Row: {
           module_key: string
@@ -7102,6 +7292,51 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "sites_module_events_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sites_plan_payments: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          id: string
+          kind: string
+          livemode: boolean
+          merchant_id: string
+          paid_at: string
+          stripe_invoice_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          id?: string
+          kind?: string
+          livemode?: boolean
+          merchant_id: string
+          paid_at?: string
+          stripe_invoice_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          kind?: string
+          livemode?: boolean
+          merchant_id?: string
+          paid_at?: string
+          stripe_invoice_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sites_plan_payments_merchant_id_fkey"
             columns: ["merchant_id"]
             isOneToOne: false
             referencedRelation: "merchants"
@@ -8848,6 +9083,27 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_sites_experiment_action: {
+        Args: { _action: string; _id: string; _payload?: Json }
+        Returns: string
+      }
+      admin_sites_experiment_baseline: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_sites_experiment_report: {
+        Args: {
+          _browser?: string
+          _campaign?: string
+          _country?: string
+          _experiment: string
+          _from?: string
+          _is_returning?: boolean
+          _source?: string
+          _to?: string
+        }
+        Returns: Json
+      }
       appointments_book: {
         Args: {
           _email: string
@@ -9283,6 +9539,31 @@ export type Database = {
         }
         Returns: undefined
       }
+      sites_experiment_assign: {
+        Args: {
+          _browser: string
+          _campaign: string
+          _country: string
+          _device: string
+          _is_returning: boolean
+          _key: string
+          _source: string
+          _visitor: string
+        }
+        Returns: Json
+      }
+      sites_experiment_config: { Args: { _key: string }; Returns: Json }
+      sites_experiment_event: {
+        Args: {
+          _detail?: string
+          _event: string
+          _experiment: string
+          _value?: number
+          _visitor: string
+        }
+        Returns: undefined
+      }
+      sites_experiment_link: { Args: { _visitor: string }; Returns: undefined }
       sites_expire_addons: { Args: Record<PropertyKey, never>; Returns: number }
       sites_expire_trials: { Args: Record<PropertyKey, never>; Returns: number }
       sites_extend_trial: {

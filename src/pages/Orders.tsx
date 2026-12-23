@@ -9,6 +9,8 @@ const ModuleEcosystem = lazy(() => import("@/components/orders/home/ModuleEcosys
 const BusinessPaths = lazy(() => import("@/components/orders/home/ModuleEcosystem").then((m) => ({ default: m.BusinessPaths })));
 import { COMPARE, HOW_STEPS, HOME_PLAN_FEATURES, INDEPENDENCE, MODULAR_BENEFITS } from "@/data/orders/homepage";
 import CinematicOrdersHero from "@/components/orders/hero/CinematicOrdersHero";
+import SampleSitesStrip from "@/components/orders/home/SampleSitesStrip";
+import { useSitesHero } from "@/lib/experiments/sitesHero";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import { ORDERS_CTA } from "@/data/orders/cta";
@@ -60,6 +62,7 @@ const h2 = "font-hero text-4xl font-semibold leading-tight text-atmo-ivory lg:te
 
 const Orders = () => {
   useEffect(() => { trackSites("sites_homepage_viewed"); }, []);
+  const hero = useSitesHero();
   return (
     <Layout>
       <SEOHead
@@ -71,7 +74,7 @@ const Orders = () => {
       />
 
       {/* 1 · Hero */}
-      <CinematicOrdersHero>
+      <CinematicOrdersHero videoMode={hero.videoMode} onMedia={hero.onMedia}>
         <p className="mb-6 text-xs font-semibold uppercase tracking-[0.16em] text-inverse/75">Loumilab Sites</p>
         <h1 className="font-hero text-5xl font-semibold leading-[1.02] tracking-tight text-inverse sm:text-6xl lg:text-7xl">Free to start. Built to grow.</h1>
         <p className="mt-6 max-w-lg text-lg leading-relaxed text-inverse/85">Create a website. Open a store. Showcase your work. Build a business. Make it yours.</p>
@@ -82,6 +85,7 @@ const Orders = () => {
         <p className="mt-4 text-sm text-inverse/65">Free to start. No platform transaction fees.</p>
         <p className="mt-8 font-hero text-base font-semibold text-inverse/90">Modular by design. Independent by nature.</p>
       </CinematicOrdersHero>
+      <SampleSitesStrip />
 
       <nav aria-label="Loumilab Sites" className="border-b border-atmo-ivory/10 bg-atmo-obsidian text-atmo-ivory">
         <div className="section-container flex items-center gap-1 overflow-x-auto py-2 text-sm [scrollbar-width:none]">

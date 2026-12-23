@@ -35,6 +35,9 @@ function visit(): { id: string; source: string } {
   return v;
 }
 
+/** Where this visit came from (facebook, google, direct…), as already classified for the anonymous page-view count. */
+export const visitSource = (): string => visit().source;
+
 export function recordSiteView(path: string) {
   const host = window.location.hostname;
   if (host === "localhost" || host.includes("id-preview") || host.includes("lovableproject")) return;

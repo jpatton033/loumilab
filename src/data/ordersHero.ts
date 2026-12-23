@@ -1,22 +1,24 @@
 // Orders hero film "The Business Behind the Business": one ordered scene list.
-// kind "film" = footage (clip when available, otherwise still); "storefront"/"order" = coded demo screens over `backdrop`.
-import dedication from "@/assets/video/orders/orders-hero-dedication.webp.asset.json";
-import dedicationT from "@/assets/video/orders/orders-hero-dedication-tall.webp.asset.json";
-import craft from "@/assets/video/orders/orders-hero-craft.webp.asset.json";
-import craftT from "@/assets/video/orders/orders-hero-craft-tall.webp.asset.json";
-import challenge from "@/assets/video/orders/orders-hero-challenge.webp.asset.json";
-import challengeT from "@/assets/video/orders/orders-hero-challenge-tall.webp.asset.json";
-import impact from "@/assets/video/orders/orders-hero-impact.webp.asset.json";
-import impactT from "@/assets/video/orders/orders-hero-impact-tall.webp.asset.json";
+// kind "film" = footage; "storefront"/"order" = coded demo screens over a still.
+// Stills are the first frame of each clip, so the still-to-film fade never jumps.
+// Phone clips are lighter re-encodes of the *-tall originals, which stay in storage untouched.
+import dedication from "@/assets/video/orders/orders-hero-dedication-poster.webp.asset.json";
+import dedicationT from "@/assets/video/orders/orders-hero-dedication-phone-poster.webp.asset.json";
+import craft from "@/assets/video/orders/orders-hero-craft-poster.webp.asset.json";
+import craftT from "@/assets/video/orders/orders-hero-craft-phone-poster.webp.asset.json";
+import challenge from "@/assets/video/orders/orders-hero-challenge-poster.webp.asset.json";
+import challengeT from "@/assets/video/orders/orders-hero-challenge-phone-poster.webp.asset.json";
+import impact from "@/assets/video/orders/orders-hero-impact-poster.webp.asset.json";
+import impactT from "@/assets/video/orders/orders-hero-impact-phone-poster.webp.asset.json";
 
 import dedicationV from "@/assets/video/orders/orders-hero-dedication.mp4.asset.json";
-import dedicationVT from "@/assets/video/orders/orders-hero-dedication-tall.mp4.asset.json";
+import dedicationVT from "@/assets/video/orders/orders-hero-dedication-phone.mp4.asset.json";
 import craftV from "@/assets/video/orders/orders-hero-craft.mp4.asset.json";
-import craftVT from "@/assets/video/orders/orders-hero-craft-tall.mp4.asset.json";
+import craftVT from "@/assets/video/orders/orders-hero-craft-phone.mp4.asset.json";
 import challengeV from "@/assets/video/orders/orders-hero-challenge.mp4.asset.json";
-import challengeVT from "@/assets/video/orders/orders-hero-challenge-tall.mp4.asset.json";
+import challengeVT from "@/assets/video/orders/orders-hero-challenge-phone.mp4.asset.json";
 import impactV from "@/assets/video/orders/orders-hero-impact.mp4.asset.json";
-import impactVT from "@/assets/video/orders/orders-hero-impact-tall.mp4.asset.json";
+import impactVT from "@/assets/video/orders/orders-hero-impact-phone.mp4.asset.json";
 
 export type OrdersHeroScene = {
   id: "dedication" | "craft" | "challenge" | "connection" | "simplicity" | "impact";

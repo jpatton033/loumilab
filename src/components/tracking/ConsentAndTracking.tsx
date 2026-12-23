@@ -13,6 +13,7 @@ import {
   writeConsent,
 } from "@/lib/tracking";
 import { recordSiteView } from "@/lib/tracking/siteViews";
+import { experimentPathEvent, initExperimentSignals, linkExperimentVisitor } from "@/lib/experiments/sitesHero";
 
 const enabled = !!(META_PIXEL_ID || GOOGLE_TAG_ID);
 export const OPEN_COOKIE_SETTINGS = "loumilab:open-cookie-settings";
@@ -25,8 +26,10 @@ const ConsentAndTracking = () => {
   useEffect(() => {
     if (!enabled) return;
     initTracking();
+    // Shown a moment after arrival so the page can be read first; nothing is measured until a choice is made.
+    let delay = 0;
     needsConsent().then((req) => {
-      if (req && !readConsent()) setShow(true);
+      if (req && !readConsent()) delay = window.setTimeout(() => setShow(true), 2500);
     });
     const open = () => setShow(true);
     const close = () => {
@@ -39,9 +42,19 @@ const ConsentAndTracking = () => {
     window.addEventListener(OPEN_COOKIE_SETTINGS, open);
     window.addEventListener(CONSENT_EVENT, close);
     return () => {
+      window.clearTimeout(delay);
       window.removeEventListener(OPEN_COOKIE_SETTINGS, open);
       window.removeEventListener(CONSENT_EVENT, close);
     };
+  }, []);
+
+  // Page-version test: forward Sites funnel steps, and tie the browser's enrolment to the account after sign-in.
+  useEffect(() => {
+    const off = initExperimentSignals();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") window.setTimeout(linkExperimentVisitor, 0);
+    });
+    return () => { off(); sub.subscription.unsubscribe(); };
   }, []);
 
   // Google sign-ups: count once, on the first sign-in right after the account was created.
@@ -59,7 +72,7 @@ const ConsentAndTracking = () => {
   }, []);
 
   useEffect(() => {
-    const t = setTimeout(() => recordSiteView(pathname), 300);
+    const t = setTimeout(() => { recordSiteView(pathname); experimentPathEvent(pathname); }, 300);
     return () => clearTimeout(t);
   }, [pathname]);
 
@@ -71,13 +84,13 @@ const ConsentAndTracking = () => {
 
   if (!show) return null;
   return (
-    <div role="dialog" aria-label="Cookie choices" className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-3xl border border-border bg-background p-5 shadow-lg">
-      <p className="text-sm text-foreground">
-        We'd like to use advertising cookies from Meta and Google to measure which ads bring visitors and sign-ups.
-        No names or emails are shared. You can change this anytime from “Cookie settings” in the footer.{" "}
+    <div role="dialog" aria-label="Cookie choices" className="fixed inset-x-2 bottom-2 z-[60] mx-auto max-w-xl rounded-2xl border border-border bg-background p-3 shadow-lg sm:inset-x-3 sm:bottom-3 sm:rounded-3xl sm:p-5">
+      <p className="text-xs leading-snug text-foreground sm:text-sm sm:leading-normal">
+        We'd like to use <span className="hidden sm:inline">advertising </span>cookies from Meta and Google to measure <span className="sm:hidden">our ads</span><span className="hidden sm:inline">which ads bring visitors and sign-ups</span>, and to compare versions of our pages.
+        No names or emails are shared.<span className="hidden sm:inline"> You can change this anytime from “Cookie settings” in the footer.</span>{" "}
         <Link to="/orders/privacy" className="underline">Privacy policy</Link>
       </p>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-2.5 flex gap-2 sm:mt-4">
         <Button size="sm" variant="outline" className="flex-1" onClick={() => { writeConsent("denied"); setShow(false); }}>
           Reject
         </Button>

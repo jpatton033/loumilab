@@ -6,20 +6,48 @@ import cupcakes from "@/assets/orders/bake-cupcakes.jpg";
 import cookies from "@/assets/orders/bake-cookies.jpg";
 import { ORDERS_HERO_SCENES as SCENES, ORDERS_SCENE_SECONDS as SEC, DEMO_ORDER as O } from "@/data/ordersHero";
 
+export type HeroVideoMode = "auto" | "off" | "pending";
+export type HeroFallbackReason = "reduced_motion" | "save_data" | "slow_connection" | "autoplay_blocked" | "error" | "timeout";
+export type HeroMediaEvent =
+  | { type: "poster_loaded" }
+  | { type: "video_started"; ms: number; bytes?: number }
+  | { type: "video_failed" }
+  | { type: "video_fallback"; reason: HeroFallbackReason };
+
+/** Why the film must stay a still on this device, or null when it may play. Unknown connection speed is not treated as slow. */
+export function heroStillReason(): HeroFallbackReason | null {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "reduced_motion";
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (c?.saveData || window.matchMedia("(prefers-reduced-data: reduce)").matches) return "save_data";
+  if (c?.effectiveType === "slow-2g" || c?.effectiveType === "2g") return "slow_connection";
+  return null;
+}
+
 /**
  * Orders hero "The Business Behind the Business". Text (children) renders immediately and never moves.
  * Six ~5s scenes from src/data/ordersHero.ts: footage scenes plus two coded demo screens (sample data only).
- * Opacity/translate only; reduced motion shows one still; pauses off-screen and when the tab is hidden.
+ * The first still paints at once; the film starts only after the page has rendered and loads one clip at a time.
+ * videoMode "off" (or reduced motion, data saver, a slow connection, blocked autoplay, a failed clip) keeps the
+ * still and requests no video. Opacity only; pauses off-screen and when the tab is hidden.
  */
-export default function CinematicOrdersHero({ children, controlsLabel = "background film" }: { children: ReactNode; controlsLabel?: string }) {
+export default function CinematicOrdersHero({ children, controlsLabel = "background film", videoMode = "auto", onMedia }: {
+  children: ReactNode; controlsLabel?: string; videoMode?: HeroVideoMode; onMedia?: (e: HeroMediaEvent) => void;
+}) {
   const ref = useRef<HTMLElement>(null);
   const [i, setI] = useState(0);
   const [step, setStep] = useState(0); // sub-step inside the storefront scene
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(true);
-  const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [blocked, setBlocked] = useState<HeroFallbackReason | null>(() => heroStillReason());
+  const [armed, setArmed] = useState(false); // first still is on screen and the page is idle
+  const [ready, setReady] = useState<Record<number, boolean>>({}); // clips that are actually playing
   const [tall] = useState(() => window.matchMedia("(max-aspect-ratio: 4/5)").matches);
-  const seen = useRef(new Set<number>([0, 1]));
+  const seen = useRef(new Set<number>([0]));
+  const buffered = useRef(new Set<number>()); // fully downloaded clips stay mounted; others are dropped when their scene ends
+  const once = useRef({ poster: false, started: false, fallback: false });
+  const emit = useRef(onMedia); emit.current = onMedia;
+
+  const film = videoMode === "auto" && !blocked;
 
   useEffect(() => {
     const el = ref.current; if (!el) return;
@@ -27,7 +55,30 @@ export default function CinematicOrdersHero({ children, controlsLabel = "backgro
     io.observe(el); return () => io.disconnect();
   }, []);
 
-  const running = !reduced && !paused && visible;
+  // A device that keeps the still while assigned to the film is reported once, with the reason.
+  useEffect(() => {
+    if (videoMode !== "auto" || !blocked || once.current.fallback) return;
+    once.current.fallback = true;
+    emit.current?.({ type: "video_fallback", reason: blocked });
+  }, [videoMode, blocked]);
+
+  // If the first clip has not started a few seconds after it was allowed to, stay on the still.
+  useEffect(() => {
+    if (!film || !armed || once.current.started) return;
+    const t = window.setTimeout(() => { if (!once.current.started) setBlocked("timeout"); }, 8000);
+    return () => window.clearTimeout(t);
+  }, [film, armed]);
+
+  const posterLoaded = () => {
+    if (once.current.poster) return;
+    once.current.poster = true;
+    emit.current?.({ type: "poster_loaded" });
+    const idle = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const arm = () => { seen.current.add(1); setArmed(true); };
+    if (idle) idle(arm, { timeout: 1200 }); else window.setTimeout(arm, 200);
+  };
+
+  const running = film && armed && !paused && visible;
   useEffect(() => {
     if (!running) return;
     let ms = 0;
@@ -35,27 +86,56 @@ export default function CinematicOrdersHero({ children, controlsLabel = "backgro
       if (document.hidden) return;
       ms += 250;
       setStep(Math.floor(ms / 1100));
-      if (ms >= SEC * 1000) { ms = 0; setStep(0); setI((v) => { const n = (v + 1) % SCENES.length; seen.current.add((n + 1) % SCENES.length); return n; }); }
+      if (ms >= SEC * 1000) {
+        ms = 0; setStep(0);
+        setI((v) => {
+          const n = (v + 1) % SCENES.length; seen.current.add((n + 1) % SCENES.length);
+          if (!buffered.current.has(v)) setReady((r) => ({ ...r, [v]: false }));
+          return n;
+        });
+      }
     }, 250);
     return () => window.clearInterval(id);
   }, [running, i]);
 
   const scene = SCENES[i];
   const st = (s: (typeof SCENES)[number]) => (tall ? s.stillTall : s.still);
+  const fill = "absolute inset-0 h-full w-full object-cover";
 
   return (
-    <section ref={ref} aria-label="Loumilab Sites" data-page-hero
+    <section ref={ref} aria-label="Loumilab Sites" data-page-hero data-hero-media={film ? "film" : "still"}
       className="relative isolate -mt-16 flex min-h-[88svh] items-end overflow-hidden bg-ink text-inverse sm:min-h-[100svh] lg:-mt-20 lg:items-center">
       <div aria-hidden className="absolute inset-0 -z-10">
         {SCENES.map((s, k) => {
-          const on = reduced ? k === 0 : k === i;
-          if (!seen.current.has(k) && !on) return null;
+          const on = film ? k === i : k === 0;
+          if (!on && (!film || !seen.current.has(k))) return null;
           const dim = s.kind !== "film";
-          const cls = cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ease-out", on ? (dim ? "opacity-40" : "opacity-100") : "opacity-0");
           const clip = tall ? s.clipTall ?? s.clip : s.clip;
-          return clip && !reduced
-            ? <video key={s.id} src={on || seen.current.has(k) ? clip : undefined} poster={st(s)} muted playsInline loop preload={on ? "auto" : "metadata"} autoPlay={on} className={cls} ref={(v) => { if (v) { if (on && running) v.play().catch(() => {}); else v.pause(); } }} />
-            : <img key={s.id} src={st(s)} alt="" decoding="async" fetchPriority={k === 0 ? "high" : "auto"} className={cls} />;
+          return (
+            <div key={s.id} className={cn("absolute inset-0 transition-opacity duration-[1200ms] ease-out", on ? (dim ? "opacity-40" : "opacity-100") : "opacity-0")}>
+              <img src={st(s)} alt="" decoding={k === 0 ? "sync" : "async"} fetchPriority={k === 0 ? "high" : "low"} className={fill}
+                onLoad={k === 0 ? posterLoaded : undefined} ref={k === 0 ? (el) => { if (el?.complete && el.naturalWidth) posterLoaded(); } : undefined} />
+              {clip && film && armed && (on || buffered.current.has(k)) && (
+                <video src={clip} muted playsInline loop preload="auto" disablePictureInPicture
+                  className={cn(fill, "transition-opacity duration-700 ease-out", ready[k] ? "opacity-100" : "opacity-0")}
+                  ref={(v) => {
+                    if (!v) return;
+                    v.muted = true;
+                    if (on && running) v.play()?.catch((e: Error) => { if (e?.name === "NotAllowedError") setBlocked("autoplay_blocked"); });
+                    else v.pause();
+                  }}
+                  onCanPlayThrough={() => buffered.current.add(k)}
+                  onPlaying={() => {
+                    setReady((r) => (r[k] ? r : { ...r, [k]: true }));
+                    if (once.current.started) return;
+                    once.current.started = true;
+                    const entry = performance.getEntriesByName(new URL(clip, window.location.href).href).pop() as PerformanceResourceTiming | undefined;
+                    emit.current?.({ type: "video_started", ms: Math.round(performance.now()), bytes: entry?.transferSize || entry?.encodedBodySize || undefined });
+                  }}
+                  onError={() => { emit.current?.({ type: "video_failed" }); setBlocked("error"); }} />
+              )}
+            </div>
+          );
         })}
 
         {/* Scenes 4–5: demo screens (desktop/tablet). Sample data only — no orders, payments or emails are created. */}
@@ -103,7 +183,7 @@ export default function CinematicOrdersHero({ children, controlsLabel = "backgro
         <div className="max-w-xl">{children}</div>
       </div>
 
-      {!reduced && (
+      {film && (
         <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused}
           aria-label={paused ? `Play ${controlsLabel}` : `Pause ${controlsLabel}`}
           className="absolute bottom-5 right-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-inverse/25 bg-ink/60 text-inverse transition-colors hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inverse">
