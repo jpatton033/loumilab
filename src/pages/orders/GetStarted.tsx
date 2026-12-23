@@ -105,8 +105,11 @@ const GetStarted = () => {
   const [industrySlug, setIndustrySlug] = useState(() => {
     if (saved?.industrySlug) return saved.industrySlug;
     if (typeof window === "undefined") return "food-catering";
-    const s = new URLSearchParams(window.location.search).get("industry");
-    return s && /^[a-z-]{2,40}$/.test(s) ? s : "food-catering";
+    const q = new URLSearchParams(window.location.search);
+    const s = q.get("industry");
+    if (s && /^[a-z-]{2,40}$/.test(s)) return s;
+    // A website type chosen on the Sites page (a design or an experience) brings its own category, not the food default.
+    return findSiteType(q.get("type") as SiteTypeId)?.defaultIndustry ?? "food-catering";
   });
   // ?type= (from the Sites homepage experiences) applies only to fresh visitors.
   const [siteType, setSiteType] = useState<SiteTypeId | null>(() => {
@@ -327,7 +330,7 @@ const GetStarted = () => {
   };
   const [previewViewport, setPreviewViewport] = useState<"mobile" | "desktop">("mobile");
   const [previewOpen, setPreviewOpen] = useState(false);
-  const previewDesign = useMemo(() => withSetupDetails(design, { name, description }), [design, name, description]);
+  const previewDesign = useMemo(() => withSetupDetails(design, { name, description, category, location }), [design, name, description, category, location]);
   const livePreview = (vp: "mobile" | "desktop") => (
     <SitePreview design={previewDesign} storeName={previewStore.name} products={setupProducts(items)} viewport={vp}
       store={{ logoUrl, location: previewStore.location, hours, pickupInfo, monogram }}
@@ -428,6 +431,8 @@ const GetStarted = () => {
           }),
       });
     }
+    // Once the visitor is moving through the steps themselves, saving their site must never jump them elsewhere.
+    jumped.current = true;
     if (step >= 2) void persist();
     if (step === 0) { track("StartOnboarding"); trackBuilderStarted(); }
     setStep((s) => Math.min(lastStep, s + 1));

@@ -18,11 +18,14 @@ import { experimentPathEvent, initExperimentSignals, linkExperimentVisitor } fro
 const enabled = !!(META_PIXEL_ID || GOOGLE_TAG_ID);
 export const OPEN_COOKIE_SETTINGS = "loumilab:open-cookie-settings";
 export const COOKIE_BANNER_EVENT = "loumilab:cookie-banner";
+const QUIET_PATHS = ["/sites/get-started", "/sites/dashboard", "/sites/preview/"];
 
 /** Initializes tags, reports SPA page views, and shows the regional consent banner. */
 const ConsentAndTracking = () => {
   const { pathname } = useLocation();
   const [show, setShow] = useState(false);
+  /** Opened on purpose from "Cookie settings": shown wherever the visitor is. */
+  const [asked, setAsked] = useState(false);
 
   useEffect(() => {
     if (!enabled) return;
@@ -32,7 +35,7 @@ const ConsentAndTracking = () => {
     needsConsent().then((req) => {
       if (req && !readConsent()) delay = window.setTimeout(() => setShow(true), 2500);
     });
-    const open = () => setShow(true);
+    const open = () => { setAsked(true); setShow(true); };
     const close = () => {
       const c = readConsent();
       if (!c) return;
@@ -83,13 +86,17 @@ const ConsentAndTracking = () => {
     return () => clearTimeout(t);
   }, [pathname]);
 
+  // While someone is building or managing their site the notice waits, so it never covers the step buttons.
+  // Nothing optional is measured without a choice, so waiting does not loosen anything.
+  const visible = show && (asked || !QUIET_PATHS.some((p) => pathname.startsWith(p)));
+
   // Other fixed elements (the phone "create" button) step aside while the notice is open.
   useEffect(() => {
-    document.documentElement.toggleAttribute("data-cookie-banner", show);
+    document.documentElement.toggleAttribute("data-cookie-banner", visible);
     window.dispatchEvent(new Event(COOKIE_BANNER_EVENT));
-  }, [show]);
+  }, [visible]);
 
-  if (!show) return null;
+  if (!visible) return null;
   return (
     <div role="dialog" aria-label="Cookie choices" aria-describedby="cookie-notice-text" className="fixed inset-x-2 bottom-2 z-[60] mx-auto max-w-xl rounded-2xl border border-border bg-background p-3 shadow-lg sm:inset-x-3 sm:bottom-3 sm:rounded-3xl sm:p-5">
       <p id="cookie-notice-text" className="text-xs leading-snug text-foreground sm:text-sm sm:leading-normal">

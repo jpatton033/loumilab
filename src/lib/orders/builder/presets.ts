@@ -294,13 +294,24 @@ export const applyStoreDetails = (look: Design, base: Design): Design => {
 export const initialSetupDesign = (pendingTemplate: string | null, industrySlug?: string | null): Design =>
   readPendingDesign() ?? (pendingTemplate ? findTemplate(pendingTemplate) : templateForIndustry(industrySlug)).build();
 
-/** Setup preview: the merchant's own name and description fill the hero; the look is untouched. */
-export const withSetupDetails = (d: Design, details: { name: string; description: string }): Design => ({
-  ...d,
-  sections: d.sections.map((s) => (s.type === "hero"
-    ? { ...s, props: { ...s.props, heading: details.name.trim() || s.props.heading, body: details.description.trim() || s.props.body } }
-    : s)),
-});
+/**
+ * Setup preview: the merchant's own name and description fill the hero; the look is untouched.
+ * Once a name is typed, the sample business's own words (header tagline, hero eyebrow and address line, footer name)
+ * give way to the visitor's category, city and name, so the preview never shows someone else's business.
+ */
+export const withSetupDetails = (d: Design, details: { name: string; description: string; category?: string; location?: string }): Design => {
+  const name = details.name.trim();
+  const own = (v?: string) => (name ? (v ?? "").trim() : undefined);
+  return {
+    ...d,
+    sections: d.sections.map((s) => {
+      if (s.type === "hero") return { ...s, props: { ...s.props, heading: name || s.props.heading, body: details.description.trim() || s.props.body, ...(name && "eyebrow" in s.props ? { eyebrow: own(details.location) } : {}), ...(name && "info" in s.props ? { info: undefined } : {}) } };
+      if (s.type === "header" && name && "tagline" in s.props) return { ...s, props: { ...s.props, tagline: own(details.category) } };
+      if (s.type === "footer" && name) return { ...s, props: { ...s.props, body: name } };
+      return s;
+    }),
+  };
+};
 
 /** Merchant items as preview product cards. */
 export const setupProducts = (items: { name: string; price: string }[]): SampleProduct[] =>

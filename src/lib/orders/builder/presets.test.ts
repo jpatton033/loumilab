@@ -67,3 +67,19 @@ describe("store setup preview", () => {
       .toEqual([{ id: "0-Pork tamales, dozen", name: "Pork tamales, dozen", price: "$24" }, { id: "1-Catering", name: "Catering", price: "Quote" }]);
   });
 });
+
+describe("setup preview shows the visitor's business, not the sample's", () => {
+  it("replaces the sample's tagline, eyebrow and footer name once a name is typed", () => {
+    const sample = SHOWCASE.find((x) => x.key === "beauty")!.design();
+    const d = withSetupDetails(sample, { name: "Rosa's Salon", description: "", category: "Hair and nails", location: "Austin, TX" });
+    const text = JSON.stringify(d.sections.filter((x) => ["header", "hero", "footer"].includes(x.type)));
+    expect(text).not.toContain("Crown Studio");
+    expect(text).not.toContain("Brooklyn");
+    expect(text).toContain("Hair and nails");
+    expect(text).toContain("Austin, TX");
+  });
+  it("leaves the sample untouched until a name is typed", () => {
+    const sample = SHOWCASE.find((x) => x.key === "beauty")!.design();
+    expect(withSetupDetails(sample, { name: "", description: "" })).toEqual(sample);
+  });
+});

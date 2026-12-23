@@ -1,9 +1,12 @@
 # Sites conversion work (brief of 2026-12-23)
-- [ ] Landing page: sample designs first, clearer copy, "Create your free website" buttons, phone sticky button, plans, questions.
-- [ ] Creation path: keep chosen plan, billing and design through sign-up; Sites wording.
-- [ ] Dashboard: checkout return messages; upgrade prompts with real plan names and prices.
-- [ ] Admin: website-creation and paid-customer funnels on the Experiments page.
-- [ ] Not done, needs a decision or access: shorter setup (10 steps), page/product limit prompts in the editor, signed-in checkout test in Stripe test mode, plan wording mismatches (branding removal, staff seats).
+- [x] Landing page: sample designs first, clearer copy, "Create your free website" buttons, phone sticky button, plans, questions.
+- [x] Creation path: plan, billing and design kept through sign-up; no step jump on save; Sites wording; preview without sample wording.
+- [x] Free trial start fixed (was refused on every first attempt); checkout return messages; upgrade prompts with real plan names and prices.
+- [x] Admin: website-creation and paid-customer funnels on the Experiments page.
+- [ ] Waits on the owner: shorten the ten-step setup (changes how sites are saved).
+- [ ] Waits on the owner: which plan removes Loumilab branding, and staff seats (2/5 or 3/10); wording disagrees between pricing page, plan settings and Sites page.
+- [ ] Waits on Stripe mode being confirmed as test: paid checkout walk-through (phone checkout, activation, failed payment, plan change).
+- [ ] Later: page and product limit prompts in the editor (editor page cap is not tied to plans).
 
 # Spaces remaining work
 - [x] Audit and incremental static lifecycle hardening; revocable previews, public configuration, documentation, routing and version comparison.

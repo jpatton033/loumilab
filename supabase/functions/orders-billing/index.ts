@@ -69,10 +69,11 @@ Deno.serve(async (req) => {
     if (action === "start_trial") {
       if (!trial_plan) return json({ error: "Choose Plus or Pro." }, 400);
       if (!user.email_confirmed_at) return json({ error: "Please confirm your email address before starting a trial." }, 403);
-      const { data: allowed } = await admin.rpc("check_and_increment_rate_limit", {
+      // The limiter answers true once the caller is over the limit (it used to be read the other way round, which refused every first attempt).
+      const { data: limited } = await admin.rpc("check_and_increment_rate_limit", {
         _key: `sites-trial:${user.id}`, _max_count: 5, _window_seconds: 3600,
       });
-      if (allowed === false) return json({ error: "Too many attempts. Please try again later." }, 429);
+      if (limited === true) return json({ error: "Too many attempts. Please try again later." }, 429);
       const { data: ownerTrial } = await admin.from("sites_trials").select("id").eq("owner_id", user.id).maybeSingle();
       const verdict = trialEligibility({
         businessHasTrial: !!trial,
