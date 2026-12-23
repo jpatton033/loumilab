@@ -17,6 +17,7 @@ import { experimentPathEvent, initExperimentSignals, linkExperimentVisitor } fro
 
 const enabled = !!(META_PIXEL_ID || GOOGLE_TAG_ID);
 export const OPEN_COOKIE_SETTINGS = "loumilab:open-cookie-settings";
+export const COOKIE_BANNER_EVENT = "loumilab:cookie-banner";
 
 /** Initializes tags, reports SPA page views, and shows the regional consent banner. */
 const ConsentAndTracking = () => {
@@ -82,19 +83,25 @@ const ConsentAndTracking = () => {
     return () => clearTimeout(t);
   }, [pathname]);
 
+  // Other fixed elements (the phone "create" button) step aside while the notice is open.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-cookie-banner", show);
+    window.dispatchEvent(new Event(COOKIE_BANNER_EVENT));
+  }, [show]);
+
   if (!show) return null;
   return (
-    <div role="dialog" aria-label="Cookie choices" className="fixed inset-x-2 bottom-2 z-[60] mx-auto max-w-xl rounded-2xl border border-border bg-background p-3 shadow-lg sm:inset-x-3 sm:bottom-3 sm:rounded-3xl sm:p-5">
-      <p className="text-xs leading-snug text-foreground sm:text-sm sm:leading-normal">
+    <div role="dialog" aria-label="Cookie choices" aria-describedby="cookie-notice-text" className="fixed inset-x-2 bottom-2 z-[60] mx-auto max-w-xl rounded-2xl border border-border bg-background p-3 shadow-lg sm:inset-x-3 sm:bottom-3 sm:rounded-3xl sm:p-5">
+      <p id="cookie-notice-text" className="text-xs leading-snug text-foreground sm:text-sm sm:leading-normal">
         We'd like to use <span className="hidden sm:inline">advertising </span>cookies from Meta and Google to measure <span className="sm:hidden">our ads</span><span className="hidden sm:inline">which ads bring visitors and sign-ups</span>, and to compare versions of our pages.
         No names or emails are shared.<span className="hidden sm:inline"> You can change this anytime from “Cookie settings” in the footer.</span>{" "}
         <Link to="/orders/privacy" className="underline">Privacy policy</Link>
       </p>
       <div className="mt-2.5 flex gap-2 sm:mt-4">
-        <Button size="sm" variant="outline" className="flex-1" onClick={() => { writeConsent("denied"); setShow(false); }}>
+        <Button size="sm" variant="outline" className="min-h-11 flex-1 sm:min-h-9" onClick={() => { writeConsent("denied"); setShow(false); }}>
           Reject
         </Button>
-        <Button size="sm" className="flex-1" onClick={() => { writeConsent("granted"); setShow(false); }}>
+        <Button size="sm" className="min-h-11 flex-1 sm:min-h-9" onClick={() => { writeConsent("granted"); setShow(false); }}>
           Accept
         </Button>
       </div>

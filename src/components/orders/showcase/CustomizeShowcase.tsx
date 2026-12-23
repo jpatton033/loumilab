@@ -8,7 +8,7 @@ import {
   applyFontPair, applyPalette, applyStyle, heroLayoutOf, setHeroLayout, setPendingDesign,
 } from "@/lib/orders/builder/presets";
 import { ORDERS_CTA } from "@/data/orders/cta";
-import { trackCtaClick } from "@/lib/tracking";
+import { trackCtaClick, trackSites } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 import { SitePreview } from "./SitePreview";
 
@@ -55,7 +55,7 @@ export default function CustomizeShowcase() {
   // Any customization stops the rotation so visitors keep what they made.
   const edit = (fn: (d: Design) => Design) => { setPaused(true); setDesigns((all) => all.map((d, j) => (j === i ? fn(d) : d))); };
   const reset = () => setDesigns((all) => all.map((d, j) => (j === i ? SLIDES[i].design() : d)));
-  const start = () => { setPendingDesign(design); trackCtaClick("showcase", ORDERS_CTA.variant); navigate(ORDERS_CTA.href); };
+  const start = () => { setPendingDesign(design); trackCtaClick("showcase", ORDERS_CTA.variant); trackSites("design_selected", { design: site.key, from: "make-it-yours" }); navigate(ORDERS_CTA.href); };
   const ctl = "rounded-full border-atmo-ivory/25 bg-transparent text-atmo-ivory hover:bg-atmo-ivory/10";
 
   return (
@@ -106,7 +106,7 @@ export default function CustomizeShowcase() {
       </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button size="lg" onClick={start} className="rounded-full bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90">Start With This Design</Button>
+        <Button size="lg" data-primary-cta onClick={start} className="rounded-full bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90">Start With This Design</Button>
         <button type="button" onClick={reset} className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-atmo-ivory/75 hover:text-atmo-ivory"><RotateCcw size={14} /> Reset this design</button>
         <p className="text-xs text-atmo-ivory/55 sm:ml-auto sm:max-w-xs">Free, no account needed. Your design opens in Site Studio after you sign up.</p>
       </div>

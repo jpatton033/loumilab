@@ -3,17 +3,20 @@ import CustomSolutions from "@/components/brand/CustomSolutions";
 import { SITES_CUSTOM_EXAMPLES } from "@/data/customSolutions";
 import { MountWhenNear } from "@/components/orders/showcase/SitePreview";
 const CustomizeShowcase = lazy(() => import("@/components/orders/showcase/CustomizeShowcase"));
-const SiteShowcase = lazy(() => import("@/components/orders/showcase/SiteShowcase"));
+const HomePlans = lazy(() => import("@/components/orders/home/HomePlans"));
 const SitesExperiences = lazy(() => import("@/components/orders/home/SitesExperiences"));
 const ModuleEcosystem = lazy(() => import("@/components/orders/home/ModuleEcosystem"));
 const BusinessPaths = lazy(() => import("@/components/orders/home/ModuleEcosystem").then((m) => ({ default: m.BusinessPaths })));
-import { COMPARE, HOW_STEPS, HOME_PLAN_FEATURES, INDEPENDENCE, MODULAR_BENEFITS } from "@/data/orders/homepage";
+import { COMPARE, GROWTH_PATH, HOW_STEPS, INDEPENDENCE } from "@/data/orders/homepage";
+import { SITES_FAQ } from "@/data/orders/faq";
+import DesignGallery from "@/components/orders/home/DesignGallery";
+import StickyCreateCta from "@/components/orders/home/StickyCreateCta";
+import { MODULE_PRICES } from "../../supabase/functions/_shared/sitesPlans";
 import CinematicOrdersHero from "@/components/orders/hero/CinematicOrdersHero";
-import SampleSitesStrip from "@/components/orders/home/SampleSitesStrip";
 import { useSitesHero } from "@/lib/experiments/sitesHero";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
-import { ORDERS_CTA } from "@/data/orders/cta";
+import { ArrowRight } from "lucide-react";
+import { ORDERS_CTA, SITES_FREE_CTA, SITES_REASSURANCE } from "@/data/orders/cta";
 import { trackCtaClick, trackSites } from "@/lib/tracking";
 import Layout from "@/components/Layout";
 import SEOHead from "@/components/SEOHead";
@@ -53,12 +56,31 @@ const ordersJsonLd = [
       { "@type": "ListItem", position: 2, name: "Loumilab Sites", item: "https://loumilab.com/sites" },
     ],
   },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: SITES_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  },
 ];
 
-const SITES_NAV: [string, string][] = [["Create", "#create"], ["Explore Designs", "/sites/themes"], ["Features", "#features"], ["Business Tools", "/sites/tools"], ["Pricing", "/sites/pricing"], ["Resources", "/resources"]];
-const HOME_PLANS = pricingPlans.filter((p) => p.id in HOME_PLAN_FEATURES);
+const SITES_NAV: [string, string][] = [["Designs", "#designs"], ["Create", "#create"], ["Features", "#features"], ["Pricing", "#pricing"], ["Questions", "#questions"], ["Business Tools", "/sites/tools"], ["Resources", "/resources"]];
 const dark = "relative overflow-hidden bg-atmo-obsidian text-atmo-ivory";
 const h2 = "font-hero text-4xl font-semibold leading-tight text-atmo-ivory lg:text-6xl";
+const price = (key: string) => `$${(MODULE_PRICES.find((m) => m.key === key)?.monthlyPriceCents ?? 0) / 100}/mo`;
+
+/** The one main action below the hero, with the same reassurance line everywhere. */
+const FreeCta = ({ at, tone = "dark", className = "", children }: { at: string; tone?: "dark" | "light"; className?: string; children?: React.ReactNode }) => (
+  <div className={className}>
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <Button size="lg" asChild className={tone === "dark" ? "rounded-full bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90" : "rounded-full"}>
+        <Link data-primary-cta to={SITES_FREE_CTA.href} onClick={() => trackCtaClick(at, SITES_FREE_CTA.variant)}>{SITES_FREE_CTA.label} <ArrowRight size={18} aria-hidden /></Link>
+      </Button>
+      {children}
+    </div>
+    <p className={`mt-3 text-xs ${tone === "dark" ? "text-atmo-ivory/55" : "text-muted-foreground"}`}>{SITES_REASSURANCE}</p>
+  </div>
+);
+const sideLink = (tone: "dark" | "light") => `inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium underline-offset-4 hover:underline ${tone === "dark" ? "text-atmo-ivory/85 hover:text-atmo-ivory" : "text-foreground"}`;
 
 const Orders = () => {
   useEffect(() => { trackSites("sites_homepage_viewed"); }, []);
@@ -73,7 +95,7 @@ const Orders = () => {
         jsonLd={ordersJsonLd}
       />
 
-      {/* 1 · Hero */}
+      {/* 1 · Hero (owned by the hero test; unchanged) */}
       <CinematicOrdersHero videoMode={hero.videoMode} onMedia={hero.onMedia}>
         <p className="mb-6 text-xs font-semibold uppercase tracking-[0.16em] text-inverse/75">Loumilab Sites</p>
         <h1 className="font-hero text-5xl font-semibold leading-[1.02] tracking-tight text-inverse sm:text-6xl lg:text-7xl">Free to start. Built to grow.</h1>
@@ -85,7 +107,7 @@ const Orders = () => {
         <p className="mt-4 text-sm text-inverse/65">Free to start. No platform transaction fees.</p>
         <p className="mt-8 font-hero text-base font-semibold text-inverse/90">Modular by design. Independent by nature.</p>
       </CinematicOrdersHero>
-      <SampleSitesStrip />
+      <StickyCreateCta />
 
       <nav aria-label="Loumilab Sites" className="border-b border-atmo-ivory/10 bg-atmo-obsidian text-atmo-ivory">
         <div className="section-container flex items-center gap-1 overflow-x-auto py-2 text-sm [scrollbar-width:none]">
@@ -94,14 +116,28 @@ const Orders = () => {
             : <Link key={l} to={h} className="inline-flex min-h-11 shrink-0 items-center px-3 text-atmo-ivory/75 hover:text-atmo-ivory">{l}</Link>)}
           <span className="ml-auto flex shrink-0 items-center gap-1">
             <Link to="/orders/sign-in" className="inline-flex min-h-11 items-center px-3 text-atmo-ivory/75 hover:text-atmo-ivory">Sign in</Link>
-            <Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("sites-nav", ORDERS_CTA.variant)} className="inline-flex min-h-10 items-center rounded-full bg-atmo-ivory px-4 font-semibold text-atmo-obsidian">Create your site</Link>
+            <Link to={SITES_FREE_CTA.href} onClick={() => trackCtaClick("sites-nav", SITES_FREE_CTA.variant)} className="hidden min-h-10 items-center rounded-full bg-atmo-ivory px-4 font-semibold text-atmo-obsidian md:inline-flex">{SITES_FREE_CTA.label}</Link>
           </span>
         </div>
       </nav>
 
-      {/* 2 · Four experiences */}
-      <section id="create" aria-labelledby="exp-title" className={`${dark} scroll-mt-24 py-20 lg:py-28`}>
+      {/* 2 · Sample websites: what you can build, first */}
+      <section id="designs" aria-labelledby="designs-title" className={`${dark} scroll-mt-24 py-14 lg:py-24`}>
         <div className="section-container relative">
+          <div className="max-w-2xl">
+            <h2 id="designs-title" className={h2}>Build a website that works for your business.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Showcase your work, sell products, accept inquiries, and manage your business from one place. Preview a sample, then make it yours.</p>
+          </div>
+          <div className="mt-10"><DesignGallery /></div>
+          <FreeCta at="designs" className="mt-10">
+            <Link to="/sites/themes" onClick={() => trackSites("theme_explored", { from: "gallery" })} className={sideLink("dark")}>Explore designs <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          </FreeCta>
+        </div>
+      </section>
+
+      {/* 3 · Four experiences */}
+      <section id="create" aria-labelledby="exp-title" className={`${dark} scroll-mt-24 pb-20 lg:pb-28`}>
+        <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
           <Reveal className="max-w-2xl">
             <h2 id="exp-title" className={h2}>Different businesses. Different websites.</h2>
             <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Start with an experience designed around what you do. Customize it into something entirely your own.</p>
@@ -110,21 +146,44 @@ const Orders = () => {
         </div>
       </section>
 
-      {/* 2b · Modular by design */}
+      {/* 4 · Site Studio */}
+      <section id="site-showcase" aria-labelledby="showcase-title" className={`${dark} scroll-mt-24 pb-20 lg:pb-28`}>
+        <Glow tone="midnight" className="left-[-10%] top-[-10%] h-[34rem] w-[34rem] opacity-60" />
+        <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
+          <Reveal className="max-w-2xl">
+            <h2 id="showcase-title" className={h2}>Make it yours.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Change the style, colors, type and layout right here. What you make opens in Site Studio when you start.</p>
+          </Reveal>
+          <div className="mt-10"><MountWhenNear minHeight={760}><Suspense fallback={null}><CustomizeShowcase /></Suspense></MountWhenNear></div>
+        </div>
+      </section>
+
+      {/* 5 · Modular by design */}
       <section id="features" aria-labelledby="eco-title" className={`${dark} scroll-mt-24 pb-20 lg:pb-28`}>
         <Glow tone="teal" className="right-[-10%] top-1/4 h-[30rem] w-[30rem] opacity-40" />
         <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
           <Reveal className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-atmo-ivory/60">Your business isn't one-size-fits-all. Your software shouldn't be either.</p>
-            <h2 id="eco-title" className={`${h2} mt-4`}>Modular by design.</h2>
-            <p className="mt-4 font-hero text-2xl font-semibold text-atmo-ivory/90">One foundation. More possibilities.</p>
-            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Start with a website. Add commerce, customer management, appointments, invoicing and other business tools as your needs evolve. Everything is designed to work together, so growing your business doesn't have to mean rebuilding your technology.</p>
+            <h2 id="eco-title" className={h2}>Start with what you need. Add more as you grow.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Your website can evolve with your business. Begin with a simple site, then turn on selling, bookings, invoicing and other tools only when you need them, without rebuilding anything.</p>
           </Reveal>
-          <ul className="mt-10 grid gap-x-8 gap-y-3 text-sm text-atmo-ivory/80 sm:grid-cols-2 lg:grid-cols-4">
-            {MODULAR_BENEFITS.map((b) => <li key={b} className="border-l border-atmo-ivory/25 pl-3">{b}</li>)}
-          </ul>
+          <ol className="mt-10 grid gap-px overflow-hidden rounded-xl border border-atmo-ivory/12 bg-atmo-ivory/12 sm:grid-cols-2 lg:grid-cols-5">
+            {GROWTH_PATH.map((g, i) => (
+              <li key={g.t} className="flex flex-col bg-atmo-obsidian p-5">
+                <p className="text-xs text-atmo-ivory/50">{String(i + 1).padStart(2, "0")}</p>
+                <p className="mt-2 font-medium text-atmo-ivory">{g.t}</p>
+                <p className="mt-1 text-sm text-atmo-ivory/65">{g.d}</p>
+                <p className="mt-auto pt-4 text-[11px] uppercase tracking-wider text-atmo-ivory/70">
+                  {g.cost === "free" ? "Free" : g.module ? `${g.freeFirst ? "Free · " : ""}add-on ${price(g.module)}` : "Optional add-ons"}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-xs text-atmo-ivory/55">Free: included on every plan. Add-on: optional, billed monthly, cancel anytime. Coming soon: not available to turn on yet. Plus and Pro raise your page, product and storage limits.</p>
           <div className="mt-14"><MountWhenNear minHeight={560}><Suspense fallback={null}><ModuleEcosystem /></Suspense></MountWhenNear></div>
           <p className="mt-6 text-xs text-atmo-ivory/55">Business Email and Domains are separate services.</p>
+          <FreeCta at="modular" className="mt-10">
+            <Link to="/sites/pricing#tools" onClick={() => trackCtaClick("modular", "tool-prices")} className={sideLink("dark")}>See tool prices <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          </FreeCta>
           <CustomSolutions context="sites_home" variant="section" tone="dark" bare title="Modular by design. Custom when needed." items={SITES_CUSTOM_EXAMPLES} className="mt-16 pb-0 lg:pb-0" />
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {(["module_crm", "module_appointments", "module_commerce", "module_invoicing", "module_automation"] as const).map((k) => <CustomSolutions key={k} context={k} tone="dark" />)}
@@ -132,35 +191,7 @@ const Orders = () => {
         </div>
       </section>
 
-      {/* 3 · Site Studio */}
-      <section id="site-showcase" aria-labelledby="showcase-title" className={`${dark} scroll-mt-24 pb-20 lg:pb-28`}>
-        <Glow tone="midnight" className="left-[-10%] top-[-10%] h-[34rem] w-[34rem] opacity-60" />
-        <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
-          <Reveal className="max-w-2xl">
-            <h2 id="showcase-title" className={h2}>Make it yours.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Your website should reflect your ideas, your work and your business — not the limitations of a template. Try themes, colors, type and layout right here.</p>
-          </Reveal>
-          <div className="mt-10"><MountWhenNear minHeight={760}><Suspense fallback={null}><CustomizeShowcase /></Suspense></MountWhenNear></div>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button size="lg" asChild className="bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90"><Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("make-it-yours", "start-creating")}>Start creating</Link></Button>
-            <Link to="/sites/themes" onClick={() => trackSites("theme_explored", { from: "studio" })} className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-atmo-ivory/85 hover:text-atmo-ivory hover:underline">Explore website designs <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 4 · Design gallery */}
-      <section id="designs" aria-labelledby="designs-title" className={`${dark} scroll-mt-24 pb-20 lg:pb-28`}>
-        <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
-          <Reveal className="max-w-2xl">
-            <h2 id="designs-title" className={h2}>A starting point. Not a limitation.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Real sample websites, built with the same designs you edit. Every one can be personalized in Site Studio.</p>
-          </Reveal>
-          <div className="mt-12"><MountWhenNear minHeight={1100}><Suspense fallback={null}><SiteShowcase /></Suspense></MountWhenNear></div>
-          <Link to="/sites/themes" onClick={() => trackSites("theme_explored", { from: "gallery" })} className="mt-8 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-atmo-ivory hover:underline">See every theme <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-        </div>
-      </section>
-
-      {/* 5 · 0% */}
+      {/* 6 · 0% */}
       <section aria-labelledby="fees-title" className={`${dark} py-24 lg:py-32`}>
         <div className="section-container relative grid gap-10 border-t border-atmo-ivory/10 pt-20 lg:grid-cols-2 lg:items-end">
           <Reveal>
@@ -175,7 +206,7 @@ const Orders = () => {
         </div>
       </section>
 
-      {/* 6 · Business examples + comparison */}
+      {/* 7 · Business examples + comparison */}
       <section aria-labelledby="paths-title" className={`${dark} pb-24 lg:pb-32`}>
         <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
           <Reveal className="max-w-2xl">
@@ -197,11 +228,11 @@ const Orders = () => {
             </div>
           </div>
           <p className="mt-6 text-xs text-atmo-ivory/50">Some businesses will still use other software alongside Loumilab — and that's fine.</p>
-          <p className="mt-14 max-w-3xl font-hero text-2xl font-semibold leading-snug text-atmo-ivory lg:text-4xl">More than a website. Less than everything you don't need.</p>
+          <FreeCta at="compare" className="mt-12" />
         </div>
       </section>
 
-      {/* 7 · How it works */}
+      {/* 8 · How it works */}
       <section id="how-it-works" aria-labelledby="hiw-title" className="relative scroll-mt-24 bg-background">
         <div className="section-container relative pb-16 pt-28 lg:pb-20 lg:pt-36">
           <Reveal className="max-w-2xl">
@@ -217,42 +248,44 @@ const Orders = () => {
                 </li>
               ))}
             </ol>
+            <FreeCta at="how-it-works" tone="light" className="mt-10" />
           </div>
         </div>
       </section>
 
-      {/* 8 · Pricing */}
+      {/* 9 · Pricing */}
       <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-24 bg-background pb-20 lg:pb-28">
         <div className="section-container border-t border-border pt-16 lg:pt-20">
           <Reveal className="max-w-2xl">
-            <h2 id="pricing-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">Free to start. Built to grow.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">A website should be an opportunity, not another financial barrier. Your plan is the foundation; optional business tools let you shape the rest as you grow.</p>
+            <h2 id="pricing-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">Start free. Move up when you need more.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">Three plans, published prices. Try Plus or Pro free for seven days, or stay on Free for as long as you like.</p>
           </Reveal>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-3">
-            {HOME_PLANS.map((p) => (
-              <div key={p.id} className="flex flex-col bg-background p-7">
-                <p className="font-hero text-xl font-semibold">{p.name}</p>
-                <p className="mt-3"><span className="font-hero text-5xl font-bold tracking-tight">{p.price}</span><span className="ml-1 text-sm text-muted-foreground">/month</span></p>
-                <p className="mt-2 text-sm font-medium">0% Loumilab platform transaction fees</p>
-                <ul className="mt-6 space-y-2 text-sm">
-                  {HOME_PLAN_FEATURES[p.id].map((f) => (
-                    <li key={f.t} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                      <span className={f.soon ? "text-muted-foreground" : ""}>{f.t}{f.soon && <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide">Coming soon</span>}</span></li>
-                  ))}
-                </ul>
-                <Link to={ORDERS_CTA.href} onClick={() => trackSites("plan_selected", { plan: p.name.toLowerCase() })} className="mt-auto pt-8 text-sm font-semibold underline-offset-4 hover:underline">Start on {p.name} <ArrowRight className="inline h-4 w-4" aria-hidden /></Link>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 text-sm text-muted-foreground">{pricingHeading.footnote}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-6">
-            <Button size="lg" asChild className="rounded-full"><Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("pricing", ORDERS_CTA.variant)}>Create your free site <ArrowRight size={18} /></Link></Button>
-            <Link to="/sites/pricing" onClick={() => trackSites("pricing_viewed", { from: "homepage" })} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">Compare plans <ArrowRight size={15} /></Link>
+          <div className="mt-10"><MountWhenNear minHeight={620}><Suspense fallback={null}><HomePlans /></Suspense></MountWhenNear></div>
+          <p className="mt-6 text-sm text-muted-foreground">{pricingHeading.footnote} Optional business tools are billed separately, from {price("invoicing")}; several are free.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link to="/sites/pricing" onClick={() => trackSites("pricing_viewed", { from: "homepage" })} className={sideLink("light")}>Compare plans <ArrowRight size={15} aria-hidden /></Link>
+            <Link to="/sites/pricing#tools" onClick={() => trackCtaClick("pricing", "tool-prices")} className={sideLink("light")}>View pricing for business tools <ArrowRight size={15} aria-hidden /></Link>
           </div>
         </div>
       </section>
 
-      {/* 9 · Independence */}
+      {/* 10 · Questions */}
+      <section id="questions" aria-labelledby="faq-title" className="scroll-mt-24 bg-background pb-20 lg:pb-28">
+        <div className="section-container border-t border-border pt-16 lg:pt-20">
+          <h2 id="faq-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">Questions, answered.</h2>
+          <div className="mt-8 max-w-3xl divide-y divide-border border-y border-border">
+            {SITES_FAQ.map(([q, a]) => (
+              <details key={q} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium [&::-webkit-details-marker]:hidden">{q}<span aria-hidden className="text-xl leading-none text-muted-foreground transition-transform group-open:rotate-45">+</span></summary>
+                <p className="pb-5 pr-8 text-muted-foreground">{a}</p>
+              </details>
+            ))}
+          </div>
+          <FreeCta at="questions" tone="light" className="mt-10" />
+        </div>
+      </section>
+
+      {/* 11 · Independence */}
       <section aria-labelledby="ind-title" className="bg-background pb-24">
         <div className="section-container border-t border-border pt-16">
           <h2 id="ind-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">Built around your independence.</h2>
@@ -262,7 +295,7 @@ const Orders = () => {
         </div>
       </section>
 
-      {/* 10 · Closing */}
+      {/* 12 · Closing */}
       <section className={dark}>
         <Glow tone="midnight" className="left-1/2 top-1/3 h-[30rem] w-[30rem] -translate-x-1/2 opacity-50" />
         <div className="section-container relative px-6 pb-20 pt-32 text-center sm:px-12 lg:pb-28 lg:pt-40">
@@ -270,9 +303,9 @@ const Orders = () => {
           <Reveal delay={140}><p className="mx-auto mt-8 max-w-md text-lg text-inverse-muted">Create your website today. Connect more possibilities tomorrow.</p></Reveal>
           <Reveal delay={260} className="mt-10 flex flex-col items-center gap-3">
             <Button size="lg" asChild className="rounded-full bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90">
-              <Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("closing", ORDERS_CTA.variant)}>{ORDERS_CTA.label} <ArrowRight size={18} /></Link>
+              <Link data-primary-cta to={SITES_FREE_CTA.href} onClick={() => trackCtaClick("closing", SITES_FREE_CTA.variant)}>{SITES_FREE_CTA.label} <ArrowRight size={18} /></Link>
             </Button>
-            <p className="text-sm text-inverse-muted">Free to start. No platform transaction fees.</p>
+            <p className="text-xs text-inverse-muted">{SITES_REASSURANCE}</p>
             <p className="text-sm text-inverse-muted">Compare alternatives:{" "}
               {COMPETITORS.map((c, i) => (<span key={c.slug}>{i > 0 && " · "}<Link to={`/sites/compare/${c.slug}`} className="font-semibold text-inverse underline-offset-4 hover:underline">{c.name}</Link></span>))}
             </p>

@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Palette, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { trackSites } from "@/lib/tracking";
 import Layout from "@/components/Layout";
 import SEOHead from "@/components/SEOHead";
 import Eyebrow from "@/components/brand/Eyebrow";
@@ -108,7 +110,7 @@ const Dashboard = () => {
   const [orders, setOrders] = useState<MerchantOrder[]>([]);
   const [filter, setFilter] = useState<Filter>("All");
   const [accepting, setAccepting] = useState(true);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   /** Links from request emails open the inbox directly. */
   const [activeModule, setActiveModule] = useState<ModuleKey | "messages" | "inquiries">(
     searchParams.get("tab") === "inquiries" || searchParams.get("request") ? "inquiries" : "orders");
@@ -116,6 +118,21 @@ const Dashboard = () => {
   const [messageOrderId, setMessageOrderId] = useState<string | null>(null);
   /** Demo-only industry preview when the visitor has no merchant record. */
   const [previewIndustry, setPreviewIndustry] = useState(demoStorefront.industrySlug);
+
+  // Returning from plan checkout, or following an upgrade link: say what happened and open Plan & payments.
+  useEffect(() => {
+    const subscribed = searchParams.get("subscribed"), cancelled = searchParams.get("billing") === "cancelled", tab = searchParams.get("tab");
+    if (!subscribed && !cancelled && tab !== "payments") return;
+    setActiveModule("payments");
+    if (subscribed) {
+      trackSites("checkout_completed", { plan: subscribed === "business" ? "pro" : "plus" });
+      toast.success("Thank you. Your plan is being activated", { description: "It usually shows here within a minute. Your website and everything in it are unchanged." });
+    } else if (cancelled) {
+      trackSites("checkout_cancelled");
+      toast("Checkout cancelled. Nothing was charged", { description: "Your website is saved exactly as you left it. You can pick a plan again anytime." });
+    }
+    setSearchParams((prev) => { const n = new URLSearchParams(prev); ["subscribed", "billing", "tab"].forEach((k) => n.delete(k)); return n; }, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const { data: merchant } = useMyMerchant();
   const { data: industries } = useIndustries();

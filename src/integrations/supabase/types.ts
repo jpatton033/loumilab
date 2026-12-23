@@ -9104,6 +9104,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_sites_funnels: {
+        Args: { _device?: string; _from: string; _source?: string; _to: string }
+        Returns: Json
+      }
       appointments_book: {
         Args: {
           _email: string

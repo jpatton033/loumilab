@@ -7,9 +7,17 @@ import { trackSites } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 import dashboardShot from "@/assets/orders/screens/merchant-dashboard-4x3.jpg";
 import avaraShot from "@/assets/sites-previews/avara-site.webp.asset.json";
+import { MODULE_PRICES } from "../../../../supabase/functions/_shared/sitesPlans";
 
 type Avail = ReturnType<typeof useModuleCatalog>["data"];
 const statusOf = (t: EcoTool, avail: Avail) => t.service ? "Service" : t.module && avail?.[t.module] === "available" ? "Available" : "Coming soon";
+/** What an available tool costs, from the shared price list: free on every plan, or an optional monthly add-on. */
+const costOf = (t: EcoTool, avail: Avail) => {
+  const st = statusOf(t, avail);
+  if (st !== "Available") return st === "Service" ? "Separate service" : st;
+  const cents = MODULE_PRICES.find((m) => m.key === t.module)?.monthlyPriceCents ?? 0;
+  return cents > 0 ? `Add-on · ${t.module === "security" ? "from " : ""}$${cents / 100}/mo` : "Free";
+};
 const SCREENS: Partial<Record<string, { src: string; alt: string; fit: string }>> = {
   Commerce: { src: avaraShot.url, alt: "Avara, a sample fashion store made with Loumilab Sites", fit: "h-auto" },
   "Food & Ordering": { src: dashboardShot, alt: "The Loumilab Sites dashboard showing orders", fit: "aspect-[4/3] object-cover" },
@@ -34,7 +42,7 @@ export default function ModuleEcosystem() {
                 className={cn("flex min-h-12 flex-col items-start justify-center border-b border-atmo-ivory/15 py-2.5 pr-3 text-left text-sm transition-colors",
                   i === sel ? "text-atmo-ivory" : st === "Coming soon" ? "text-atmo-ivory/45 hover:text-atmo-ivory/75" : "text-atmo-ivory/75 hover:text-atmo-ivory")}>
                 <span className={cn("font-medium", i === sel && "underline underline-offset-4")}>{m.label}</span>
-                <span className="text-[10px] uppercase tracking-wider opacity-80">{st}</span>
+                <span className="text-[10px] uppercase tracking-wider opacity-80">{costOf(m, avail)}</span>
               </button>
             );
           })}
@@ -43,7 +51,7 @@ export default function ModuleEcosystem() {
       <div id="tool-panel" role="tabpanel" aria-live="polite" className="rounded-3xl border border-atmo-ivory/12 bg-atmo-charcoal/50 p-7 lg:p-9">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-hero text-3xl font-semibold text-atmo-ivory">{t.label}</h3>
-          <span className={cn("rounded-full border px-3 py-1 text-[11px] uppercase tracking-wider", status === "Available" ? "border-atmo-ivory text-atmo-ivory" : "border-atmo-ivory/30 text-atmo-ivory/65")}>{status}</span>
+          <span className={cn("rounded-full border px-3 py-1 text-[11px] uppercase tracking-wider", status === "Available" ? "border-atmo-ivory text-atmo-ivory" : "border-atmo-ivory/30 text-atmo-ivory/65")}>{costOf(t, avail)}</span>
         </div>
         <dl className="mt-6 grid gap-5 text-sm sm:grid-cols-2">
           <div><dt className="text-atmo-ivory/55">What it does</dt><dd className="mt-1 text-atmo-ivory/90">{t.does}</dd></div>
@@ -55,6 +63,7 @@ export default function ModuleEcosystem() {
           <img src={SCREENS[t.label].src} alt={SCREENS[t.label].alt} loading="lazy" decoding="async" className={`mt-7 w-full rounded-xl border border-atmo-ivory/12 ${SCREENS[t.label].fit}`} />
         )}
         {t.service && <Link to={t.service} className="mt-7 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-atmo-ivory hover:underline">About {t.label} <ArrowRight className="h-4 w-4" aria-hidden /></Link>}
+        {t.module === "crm" && status === "Available" && <p className="mt-6 text-xs text-atmo-ivory/60">A basic customer list is free on every plan. The CRM add-on adds pipelines and segments.</p>}
         {status === "Coming soon" && <p className="mt-7 text-xs text-atmo-ivory/55">In development. Not available to turn on or buy yet.</p>}
       </div>
     </div>

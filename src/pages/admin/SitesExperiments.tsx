@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import AdminShell from "@/components/admin/AdminShell";
+import SitesFunnels from "@/components/admin/SitesFunnels";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,7 +160,7 @@ export default function SitesExperiments() {
   const ask = (action: string, title: string, body: string, payload?: Record<string, unknown>) => setConfirm({ action, title, body, payload });
 
   return (
-    <AdminShell title="Sites · Experiments" description="Phone hero test on /sites: the cinematic video against the same hero as a still. Desktop is not part of the test. Nothing is applied without your approval.">
+    <AdminShell title="Sites · Experiments" description="Phone hero test on /sites: the cinematic video against the same hero as a still. Desktop is not part of the test. Nothing is applied without your approval. Conversion funnels for all Sites visitors are below.">
       <SEOHead title="Sites experiments — Admin" description="Admin" path="/admin/sites-experiments" noindex />
       {runs.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
       {runs.error && <p className="text-sm text-destructive">{(runs.error as Error).message}</p>}
@@ -308,6 +309,8 @@ export default function SitesExperiments() {
           </section>
         </div>
       )}
+
+      <div className="mt-10"><SitesFunnels /></div>
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
         <AlertDialogContent>

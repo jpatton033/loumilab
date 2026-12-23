@@ -30,7 +30,14 @@ export const ECOSYSTEM: EcoTool[] = [
   { label: "Domains", service: "/services/domains", does: "Help finding and connecting a domain name.", helps: "Give your business an address customers remember.", connects: ["Business Email"], example: "A florist connects their own .com to their website." },
 ];
 
-export const MODULAR_BENEFITS = ["Start with what you need.", "Add functionality when you're ready.", "Connect your business tools.", "Reduce unnecessary software subscriptions.", "Avoid managing disconnected systems.", "Expand without starting over.", "Keep control of your technology expenses."];
+/** How a site grows. `module` prices are read from the shared catalog where shown, so labels can't drift. */
+export const GROWTH_PATH: { t: string; d: string; cost: "free" | "addon"; module?: string; freeFirst?: boolean }[] = [
+  { t: "Start with a professional website", d: "Pages, a design you can change, and hosting.", cost: "free" },
+  { t: "Add inquiries and quote requests", d: "A request form and inbox on every plan. Formal quotes use Invoicing & Estimates.", cost: "addon", module: "invoicing", freeFirst: true },
+  { t: "Introduce products and online payments", d: "Sell on the Free plan. Payments go to your own Stripe account.", cost: "free" },
+  { t: "Expand into customer management", d: "A basic customer list is included. CRM adds pipelines and segments.", cost: "addon", module: "crm", freeFirst: true },
+  { t: "Add more as you need it", d: "Appointments, marketing, automation and more. Each is billed monthly and can be turned off.", cost: "addon" },
+];
 
 /** Example businesses. Each step names a tool label from ECOSYSTEM (or a plain website step). */
 export const BUSINESS_PATHS: { id: string; name: string; start: string; steps: string[]; flow: string }[] = [

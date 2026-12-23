@@ -60,7 +60,7 @@ const OrdersPricing = () => (
       </ul>
     </section>
 
-    <section className="section-container pb-12">
+    <section id="tools" className="section-container scroll-mt-24 pb-12">
       <h2 className="text-2xl font-semibold sm:text-3xl">Business tools.</h2>
       <p className="mt-3 max-w-2xl text-muted-foreground">Add only what you need. Each add-on is billed monthly and can be turned off anytime. Pro includes Advanced Commerce and Advanced Analytics.</p>
       <div className="mt-6 divide-y divide-border rounded-3xl border border-border bg-card">

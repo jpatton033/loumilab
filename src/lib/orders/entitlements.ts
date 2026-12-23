@@ -94,21 +94,21 @@ export const ENTITLEMENT_LABELS: Partial<Record<EntitlementKey, string>> = {
 
 /** Lowest paid tier that unlocks a capability, for upgrade copy. */
 export const ENTITLEMENT_TIER: Partial<Record<EntitlementKey, string>> = {
-  "orders.scheduling": "Business",
-  "orders.windows": "Business",
-  "quotes.enabled": "Business",
-  "deposits.enabled": "Business",
-  "invoicing.enabled": "Business",
-  "discounts.enabled": "Business",
-  "promo_codes.enabled": "Business",
-  "exports.enabled": "Business",
-  "customer_insights.enabled": "Business",
-  "orders.advanced_controls": "Premium",
-  "recurring.enabled": "Premium",
-  "custom_workflows.enabled": "Premium",
-  "branding.remove_loumilab": "Premium",
-  "priority_support.enabled": "Premium",
-  "messaging.enabled": "Starter",
+  "orders.scheduling": "Plus",
+  "orders.windows": "Plus",
+  "quotes.enabled": "Plus",
+  "deposits.enabled": "Plus",
+  "invoicing.enabled": "Plus",
+  "discounts.enabled": "Plus",
+  "promo_codes.enabled": "Plus",
+  "exports.enabled": "Plus",
+  "customer_insights.enabled": "Plus",
+  "orders.advanced_controls": "Pro",
+  "recurring.enabled": "Pro",
+  "custom_workflows.enabled": "Pro",
+  "branding.remove_loumilab": "Pro",
+  "priority_support.enabled": "Pro",
+  "messaging.enabled": "Plus",
 };
 
 

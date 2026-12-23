@@ -43,6 +43,7 @@ import { SITE_TYPES, findSiteType, orderGroupsForType, siteTypeForIndustry, type
 import { findTemplate } from "@/lib/orders/builder/templates";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { startTrial, subscribeToPlan } from "@/lib/orders/billing";
+import { billingFromParams, planSlugFromParams } from "@/lib/orders/planParam";
 
 const DRAFT_KEY = "loumilab-orders-onboarding-draft-v2";
 
@@ -71,6 +72,7 @@ interface OnboardingDraft {
   deliveryEnabled: boolean;
   deliveryFee: string;
   planSlug: string | null;
+  billing?: "month" | "year";
 }
 
 const DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -132,7 +134,9 @@ const GetStarted = () => {
   const [pickupEnabled, setPickupEnabled] = useState(saved?.pickupEnabled ?? true);
   const [deliveryEnabled, setDeliveryEnabled] = useState(saved?.deliveryEnabled ?? false);
   const [deliveryFee, setDeliveryFee] = useState(saved?.deliveryFee ?? "");
-  const [planSlug, setPlanSlug] = useState<string | null>(saved?.planSlug ?? null);
+  // A plan chosen on a pricing button or plan card wins over an earlier draft and is never asked for again.
+  const linkedPlan = useRef(typeof window === "undefined" ? null : planSlugFromParams(new URLSearchParams(window.location.search)));
+  const [planSlug, setPlanSlug] = useState<string | null>(linkedPlan.current ?? saved?.planSlug ?? null);
   /** True until the industry-default effect has run once, so a restored draft wins. */
   const keepRestoredModels = useRef(!!saved);
 
@@ -202,7 +206,7 @@ const GetStarted = () => {
     setIndustrySlug(prefill.industrySlug);
     if (prefill.businessName) setSiteType((findSiteType(prefill.siteType)?.id ?? siteTypeForIndustry(prefill.industrySlug, findIndustry(industries, prefill.industrySlug)?.group_label)));
     if (prefill.purchaseModels.length) setPurchaseModels(prefill.purchaseModels);
-    if (prefill.planSlug) setPlanSlug(prefill.planSlug);
+    if (prefill.planSlug && !linkedPlan.current) setPlanSlug(prefill.planSlug);
     if (prefill.businessName) setName(prefill.businessName);
     if (prefill.category) setCategory(prefill.category);
     if (prefill.location) setLocation(prefill.location);
@@ -224,7 +228,7 @@ const GetStarted = () => {
     "Store details & branding",
     `Add your ${terms.catalog.toLowerCase()}`,
     industry?.is_food ? "Fulfilment & hours" : "Availability",
-    "Save your store",
+    "Save your website",
     "Payments (optional)",
     "Choose your plan",
     "Preview & publish",
@@ -235,12 +239,8 @@ const GetStarted = () => {
   // links can point straight at one (?step=5).
   const [params] = useSearchParams();
   const stepParam = params.get("step");
-  const trialParam = params.get("trial");
-  const [billing, setBilling] = useState<"month" | "year">(params.get("billing") === "month" ? "month" : "year");
+  const [billing, setBilling] = useState<"month" | "year">(() => billingFromParams(params, saved?.billing));
   const [trialStarted, setTrialStarted] = useState(false);
-  useEffect(() => {
-    if (trialParam === "plus" || trialParam === "pro") setPlanSlug(trialParam === "pro" ? "business" : "starter");
-  }, [trialParam]);
   const jumped = useRef(false);
   const [resumed, setResumed] = useState(false);
   useEffect(() => {
@@ -367,6 +367,7 @@ const GetStarted = () => {
     deliveryEnabled,
     deliveryFee,
     planSlug,
+    billing,
   });
 
   // Answers survive a sign-in round trip and an accidental refresh.
@@ -449,7 +450,7 @@ const GetStarted = () => {
   return (
     <Layout>
       <SEOHead
-        title="Get Started with Loumilab Sites | Create Your Storefront"
+        title="Get Started with Loumilab Sites | Create Your Website"
         description="Set up your Loumilab Sites storefront in a few guided steps: create your account, add business details and what you offer, and publish. Connect payments whenever you're ready."
         path="/sites/get-started"
         jsonLd={GET_STARTED_JSONLD}
@@ -461,17 +462,17 @@ const GetStarted = () => {
             to="/sites"
             className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft size={15} /> Back to Orders
+            <ArrowLeft size={15} /> Back to Loumilab Sites
           </Link>
 
           <div className="mt-8 max-w-2xl">
-            <Eyebrow>Merchant onboarding</Eyebrow>
+            <Eyebrow>Create your website</Eyebrow>
             <h1 className="mt-5 font-hero text-4xl font-semibold leading-tight tracking-tight lg:text-6xl">
-              Let&apos;s build your storefront.
+              {name.trim() ? `Let's build ${name.trim()}.` : "Let's build your website."}
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-              No account needed to start — about 5 minutes. Build your store first, then save it with a free
-              account. It stays private until you publish.
+              No account or card needed to start. Build your website first and watch it take shape in the preview,
+              then save it with a free account. It stays private until you publish.
             </p>
             <PromoBanner surface={step === 0 ? "onboarding" : "builder"} className="mt-6" />
           </div>

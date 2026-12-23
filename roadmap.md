@@ -1,3 +1,10 @@
+# Sites conversion work (brief of 2026-12-23)
+- [ ] Landing page: sample designs first, clearer copy, "Create your free website" buttons, phone sticky button, plans, questions.
+- [ ] Creation path: keep chosen plan, billing and design through sign-up; Sites wording.
+- [ ] Dashboard: checkout return messages; upgrade prompts with real plan names and prices.
+- [ ] Admin: website-creation and paid-customer funnels on the Experiments page.
+- [ ] Not done, needs a decision or access: shorter setup (10 steps), page/product limit prompts in the editor, signed-in checkout test in Stripe test mode, plan wording mismatches (branding removal, staff seats).
+
 # Spaces remaining work
 - [x] Audit and incremental static lifecycle hardening; revocable previews, public configuration, documentation, routing and version comparison.
 - [x] Organization hierarchy, contributor approval/offboarding and workspace Library reuse exercised in temporary accounts.

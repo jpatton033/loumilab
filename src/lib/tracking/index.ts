@@ -199,6 +199,7 @@ export const onSitesSignal = (fn: (s: SitesSignal) => void) => { signalListeners
 const signal = (s: SitesSignal) => signalListeners.forEach((fn) => { try { fn(s); } catch { /* never break the page */ } });
 const SITES_EVENT_SIGNAL: Partial<Record<string, SitesSignal>> = {
   theme_explored: "designs_viewed",
+  design_previewed: "designs_viewed",
   pricing_viewed: "pricing_viewed",
   plan_selected: "plan_selected",
   premium_trial_started: "trial_started",
@@ -305,7 +306,15 @@ export type SitesEvent =
   | "billing_frequency_selected"
   | "monthly_subscription_started"
   | "annual_subscription_started"
-  | "monthly_to_annual_conversion";
+  | "monthly_to_annual_conversion"
+  | "design_previewed"
+  | "design_selected"
+  | "personalized_preview_viewed"
+  | "upgrade_prompt_viewed"
+  | "upgrade_requested"
+  | "checkout_completed"
+  | "checkout_cancelled"
+  | "builder_error";
 export const trackSites = (event: SitesEvent, params: Record<string, string | number> = {}) => {
   const mapped = SITES_EVENT_SIGNAL[event];
   if (mapped) signal(mapped);

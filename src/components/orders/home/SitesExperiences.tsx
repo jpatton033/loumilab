@@ -33,7 +33,7 @@ export default function SitesExperiences() {
             {exp.shows.map((s) => <li key={s} className="border-l border-atmo-ivory/25 pl-3">{s}</li>)}
           </ul>
           <Button size="lg" asChild className="mt-8 bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90">
-            <Link to={`/sites/get-started?type=${exp.type}`} onClick={() => trackCtaClick(`experience-${exp.type}`, "start-experience")}>Start with {exp.name}</Link>
+            <Link data-primary-cta to={`/sites/get-started?type=${exp.type}`} onClick={() => trackCtaClick(`experience-${exp.type}`, "start-experience")}>Start with {exp.name}</Link>
           </Button>
         </div>
       </div>
