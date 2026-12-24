@@ -47,7 +47,7 @@ const SiteSearch = ({ className = "", shortcut = true }: { className?: string; s
       { heading: "Suggested", items: suggested },
       ...byMenu,
       { heading: "Knowledge Center", items: articles.map((a) => ({ label: a.title, desc: a.summary ?? undefined, to: `/resources/${a.kc_sections?.slug ?? "guides"}/${a.slug}` })) },
-      { heading: "The Dot.", items: issues.map((i) => ({ label: `Issue ${String(i.issue_number).padStart(3, "0")} — ${i.title}`, desc: i.subtitle ?? undefined, to: `/the-dot/issue/${i.slug}` })) },
+      { heading: "The Dot. Newsletter", items: issues.map((i) => ({ label: `Issue ${String(i.issue_number).padStart(3, "0")} — ${i.title}`, desc: i.subtitle ?? undefined, to: `/the-dot/issue/${i.slug}` })) },
       { heading: "Pages", items: pages },
     ].filter((g) => g.items.length);
   }, [articles, issues]);
@@ -62,9 +62,9 @@ const SiteSearch = ({ className = "", shortcut = true }: { className?: string; s
         <kbd className="hidden rounded border border-border px-1.5 text-[0.6875rem] xl:inline">/</kbd>
       </button>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Search solutions, products, guides, The Dot.…" />
+        <CommandInput placeholder="Search solutions, products, guides, The Dot. Newsletter…" />
         <CommandList className="max-h-[60vh]">
-          <CommandEmpty>Nothing found. Try “email”, “orders” or “security”.</CommandEmpty>
+          <CommandEmpty>Nothing found. Try “email”, “newsletter” or “security”.</CommandEmpty>
           {groups.map((g) => (
             <CommandGroup key={g.heading} heading={g.heading}>
               {g.items.map((h) => (

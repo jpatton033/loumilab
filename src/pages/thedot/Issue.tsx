@@ -57,13 +57,13 @@ const IssuePage = () => {
   if (!issue) {
     return (
       <Layout>
-        <SEOHead title="Issue not found | The Dot." description="This issue is no longer available." path="/the-dot" noindex />
+        <SEOHead title="Issue not found | The Dot. Newsletter" description="This issue is no longer available." path="/the-dot" noindex />
         <section className="section-padding pt-16 text-center">
           <div className="section-container">
             <h1 className="text-3xl font-semibold">Issue not found</h1>
             <p className="mt-4 text-muted-foreground">It may have moved or been unpublished.</p>
             <Button asChild className="mt-8">
-              <Link to="/the-dot">Back to The Dot.</Link>
+              <Link to="/the-dot">Back to The Dot. Newsletter</Link>
             </Button>
           </div>
         </section>
@@ -73,11 +73,11 @@ const IssuePage = () => {
 
   const published = issue.status === "published";
   const title = published
-    ? `${issue.title} — The Dot. | Loumilab`
-    : `Draft preview — The Dot. | Loumilab`;
+    ? `${issue.title} — The Dot. Newsletter | Loumilab`
+    : `Draft preview — The Dot. Newsletter | Loumilab`;
   const description =
     issue.subtitle ||
-    (issue.story_title ? `${issue.story_title} — A brief from Loumilab on ideas, technology, and what's next.` : "A brief from Loumilab.");
+    (issue.story_title ? `${issue.story_title} — An issue of The Dot. Newsletter from Loumilab.` : "An issue of The Dot. Newsletter from Loumilab.");
   const storyParas = paragraphs(issue.story_body);
   const rich = issue.content_format === "html";
   // Split the main story: first two paragraphs stay open, the rest joins the gated area.
@@ -103,7 +103,7 @@ const IssuePage = () => {
         modifiedTime={issue.updated_at}
         breadcrumbs={[
           { name: "Home", path: "/" },
-          { name: "The Dot.", path: "/the-dot" },
+          { name: "The Dot. Newsletter", path: "/the-dot" },
           { name: `Issue ${pad(issue.issue_number)}`, path: `/the-dot/issue/${issue.slug}` },
         ]}
       />
@@ -115,7 +115,7 @@ const IssuePage = () => {
               to="/the-dot"
               className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-accent"
             >
-              <ArrowLeft size={15} /> The Dot.
+              <ArrowLeft size={15} /> The Dot. Newsletter
             </Link>
 
             {!published && (

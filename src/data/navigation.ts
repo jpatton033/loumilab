@@ -60,7 +60,7 @@ export const navMenus: NavMenu[] = [
         items: [
           { label: "Knowledge Center", to: "/resources", desc: "Practical guides on technology and growth." },
           { label: "Free Business Tools", to: "/sites/tools", desc: "Pricing calculators and more. No sign-up." },
-          { label: "The Dot.", to: "/the-dot", desc: "Our brief on ideas, technology and what's next." },
+          { label: "The Dot. Newsletter", to: "/the-dot", desc: "Ideas, technology and what's next — twice a month by email." },
         ],
       },
     ],

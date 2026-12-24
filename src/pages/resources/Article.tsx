@@ -300,8 +300,8 @@ const ResourceArticle = () => {
           <div className="mt-16">
             <TheDotSignup
               source={`article-${article.slug}`}
-              heading="Like what you just read? There's more in The Dot."
-              description="A concise brief from Loumilab — ideas, technology, and shifts worth watching. Twice a month. No noise."
+              heading="Like what you just read? There's more in The Dot. Newsletter."
+              description="The Dot. Newsletter is a concise brief from Loumilab — ideas, technology, and shifts worth watching. Twice a month. No noise."
             />
           </div>
           <EngagementPrompt />

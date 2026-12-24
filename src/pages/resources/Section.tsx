@@ -214,8 +214,8 @@ const ResourcesSection = () => {
           <div className="mt-16">
             <TheDotSignup
               source={`resources-${sectionSlug}`}
-              heading="Like what you're reading? There's more in The Dot."
-              description="A concise brief from Loumilab — ideas, technology, and shifts worth watching. Twice a month. No noise."
+              heading="Like what you're reading? There's more in The Dot. Newsletter."
+              description="The Dot. Newsletter is a concise brief from Loumilab — ideas, technology, and shifts worth watching. Twice a month. No noise."
             />
           </div>
         </div>

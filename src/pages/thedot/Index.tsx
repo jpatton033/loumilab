@@ -11,15 +11,15 @@ import TheDotSignup from "@/components/thedot/TheDotSignup";
 import { issueMonthLabel, useLatestIssue, usePublishedIssues } from "@/lib/thedot/queries";
 import { ArrowRight } from "lucide-react";
 
-const TITLE = "The Dot. | A Loumilab Brief";
+const TITLE = "The Dot. Newsletter | A Loumilab Brief";
 const DESCRIPTION =
-  "The Dot. is a brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses work, build, and grow. We focus on what matters, why it matters, and what's worth watching next.";
+  "The Dot. Newsletter is a brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses work, build, and grow. We focus on what matters, why it matters, and what's worth watching next.";
 
 const theDotJsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "The Dot.",
-  alternateName: "A Loumilab Brief",
+  name: "The Dot. Newsletter",
+  alternateName: "The Dot.",
   description: DESCRIPTION,
   url: "https://loumilab.com/the-dot",
   isPartOf: { "@type": "WebSite", name: "Loumilab", url: "https://loumilab.com" },
@@ -38,16 +38,16 @@ const TheDotIndex = () => {
         description={DESCRIPTION}
         path="/the-dot"
         jsonLd={theDotJsonLd}
-        breadcrumbs={[{ name: "Home", path: "/" }, { name: "The Dot.", path: "/the-dot" }]}
+        breadcrumbs={[{ name: "Home", path: "/" }, { name: "The Dot. Newsletter", path: "/the-dot" }]}
       />
 
       {/* Masthead */}
-      <PageHero image={heroDot} imageAlt="A single circle of skylight falling on a plaster floor in a dark room" eyebrow="A Loumilab Brief" title={<>The Dot<span aria-hidden="true" className="text-dot">.</span></>} lede="Ideas, technology, and what's next." links={[{ label: "Subscribe", to: "#dot-signup" }, { label: "Latest issue", to: "#dot-latest" }]} />
+      <PageHero image={heroDot} imageAlt="A single circle of skylight falling on a plaster floor in a dark room" eyebrow="A Loumilab Brief" title={<>The Dot<span aria-hidden="true" className="text-dot">.</span> Newsletter</>} lede="Ideas, technology, and what's next." links={[{ label: "Subscribe", to: "#dot-signup" }, { label: "Latest issue", to: "#dot-latest" }]} />
       <section id="dot-signup" className="scroll-mt-24 border-b border-border">
         <div className="section-container pt-16 pb-20 lg:pt-20 lg:pb-24">
           <Reveal className="mx-auto max-w-3xl text-center">
             <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground lg:text-lg">
-              The Dot. is a brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses
+              The Dot. Newsletter is a brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses
               work, build, and grow. We focus on what matters, why it matters, and what's worth watching next.
             </p>
           </Reveal>
@@ -56,7 +56,7 @@ const TheDotIndex = () => {
               source="the-dot"
               variant="panel"
               heading="Ideas worth staying curious about."
-              description="The Dot. explores the intersection of technology, business, culture, and the changing digital world. Subscribe to receive new perspectives directly in your inbox."
+              description="The Dot. Newsletter explores the intersection of technology, business, culture, and the changing digital world. Subscribe to receive new perspectives directly in your inbox."
             />
           </Reveal>
         </div>

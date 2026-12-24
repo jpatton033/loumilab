@@ -216,7 +216,7 @@ const ResourcesIndex = () => {
             <TheDotSignup
               source="resources-hub"
               heading="Stay connected to what's next."
-              description="A concise brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses work, build, and grow. Twice a month. No noise."
+              description="The Dot. Newsletter is a concise brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses work, build, and grow. Twice a month. No noise."
             />
           </Reveal>
           {latestIssue && (

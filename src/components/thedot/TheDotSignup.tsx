@@ -12,13 +12,13 @@ const emailOk = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) && v.
 
 export const DotMasthead = ({ className }: { className?: string }) => (
   <p
-    aria-label="The Dot. A Loumilab Brief"
+    aria-label="The Dot. Newsletter"
     className={cn(
       "font-display text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground",
       className,
     )}
   >
-    The Dot<span aria-hidden="true" className="text-dot">.</span> — A Loumilab Brief
+    The Dot<span aria-hidden="true" className="text-dot">.</span> Newsletter
   </p>
 );
 
@@ -35,7 +35,7 @@ const TheDotSignup = ({
   source,
   variant = "panel",
   heading = "Stay connected to what's next.",
-  description = "A concise brief from Loumilab — ideas, technology, and shifts worth watching. Twice a month. No noise.",
+  description = "The Dot. Newsletter is a concise brief from Loumilab — ideas, technology, and shifts worth watching. Twice a month. No noise.",
   className,
   onSubscribed,
 }: TheDotSignupProps) => {
@@ -111,12 +111,12 @@ const TheDotSignup = ({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
               maxLength={255}
-              aria-label="Email address for The Dot."
+              aria-label="Email address for The Dot. Newsletter"
               className="flex-1"
               required
             />
             <Button type="submit" disabled={state === "submitting"} className="dot-action shrink-0">
-              {state === "submitting" ? "Joining…" : "Join The Dot."}
+              {state === "submitting" ? "Joining…" : "Join The Dot. Newsletter"}
               <ArrowRight size={16} />
             </Button>
           </form>
@@ -125,12 +125,12 @@ const TheDotSignup = ({
       ) : (
         <>
           <h2 className="mt-3 font-display text-lg font-semibold lg:text-xl">
-            {already ? "You're already on The Dot." : "You're on The Dot."}
+            {already ? "You're already on The Dot. Newsletter." : "You're on The Dot. Newsletter."}
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground lg:text-base">
             {already
-              ? "Look for the next brief when it lands."
-              : "Look for the next brief in your inbox. In the meantime, everything we publish lives on the web."}
+              ? "Look for the next issue when it lands."
+              : "Look for the next issue in your inbox. In the meantime, everything we publish lives on the web."}
           </p>
           {prefsToken && (<>
           <p className="mt-6 font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">

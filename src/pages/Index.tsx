@@ -135,7 +135,7 @@ const Index = () => {
 
   const reading = [
     ...articles.map((a) => ({ key: `a-${a.id}`, to: `/resources/${a.kc_sections?.slug ?? "articles"}/${a.slug}`, kind: "Knowledge Center", title: a.title, body: a.summary, img: a.hero_image_url })),
-    ...issues.map((i) => ({ key: `d-${i.id}`, to: `/the-dot/issue/${i.slug}`, kind: `The Dot. · Issue ${String(i.issue_number).padStart(3, "0")}`, title: i.title, body: i.subtitle, img: i.cover_image_url })),
+    ...issues.map((i) => ({ key: `d-${i.id}`, to: `/the-dot/issue/${i.slug}`, kind: `The Dot. Newsletter · Issue ${String(i.issue_number).padStart(3, "0")}`, title: i.title, body: i.subtitle, img: i.cover_image_url })),
   ];
 
   return (
@@ -305,10 +305,10 @@ const Index = () => {
           <div className="section-container">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div><h2 id="reading-title" className="font-hero text-4xl font-semibold tracking-tight text-inverse lg:text-6xl">Technology deserves a closer look.</h2>
-              <p className="mt-4 max-w-2xl text-inverse-muted"><strong className="text-inverse">The Dot.</strong> — perspectives on technology, business and culture. <strong className="text-inverse">Knowledge Center</strong> — practical explanations that help you make better technology decisions.</p></div>
+              <p className="mt-4 max-w-2xl text-inverse-muted"><strong className="text-inverse">The Dot. Newsletter</strong> — perspectives on technology, business and culture. <strong className="text-inverse">Knowledge Center</strong> — practical explanations that help you make better technology decisions.</p></div>
               <div className="flex gap-6 text-sm font-semibold">
                 <Link to="/resources" className="text-inverse/75 underline-offset-4 hover:text-inverse hover:underline">Knowledge Center</Link>
-                <Link to="/the-dot" className="text-inverse/75 underline-offset-4 hover:text-inverse hover:underline">The Dot.</Link>
+                <Link to="/the-dot" className="text-inverse/75 underline-offset-4 hover:text-inverse hover:underline">The Dot. Newsletter</Link>
               </div>
             </div>
             <CineScene variant="rise" className="mt-12 grid gap-4 lg:grid-cols-12">

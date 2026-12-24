@@ -21,20 +21,20 @@ const TheDotUnsubscribe = () => {
 
   return (
     <Layout>
-      <SEOHead title="Unsubscribe | The Dot." description="Manage your The Dot. subscription." path="/the-dot/unsubscribe" noindex />
+      <SEOHead title="Unsubscribe | The Dot. Newsletter" description="Manage your The Dot. Newsletter subscription." path="/the-dot/unsubscribe" noindex />
       <section className="container mx-auto max-w-xl px-6 py-32 text-center">
         <h1 className="font-hero text-4xl font-bold text-foreground">
           {state === "working" ? "One moment…" : state === "done" ? "You're unsubscribed." : "Link not recognised."}
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
           {state === "done"
-            ? "You won't receive new issues of The Dot. by email. The archive is always open."
+            ? "You won't receive new issues of The Dot. Newsletter by email. The archive is always open."
             : state === "error"
               ? "This unsubscribe link is invalid or already used. Contact hello@loumilab.com if you keep receiving emails."
               : ""}
         </p>
         <Link to="/the-dot" className="mt-8 inline-block text-accent hover:underline">
-          Back to The Dot.
+          Back to The Dot. Newsletter
         </Link>
       </section>
     </Layout>

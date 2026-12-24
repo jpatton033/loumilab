@@ -44,7 +44,7 @@ export default function DotSoftGate({ gated, slug, children }: { gated: boolean;
       await subscribeToTheDot(clean, `the-dot-gate-${slug}`);
       markSubscribed();
       trackDot("dot_subscription_completed", { issue: slug, location: "gate" });
-      toast({ title: "You're on The Dot.", description: "Enjoy the rest of the issue." });
+      toast({ title: "You're on The Dot. Newsletter.", description: "Enjoy the rest of the issue." });
       reveal();
     } catch (error) {
       toast({
@@ -76,10 +76,10 @@ export default function DotSoftGate({ gated, slug, children }: { gated: boolean;
           A little curiosity goes a long way.
         </h2>
         <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
-          You've explored The Dot. Now stay connected to the ideas shaping business, technology, and what's next.
+          You've explored The Dot. Newsletter. Now stay connected to the ideas shaping business, technology, and what's next.
         </p>
         <p className="mt-4 font-display font-semibold text-foreground">
-          Join The Dot<span className="text-dot">.</span> — It's free.
+          Join The Dot<span className="text-dot">.</span> Newsletter — It's free.
         </p>
         <form onSubmit={submit} className="mt-5 flex max-w-lg flex-col gap-3 sm:flex-row">
           <Input
@@ -91,7 +91,7 @@ export default function DotSoftGate({ gated, slug, children }: { gated: boolean;
             }}
             placeholder="you@company.com"
             maxLength={255}
-            aria-label="Email address for The Dot."
+            aria-label="Email address for The Dot. Newsletter"
             className="h-12 flex-1"
             required
           />
