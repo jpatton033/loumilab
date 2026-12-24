@@ -125,7 +125,8 @@ Deno.serve(async (req) => {
         }));
       }
       sends.push(sendManagedEmail({
-        to: d.email, replyTo: merchant.contact_email || undefined, displayName: merchant.business_name, label: "sites-inquiry-customer",
+        // No reply address here: the form's email is unverified, so the owner's private address stays out of this message.
+        to: d.email, displayName: merchant.business_name, label: "sites-inquiry-customer",
         subject: `${merchant.business_name} received your request`, idempotencyKey: `inquiry-customer-${job.id}`,
         html: shell(merchant.business_name, "We received your request",
           `<p style="margin:0 0 14px;font-size:14px;line-height:1.6">${esc(merchant.business_name)} has your request and will get back to you. This message only confirms it was received. Nothing is booked, priced or ordered until the business confirms it with you.</p><table role="presentation" cellpadding="0" cellspacing="0">${details}</table>${button(`${SITE}/orders/request/${job.public_token}`, "View your request")}`,

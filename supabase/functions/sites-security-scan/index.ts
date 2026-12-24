@@ -3,6 +3,7 @@ import { z } from "npm:zod@3";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { scoreChecks, type Check } from "../_shared/securityChecks.ts";
 import { pinnedRequest, type PinnedResponse } from "./pinned.ts";
+import { withinDomain } from "./domain.ts";
 
 /** Cybersecurity add-on: public DNS, TLS and header checks for a domain the merchant has proven they control. Read-only, nothing is changed. */
 const Body = z.object({ domain: z.string().min(3).max(253).regex(/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i) });
@@ -49,9 +50,11 @@ async function publicAddresses(host: string): Promise<string[] | null> {
 }
 const publicHost = async (host: string) => !!(await publicAddresses(host));
 /** Request that re-checks every redirect hop, standard ports only, and connects to the exact address that passed the check
- *  (never a second DNS lookup), so the destination can't be switched to a private address after validation. */
+ *  (never a second DNS lookup), so the destination can't be switched to a private address after validation.
+ *  Redirects are followed only while they stay on the verified domain; a redirect that leaves it is returned as is. */
 async function safeFetch(start: string, timeout: number, follow: boolean): Promise<PinnedResponse> {
   let url = new URL(start);
+  const domain = url.hostname;
   for (let hop = 0; hop < 4; hop++) {
     if (!["http:", "https:"].includes(url.protocol) || url.port || url.username) throw new Error("blocked");
     const ips = await publicAddresses(url.hostname);
@@ -59,7 +62,9 @@ async function safeFetch(start: string, timeout: number, follow: boolean): Promi
     const r = await pinnedRequest(url, ips.find((i) => !i.includes(":")) ?? ips[0], timeout);
     const loc = r.headers.get("location");
     if (!follow || r.status < 300 || r.status >= 400 || !loc) return r;
-    url = new URL(loc, url);
+    const next = new URL(loc, url);
+    if (!withinDomain(next.hostname, domain)) return r;
+    url = next;
   }
   throw new Error("too many redirects");
 }

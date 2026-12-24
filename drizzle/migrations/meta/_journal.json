@@ -568,6 +568,20 @@
       "when": 1798041274155,
       "tag": "0080_admin_sites_funnels",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798073132379,
+      "tag": "0081_security_pin_checks_and_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798073359580,
+      "tag": "0082_security_caller_check_null_safe",
+      "breakpoints": true
     }
   ]
 }

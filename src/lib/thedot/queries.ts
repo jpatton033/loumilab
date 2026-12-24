@@ -121,6 +121,8 @@ export const useAdminIssues = () =>
 export interface SubscribeResult {
   created?: boolean;
   already?: boolean;
+  /** One-time code given only to a brand-new subscriber; needed to save topics. */
+  prefs_token?: string | null;
 }
 
 export const subscribeToTheDot = async (email: string, source: string): Promise<SubscribeResult> => {
@@ -131,8 +133,8 @@ export const subscribeToTheDot = async (email: string, source: string): Promise<
   return result;
 };
 
-export const saveDotInterests = async (email: string, interests: string[]) => {
-  const { data, error } = await supabase.rpc("newsletter_set_interests", { _email: email, _interests: interests });
+export const saveDotInterests = async (email: string, interests: string[], token: string) => {
+  const { data, error } = await supabase.rpc("newsletter_set_interests", { _email: email, _interests: interests, _token: token });
   if (error) throw error;
   return Boolean(data);
 };

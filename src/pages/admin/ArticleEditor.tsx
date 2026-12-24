@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadKcMedia, useAdminSections, useTags } from "@/lib/kc/queries";
+import { uploadKcMedia, useAdminSections, useTags, removeKcFiles } from "@/lib/kc/queries";
 import { estimateReadMinutes, slugify, type KcArticleWithRelations, type KcStatus } from "@/lib/kc/types";
 import { ArrowLeft, ExternalLink, Monitor, PanelRightClose, PanelRightOpen, Smartphone, Trash2, Upload } from "lucide-react";
 
@@ -239,10 +239,16 @@ const ArticleEditor = () => {
   };
 
   const removeAttachment = async (attachmentId: string) => {
+    const fileUrl = article?.kc_attachments?.find((f) => f.id === attachmentId)?.file_url;
     const { error } = await supabase.from("kc_attachments").delete().eq("id", attachmentId);
     if (error) {
       toast({ title: "Delete failed", description: error.message, variant: "destructive" });
       return;
+    }
+    try {
+      await removeKcFiles([fileUrl]);
+    } catch (e) {
+      toast({ title: "The file itself was not removed", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     }
     qc.invalidateQueries({ queryKey: ["kc", "admin", "article", id] });
   };

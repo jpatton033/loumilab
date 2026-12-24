@@ -43,6 +43,7 @@ const TheDotSignup = ({
   const [state, setState] = useState<"idle" | "submitting" | "done">("idle");
   const [already, setAlready] = useState(false);
   const [subscriberEmail, setSubscriberEmail] = useState("");
+  const [prefsToken, setPrefsToken] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const { toast } = useToast();
 
@@ -62,6 +63,7 @@ const TheDotSignup = ({
       onSubscribed?.();
       setAlready(Boolean(result.already));
       setSubscriberEmail(clean);
+      setPrefsToken(result.prefs_token ?? "");
       setState("done");
       setEmail("");
     } catch (error) {
@@ -78,7 +80,7 @@ const TheDotSignup = ({
     const next = selected.includes(topic) ? selected.filter((t) => t !== topic) : [...selected, topic];
     setSelected(next);
     try {
-      await saveDotInterests(subscriberEmail, next);
+      await saveDotInterests(subscriberEmail, next, prefsToken);
     } catch {
       /* preferences are best-effort */
     }
@@ -130,6 +132,7 @@ const TheDotSignup = ({
               ? "Look for the next brief when it lands."
               : "Look for the next brief in your inbox. In the meantime, everything we publish lives on the web."}
           </p>
+          {prefsToken && (<>
           <p className="mt-6 font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             What should we focus on? (optional)
           </p>
@@ -152,6 +155,7 @@ const TheDotSignup = ({
               );
             })}
           </div>
+          </>)}
         </>
       )}
     </div>

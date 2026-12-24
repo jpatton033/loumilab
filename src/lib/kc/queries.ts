@@ -172,3 +172,25 @@ export const uploadKcMedia = async (file: File, folder = "media") => {
   if (signError) throw signError;
   return data.signedUrl;
 };
+
+/** Storage path of a file we host for the Knowledge Center, or null for any other address. */
+export const kcMediaPath = (url: string | null | undefined): string | null => {
+  const m = /\/storage\/v1\/object\/(?:sign|public)\/kc-media\/([^?#]+)/.exec(url ?? "");
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch { return null; }
+};
+
+/** Deletes downloadable files from storage so links handed out earlier stop working.
+ *  A file another article still offers is kept. Call it after the records are gone. */
+export const removeKcFiles = async (urls: (string | null | undefined)[]) => {
+  const paths = [...new Set(urls.map(kcMediaPath).filter((p): p is string => !!p))];
+  const unused: string[] = [];
+  for (const path of paths) {
+    const { count, error } = await supabase.from("kc_attachments").select("id", { count: "exact", head: true }).like("file_url", `%/kc-media/${path}?%`);
+    if (error) throw error;
+    if (!count) unused.push(path);
+  }
+  if (!unused.length) return;
+  const { error } = await supabase.storage.from("kc-media").remove(unused);
+  if (error) throw error;
+};

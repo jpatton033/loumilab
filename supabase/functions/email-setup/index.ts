@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { admin } from "../_shared/auth.ts";
+import { appOrigin } from "../_shared/appOrigins.ts";
 import { stripe, stripeConfigured } from "../_shared/stripe.ts";
 import { priceEmailSetup, PACKAGE_LABELS } from "../_shared/emailSetupPricing.ts";
 import { MANAGEMENT_PLANS, PURCHASE_AUTH_ACKS } from "../_shared/emailSetupPurchasing.ts";
@@ -49,14 +50,8 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("add_info"), token: z.string().regex(/^[a-f0-9]{64}$/), message: t(3000).min(2) }),
 ]);
 
-const ORIGINS = ["https://loumilab.com", "https://www.loumilab.com", "https://loumilab.lovable.app", "http://localhost:8080"];
-const safeOrigin = (o?: string) => {
-  if (!o) return SITE;
-  try {
-    const u = new URL(o).origin;
-    return ORIGINS.includes(u) || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(u) ? u : SITE;
-  } catch { return SITE; }
-};
+/** Payment returns only go to this app's own addresses; anything else falls back to the main site. */
+const safeOrigin = (o?: string) => (o ? appOrigin(o) : null) ?? SITE;
 
 const findByToken = async (token: string) => {
   const { data } = await admin.from("email_setup_requests").select("*").eq("access_token_hash", await sha256Hex(token)).maybeSingle();

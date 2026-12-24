@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useAdminArticles, useAdminSections, useTags } from "@/lib/kc/queries";
+import { removeKcFiles, useAdminArticles, useAdminSections, useTags } from "@/lib/kc/queries";
 import { slugify, type KcStatus } from "@/lib/kc/types";
 import { Eye, EyeOff, Plus, Trash2, Pencil } from "lucide-react";
 
@@ -83,13 +83,24 @@ const AdminKnowledgeCenter = () => {
 
   const deleteArticle = async (id: string) => {
     if (!window.confirm("Delete this article permanently?")) return;
+    // Note the article's downloads first: deleting the article removes their records.
+    const { data: files, error: filesError } = await supabase.from("kc_attachments").select("file_url").eq("article_id", id);
+    if (filesError) {
+      toast({ title: "Delete failed", description: filesError.message, variant: "destructive" });
+      return;
+    }
     const { error } = await supabase.from("kc_articles").delete().eq("id", id);
     if (error) {
       toast({ title: "Delete failed", description: error.message, variant: "destructive" });
       return;
     }
     invalidate();
-    toast({ title: "Article deleted" });
+    try {
+      await removeKcFiles((files ?? []).map((f) => f.file_url));
+      toast({ title: "Article deleted" });
+    } catch (e) {
+      toast({ title: "Article deleted, but its files were not removed", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+    }
   };
 
   const addSection = async () => {

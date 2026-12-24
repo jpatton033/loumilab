@@ -4326,6 +4326,8 @@ export type Database = {
           email: string
           id: string
           interests: string[]
+          prefs_token_expires_at: string | null
+          prefs_token_hash: string | null
           source: string | null
           status: string
           unsubscribe_token: string
@@ -4338,6 +4340,8 @@ export type Database = {
           email: string
           id?: string
           interests?: string[]
+          prefs_token_expires_at?: string | null
+          prefs_token_hash?: string | null
           source?: string | null
           status?: string
           unsubscribe_token?: string
@@ -4349,6 +4353,8 @@ export type Database = {
           email?: string
           id?: string
           interests?: string[]
+          prefs_token_expires_at?: string | null
+          prefs_token_hash?: string | null
           source?: string | null
           status?: string
           unsubscribe_token?: string
@@ -9136,6 +9142,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      caller_may_check_user: { Args: { _uid: string }; Returns: boolean }
       check_and_increment_rate_limit: {
         Args: { _key: string; _max_count: number; _window_seconds: number }
         Returns: boolean
@@ -9407,10 +9414,12 @@ export type Database = {
           reason: string
         }[]
       }
-      newsletter_set_interests: {
-        Args: { _email: string; _interests: string[] }
-        Returns: boolean
-      }
+      newsletter_set_interests:
+        | { Args: { _email: string; _interests: string[] }; Returns: boolean }
+        | {
+            Args: { _email: string; _interests: string[]; _token: string }
+            Returns: boolean
+          }
       newsletter_subscribe: {
         Args: { _email: string; _source: string }
         Returns: Json
@@ -9578,6 +9587,10 @@ export type Database = {
         Args: { _merchant: string; _module: string }
         Returns: boolean
       }
+      sites_module_entitled_raw: {
+        Args: { _merchant: string; _module: string }
+        Returns: boolean
+      }
       sites_module_is_paid: { Args: { _module: string }; Returns: boolean }
       sites_my_module_history: {
         Args: { _merchant: string }
@@ -9633,8 +9646,16 @@ export type Database = {
         Args: { _app: string; _uid: string }
         Returns: boolean
       }
+      spaces_can_manage_app_raw: {
+        Args: { _app: string; _uid: string }
+        Returns: boolean
+      }
       spaces_can_verify: { Args: { _uid: string }; Returns: boolean }
       spaces_can_view_app: {
+        Args: { _app: string; _uid: string }
+        Returns: boolean
+      }
+      spaces_can_view_app_raw: {
         Args: { _app: string; _uid: string }
         Returns: boolean
       }
@@ -9708,6 +9729,10 @@ export type Database = {
         Returns: undefined
       }
       spaces_role_rank: { Args: { _uid: string; _ws: string }; Returns: number }
+      spaces_role_rank_raw: {
+        Args: { _uid: string; _ws: string }
+        Returns: number
+      }
       spaces_set_verifier: {
         Args: { _allow: boolean; _user_email: string }
         Returns: undefined
