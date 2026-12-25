@@ -2,6 +2,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildBrandedEmail, sanitizeEmailHtml } from "../_shared/admin-mail-frame.ts";
 import { htmlToText, sendManagedEmail } from "../_shared/managed-email.ts";
+import { SIGNED_URL_TTL, isMailAttachmentPath } from "./attachments.ts";
 
 /**
  * Sends a Loumilab-branded admin email.
@@ -9,14 +10,14 @@ import { htmlToText, sendManagedEmail } from "../_shared/managed-email.ts";
  * Staff-only: the caller's JWT is verified and their staff role re-checked in
  * the database. Recipients, body size and attachment total are capped here, so
  * the browser can never widen them. One `admin_email_messages` row is written
- * per recipient with its own delivery status.
+ * per recipient with its own delivery status. Those sent records are written
+ * with the backend key: staff sessions may only save drafts.
  */
 
 const MAX_RECIPIENTS = 500;
 const MAX_BODY_CHARS = 200_000;
 const MAX_ATTACHMENT_TOTAL = 25 * 1024 * 1024;
 const MAX_SUBJECT = 300;
-const SIGNED_URL_TTL = 60 * 60 * 24 * 30;
 const PACE_MS = 120;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -116,10 +117,12 @@ Deno.serve(async (req) => {
   for (const a of rawAttachments) {
     const path = String((a as any)?.storage_path ?? "");
     if (!path) continue;
-    const { data: signed } = await supabase.storage.from("admin-email").createSignedUrl(path, SIGNED_URL_TTL);
+    if (!isMailAttachmentPath(path)) return json({ error: "One of the attachments could not be found." }, 400);
+    const { data: signed, error: signError } = await supabase.storage.from("admin-email").createSignedUrl(path, SIGNED_URL_TTL);
+    if (signError || !signed?.signedUrl) return json({ error: "One of the attachments could not be found." }, 400);
     attachments.push({
-      name: String((a as any).file_name ?? "file"),
-      url: signed?.signedUrl ?? "",
+      name: String((a as any).file_name ?? "file").slice(0, 200),
+      url: signed.signedUrl,
       size: Number((a as any).size_bytes ?? 0),
       storage_path: path,
       content_type: ((a as any).content_type as string | null) ?? null,
@@ -151,6 +154,11 @@ Deno.serve(async (req) => {
       }
     });
   }
+
+  // Sent records are written by the backend only; staff sessions can save drafts.
+  const records = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false },
+  });
 
   const threadId = crypto.randomUUID();
   const results: { email: string; ok: boolean; error?: string }[] = [];
@@ -184,7 +192,7 @@ Deno.serve(async (req) => {
       error: result.ok ? undefined : result.suppressed ? "Recipient has unsubscribed or bounced before" : result.error,
     });
 
-    const { data: row, error: insertError } = await supabase
+    const { data: row, error: insertError } = await records
       .from("admin_email_messages")
       .insert({
         direction: "outbound",
@@ -208,7 +216,7 @@ Deno.serve(async (req) => {
     if (insertError) console.error("Could not record message", insertError.message);
 
     if (row?.id && attachments.length) {
-      const { error: attachError } = await supabase.from("admin_email_attachments").insert(
+      const { error: attachError } = await records.from("admin_email_attachments").insert(
         attachments.map((a) => ({
           message_id: row.id,
           file_name: a.name,

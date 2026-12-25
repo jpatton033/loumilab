@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const MAIL_BUCKET = "admin-email";
 export const MAX_ATTACHMENT_TOTAL = 25 * 1024 * 1024;
-const SIGNED_URL_TTL = 60 * 60 * 24 * 30; // 30 days
+const SIGNED_URL_TTL = 60 * 60 * 24; // composer preview link, 1 day
 
 export type MailStatus = "draft" | "queued" | "sent" | "failed" | "bounced" | "suppressed" | "complained";
 

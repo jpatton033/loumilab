@@ -31,7 +31,7 @@ export const buildBrandedEmail = ({ bodyHtml, signatureHtml, attachments }: Fram
                )}</p>`,
            )
            .join("")}
-         <p style="margin:8px 0 0;font-size:12px;color:${MUTED}">Secure download links, valid for 30 days.</p>
+         <p style="margin:8px 0 0;font-size:12px;color:${MUTED}">Secure download links, valid for 7 days.</p>
        </div>`
     : "";
 
