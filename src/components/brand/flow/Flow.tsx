@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Scene, useSceneProgress, LightsDown } from "@/components/brand/story/Scene";
 
-type Cta = { label: string; to: string; onClick?: () => void };
+type Cta = { label: ReactNode; to: string; onClick?: () => void; /** Extra classes for the button, e.g. full width on phones. */ className?: string };
 
 /** Squarespace-style hero: big headline, one sentence, one main button, optional quiet link and wide image. */
 export const FlowHero = ({
@@ -107,7 +107,7 @@ export const PageHero = ({
       <h1 className="mx-auto max-w-5xl font-hero text-5xl font-semibold leading-[1.02] tracking-tight text-inverse sm:text-6xl lg:text-8xl">{title}</h1>
       {lede && <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-inverse/85 sm:text-xl">{lede}</p>}
       {cta && (
-        <Button size="lg" asChild className="mt-10 bg-background text-foreground hover:bg-background/90">
+        <Button size="lg" asChild className={`mt-10 bg-background text-foreground hover:bg-background/90 ${cta.className ?? ""}`}>
           <Link to={cta.to} onClick={cta.onClick}>{cta.label}</Link>
         </Button>
       )}

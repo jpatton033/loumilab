@@ -461,7 +461,7 @@ const GetStarted = () => {
         jsonLd={GET_STARTED_JSONLD}
       />
 
-      <section className="section-padding pt-14 lg:pt-20">
+      <section className="section-padding pt-6 sm:pt-14 lg:pt-20">
         <div className="section-container">
           <Link
             to="/sites"
@@ -470,20 +470,39 @@ const GetStarted = () => {
             <ArrowLeft size={15} /> Back to Loumilab Sites
           </Link>
 
-          <div className="mt-8 max-w-2xl">
+          <div className="mt-5 max-w-2xl sm:mt-8">
             <Eyebrow>Create your website</Eyebrow>
-            <h1 className="mt-5 font-hero text-4xl font-semibold leading-tight tracking-tight lg:text-6xl">
+            <h1 className="mt-3 font-hero text-3xl font-semibold leading-tight tracking-tight sm:mt-5 sm:text-4xl lg:text-6xl">
               {name.trim() ? `Let's build ${name.trim()}.` : "Let's build your website."}
             </h1>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-              No account or card needed to start. Build your website first and watch it take shape in the preview,
-              then save it with a free account. It stays private until you publish.
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
+              No account or card needed to start.{" "}
+              <span className="hidden sm:inline">Build your website first and watch it take shape in the preview,
+              then save it with a free account. </span>It stays private until you publish.
             </p>
             <PromoBanner surface={step === 0 ? "onboarding" : "builder"} className="mt-6" />
           </div>
 
           {/* Progress */}
-          <nav aria-label="Store setup progress" className="mt-12 grid grid-cols-5 gap-2 sm:flex sm:flex-wrap">
+          {/* Phones: one slim row of steps, so the first choice is on screen straight away */}
+          <nav aria-label="Store setup progress" className="mt-5 flex gap-1 sm:hidden">
+            {stepTitles.map((title, i) => (
+              <button
+                key={title}
+                type="button"
+                data-testid="setup-step-segment"
+                aria-label={`Step ${i + 1} of ${stepTitles.length}: ${title}`}
+                aria-current={i === step ? "step" : undefined}
+                disabled={i > step}
+                onClick={() => i <= step && setStep(i)}
+                className="flex h-9 min-w-0 flex-1 items-center"
+              >
+                <span aria-hidden="true" className={`h-1.5 w-full rounded-full ${i === step ? "bg-foreground" : i < step ? "bg-accent" : "bg-border"}`} />
+              </button>
+            ))}
+          </nav>
+
+          <nav aria-label="Store setup progress" className="mt-12 hidden gap-2 sm:flex sm:flex-wrap">
             {stepTitles.map((title, i) => (
               <Button
                 key={title}
@@ -493,7 +512,7 @@ const GetStarted = () => {
                 aria-current={i === step ? "step" : undefined}
                 disabled={i > step}
                 onClick={() => i <= step && setStep(i)}
-                className={`h-11 min-w-0 rounded-full px-0 text-xs font-semibold disabled:opacity-100 sm:h-auto sm:px-4 sm:py-2 ${
+                className={`h-auto min-w-0 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-100 ${
                   i === step
                     ? "border-transparent bg-foreground text-background"
                     : i < step
@@ -501,8 +520,7 @@ const GetStarted = () => {
                       : "border-border text-muted-foreground"
                 }`}
               >
-                <span aria-hidden="true" className="sm:hidden">{i + 1}</span>
-                <span aria-hidden="true" className="hidden sm:inline">
+                <span aria-hidden="true">
                   {i < step ? <Check size={12} className="mr-1 inline" /> : `${i + 1}. `}
                   {title}
                 </span>
@@ -510,17 +528,19 @@ const GetStarted = () => {
             ))}
           </nav>
 
-          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="mt-3 grid grid-cols-1 gap-10 sm:mt-10 lg:grid-cols-[1.15fr_0.85fr]">
             {/* Form */}
             <div
               ref={stepCardRef}
               className="min-w-0 break-words rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-7 lg:p-9"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-xl font-semibold">
+                <h2 className="font-display text-xl font-semibold max-sm:min-w-0 max-sm:flex-1">
                   Step {step + 1} of {stepTitles.length} — {stepTitles[step]}
                 </h2>
                 {setup?.merchantId && <StoreStatusBadge status={setup.status} />}
+                {/* Phones: the preview opens from here, clear of the Back and Continue buttons */}
+                <Button type="button" variant="outline" size="sm" onClick={() => setPreviewOpen(true)} className="min-h-11 rounded-full sm:hidden"><Eye size={16} /> Preview</Button>
               </div>
 
               {resumed && (
@@ -1149,7 +1169,7 @@ const GetStarted = () => {
             </div>
 
             {/* Small screens: open the live preview without scrolling past the form */}
-            <Button type="button" onClick={() => setPreviewOpen(true)} className="fixed bottom-5 right-5 z-40 rounded-full shadow-lg lg:hidden"><Eye size={16} /> Preview</Button>
+            <Button type="button" onClick={() => setPreviewOpen(true)} className="fixed bottom-5 right-5 z-40 hidden rounded-full shadow-lg sm:inline-flex lg:hidden"><Eye size={16} /> Preview</Button>
             <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
               <DialogContent className="max-h-[92vh] max-w-[430px] overflow-y-auto p-3 pt-10">
                 <DialogTitle className="sr-only">Live preview of your storefront</DialogTitle>

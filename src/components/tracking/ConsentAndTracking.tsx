@@ -98,17 +98,17 @@ const ConsentAndTracking = () => {
 
   if (!visible) return null;
   return (
-    <div role="dialog" aria-label="Cookie choices" aria-describedby="cookie-notice-text" className="fixed inset-x-2 bottom-2 z-[60] mx-auto max-w-xl rounded-2xl border border-border bg-background p-3 shadow-lg sm:inset-x-3 sm:bottom-3 sm:rounded-3xl sm:p-5">
-      <p id="cookie-notice-text" className="text-xs leading-snug text-foreground sm:text-sm sm:leading-normal">
+    <div role="dialog" aria-label="Cookie choices" aria-describedby="cookie-notice-text" className="fixed inset-x-2 bottom-2 z-[60] mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-border bg-background p-2.5 shadow-lg sm:inset-x-3 sm:bottom-3 sm:block sm:rounded-3xl sm:p-5">
+      <p id="cookie-notice-text" className="min-w-0 flex-1 text-[11px] leading-snug text-foreground sm:text-sm sm:leading-normal">
         We'd like to use <span className="hidden sm:inline">advertising </span>cookies from Meta and Google to measure <span className="sm:hidden">our ads</span><span className="hidden sm:inline">which ads bring visitors and sign-ups</span>, and to compare versions of our pages.
         No names or emails are shared.<span className="hidden sm:inline"> You can change this anytime from “Cookie settings” in the footer.</span>{" "}
         <Link to="/orders/privacy" className="underline">Privacy policy</Link>
       </p>
-      <div className="mt-2.5 flex gap-2 sm:mt-4">
-        <Button size="sm" variant="outline" className="min-h-11 flex-1 sm:min-h-9" onClick={() => { writeConsent("denied"); setShow(false); }}>
+      <div className="flex shrink-0 gap-1.5 sm:mt-4 sm:gap-2">
+        <Button size="sm" variant="outline" className="min-h-11 px-3 sm:min-h-9 sm:flex-1" onClick={() => { writeConsent("denied"); setShow(false); }}>
           Reject
         </Button>
-        <Button size="sm" className="min-h-11 flex-1 sm:min-h-9" onClick={() => { writeConsent("granted"); setShow(false); }}>
+        <Button size="sm" className="min-h-11 px-3 sm:min-h-9 sm:flex-1" onClick={() => { writeConsent("granted"); setShow(false); }}>
           Accept
         </Button>
       </div>
