@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "run_id": "01a2c2e4-0989-7e7e-854a-1097fe11a8e1",
+  "refreshed_at": "2026-12-29T17:43:07.273318637Z",
+  "nudged_at": "2026-12-29T17:31:49.207Z",
+  "title": "Next steps toward paid orders on storefronts",
+  "period": "December 22 to December 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 550
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "sites-hero-orders-message",
+      "lane": "drop-off",
+      "title": "Show phone visitors from Instagram how they'd take orders",
+      "status": "open",
+      "why": "Of 384 visits to the Sites page, mostly Instagram on phones, 13 tapped anything and 1 opened the sign-up page.",
+      "problem": "Almost every Instagram visitor leaves the Sites page within seconds",
+      "cause": "The likely cause is that the top of the page says \"Free to start. Built to grow.\" and never shows taking orders or getting paid, so sellers don't see it's for them.",
+      "kind": "change",
+      "source": "user-behavior",
+      "target": {
+        "metric": "Orders paid on Loumilab Orders storefronts each week",
+        "window_days": 14
+      },
+      "cta": "Rework the Sites page top",
+      "change": "Lead the Sites page top with a sample order and payment, so sellers see their result and tap start.",
+      "message": "Rework the top of the Sites page so phone visitors from Instagram see straight away that they can take paid orders from their own customers, with one clear button to start. Of 384 visits there last week, 13 tapped anything and 1 reached sign-up. Step sites-hero-orders-message in .lovable/north-star/next-steps.json.",
+      "journey_step": "Sites page, from Instagram on phones",
+      "context": "Engaged time on /sites: median 1.5 s, 249 of 358 page views under 3 s. Phone speed is fine there (LCP p75 1.4 s), so this is the message, not loading. The hero is src/components/orders/hero/CinematicOrdersHero.tsx with copy in src/pages/Orders.tsx and a running phone hero test in src/lib/experiments/sitesHero.ts: keep that test's measurement intact or end it cleanly. Respect the project's design memory (no intro animation, solid surfaces)."
+    },
+    {
+      "id": "keep-design-through-signup",
+      "lane": "polish",
+      "title": "Keep a seller's chosen design through sign-up",
+      "status": "open",
+      "problem": "Sellers who pick a design may see a different one after signing up",
+      "cause": "After tapping Start With This Design and creating an account, the chosen design can be swapped for a generic one, so the seller starts over or gives up.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Keep the chosen design",
+      "change": "Carry the design picked before sign-up into Site Studio, so sellers continue where they left off.",
+      "message": "Make sure the design a seller picks with Start With This Design is the one they see in Site Studio after signing up, without replacing a draft they already have. Step keep-design-through-signup in .lovable/north-star/next-steps.json.",
+      "context": "Fragile code Lovable's reviews recorded. Finding DXDDAM4YDWJ6JM35, files: src/lib/orders/builder/presets.ts, src/lib/orders/builder/queries.ts, src/pages/orders/WebsiteBuilder.tsx. Fix: put both pending storage keys (orders.designDraft and loumilab.orders.pendingTemplate) and their read, write and clear operations behind one handoff helper that preserves setup and Site Studio's distinct read timing. Size: small."
+    },
+    {
+      "id": "food-seller-workshop-akron-food-works",
+      "lane": "reach",
+      "title": "Offer a free order-taking workshop at Akron Food Works",
+      "status": "open",
+      "problem": "Few local food sellers who need online orders hear about the app",
+      "cause": "Almost all visits come from Instagram and leave at once, while home bakers at the local shared kitchen look for ways to move orders off direct messages.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Plan the workshop",
+      "change": "Sign up through the kitchen's volunteer form to teach paid orders, then help attendees open stores.",
+      "message": "Help me offer a free workshop at Akron Food Works on moving orders off direct messages and taking paid orders online, and prepare what I'd say and hand out. It's an open action in my marketing plan. Step food-seller-workshop-akron-food-works in .lovable/north-star/next-steps.json.",
+      "context": "Marketing plan of 2026-11-14, action 3 still to do: Akron Food Works runs monthly info sessions for food entrepreneurs and has a volunteer form for industry professionals. Research found food sellers' pain is orders in direct messages and payments with no notes. Use the marketing skill."
+    }
+  ]
+}
