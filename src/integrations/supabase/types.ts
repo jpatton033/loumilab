@@ -3555,6 +3555,60 @@ export type Database = {
           },
         ]
       }
+      merchant_media_assets: {
+        Row: {
+          alt_text: string
+          bytes: number
+          created_at: string
+          folder: string
+          height: number
+          id: string
+          merchant_id: string
+          mime_type: string
+          name: string
+          path: string
+          preview_path: string | null
+          width: number
+        }
+        ComputedFields: never
+        Insert: {
+          alt_text?: string
+          bytes?: number
+          created_at?: string
+          folder?: string
+          height?: number
+          id?: string
+          merchant_id: string
+          mime_type: string
+          name: string
+          path: string
+          preview_path?: string | null
+          width?: number
+        }
+        Update: {
+          alt_text?: string
+          bytes?: number
+          created_at?: string
+          folder?: string
+          height?: number
+          id?: string
+          merchant_id?: string
+          mime_type?: string
+          name?: string
+          path?: string
+          preview_path?: string | null
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_media_assets_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       merchant_module_subscriptions: {
         Row: {
           cancel_at_period_end: boolean
@@ -9583,6 +9637,14 @@ export type Database = {
         Args: { _days: number; _reason: string; _trial: string }
         Returns: undefined
       }
+      sites_media_contains: {
+        Args: { _path: string; _value: string }
+        Returns: boolean
+      }
+      sites_media_public: { Args: { _path: string }; Returns: boolean }
+      sites_media_references: { Args: { _path: string }; Returns: string[] }
+      sites_media_unreferenced: { Args: { _path: string }; Returns: boolean }
+      sites_media_usage: { Args: { _merchant: string }; Returns: number }
       sites_module_entitled: {
         Args: { _merchant: string; _module: string }
         Returns: boolean
@@ -9605,6 +9667,10 @@ export type Database = {
       sites_purge_old_inquiries: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      sites_safe_personalization_image: {
+        Args: { _url: string }
+        Returns: boolean
       }
       sites_set_module: {
         Args: { _enabled: boolean; _merchant: string; _module: string }
@@ -9845,6 +9911,7 @@ export type Database = {
         Args: { _profile_id: string; _reason?: string }
         Returns: undefined
       }
+      validate_sites_personalization: { Args: { _d: Json }; Returns: undefined }
       validate_storefront_design:
         | { Args: { _d: Json }; Returns: undefined }
         | { Args: { _d: Json; _sells: boolean }; Returns: undefined }

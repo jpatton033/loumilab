@@ -1,3 +1,10 @@
+# Sites visual editor — Phase 1
+- [ ] Backward-compatible draft branding and image framing, with client/server validation.
+- [ ] Private reusable media library, validated uploads and reference-protected deletion.
+- [ ] Direct element editing and Brand & Appearance on all devices.
+- [ ] Serialized draft saving, manual Save and published appearance rendering.
+- [ ] Focused tests, temporary-account browser checks and public regression checks.
+
 # Sites conversion work (brief of 2026-12-23)
 - [x] Landing page: sample designs first, clearer copy, "Create your free website" buttons, phone sticky button, plans, questions.
 - [x] Creation path: plan, billing and design kept through sign-up; no step jump on save; Sites wording; preview without sample wording.

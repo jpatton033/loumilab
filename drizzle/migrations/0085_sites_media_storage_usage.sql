@@ -1,0 +1,3 @@
+CREATE FUNCTION public.sites_media_usage(_merchant uuid) RETURNS bigint LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT coalesce(sum(coalesce((metadata->>'size')::bigint,0)),0)::bigint FROM storage.objects WHERE bucket_id='merchant-media' AND split_part(name,'/',1)=_merchant::text $$;
+REVOKE ALL ON FUNCTION public.sites_media_usage(uuid) FROM public,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sites_media_usage(uuid) TO service_role;
