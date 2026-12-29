@@ -34,20 +34,21 @@ export default function HomePlans() {
           const paid = p.monthlyPriceCents > 0;
           const to = paid ? `/sites/get-started?trial=${slug}&billing=${billing}` : "/sites/get-started?plan=free";
           return (
-            <div key={slug} className="flex flex-col bg-background p-6 sm:p-7">
+            <div key={slug} className="flex flex-col bg-background p-6 max-md:p-5 sm:p-7">
               <p className="font-hero text-xl font-semibold">{p.name}</p>
               <p className="mt-1 text-sm text-muted-foreground">{need}</p>
-              <p className="mt-4"><span className="font-hero text-5xl font-bold tracking-tight">{usd(paid && yearly ? p.annualPriceCents / 12 : p.monthlyPriceCents)}</span><span className="ml-1 text-sm text-muted-foreground">/month</span></p>
+              <p className="mt-4 max-md:mt-3"><span className="font-hero text-5xl font-bold tracking-tight max-md:text-4xl">{usd(paid && yearly ? p.annualPriceCents / 12 : p.monthlyPriceCents)}</span><span className="ml-1 text-sm text-muted-foreground">/month</span></p>
               <p className="mt-1 min-h-5 text-sm text-muted-foreground">
                 {!paid ? "Free for as long as you like." : yearly ? `${usd(p.annualPriceCents)} billed once a year. Saves ${usd(p.monthlyPriceCents * 12 - p.annualPriceCents)}.` : `Or ${usd(p.annualPriceCents / 12)}/month billed yearly.`}
               </p>
-              <Button asChild size="lg" variant={slug === "plus" ? "default" : "outline"} className="mt-5 w-full rounded-full">
+              <Button asChild size="lg" variant={slug === "plus" ? "default" : "outline"} className="mt-5 w-full rounded-full max-md:mt-4">
                 <Link data-primary-cta to={to} onClick={() => trackSites("plan_selected", { plan: slug, billing, from: "homepage" })}>{paid ? `Try ${p.name} free` : "Start for free"}</Link>
               </Button>
               <p className="mt-2 text-xs text-muted-foreground">{paid ? `Free for 7 days, no card. After that you return to Free unless you subscribe.` : "No credit card required."}</p>
-              <ul className="mt-6 space-y-2 border-t border-border pt-5 text-sm">
-                {HOME_PLAN_FEATURES[features].map((f) => (
-                  <li key={f.t} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <ul className="mt-6 space-y-2 border-t border-border pt-5 text-sm max-md:mt-4 max-md:pt-4">
+                {/* Phones show the first three points; Compare plans has the rest */}
+                {HOME_PLAN_FEATURES[features].map((f, i) => (
+                  <li key={f.t} className={cn("flex items-start gap-2", i >= 3 && "max-md:hidden")}><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                     <span className={f.soon ? "text-muted-foreground" : ""}>{f.t}{f.soon && <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide">Coming soon</span>}</span></li>
                 ))}
               </ul>

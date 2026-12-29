@@ -112,7 +112,7 @@ const Orders = () => {
       <nav aria-label="Loumilab Sites" className="border-b border-atmo-ivory/10 bg-atmo-obsidian text-atmo-ivory">
         <div className="section-container flex items-center gap-1 overflow-x-auto py-2 text-sm [scrollbar-width:none]">
           {SITES_NAV.map(([l, h]) => h.startsWith("#")
-            ? <a key={l} href={h} className="inline-flex min-h-11 shrink-0 items-center px-3 text-atmo-ivory/75 hover:text-atmo-ivory">{l}</a>
+            ? <a key={l} href={h} className={`min-h-11 shrink-0 items-center px-3 text-atmo-ivory/75 hover:text-atmo-ivory ${h === "#create" ? "hidden md:inline-flex" : "inline-flex"}`}>{l}</a>
             : <Link key={l} to={h} className="inline-flex min-h-11 shrink-0 items-center px-3 text-atmo-ivory/75 hover:text-atmo-ivory">{l}</Link>)}
           <span className="ml-auto flex shrink-0 items-center gap-1">
             <Link to="/orders/sign-in" className="inline-flex min-h-11 items-center px-3 text-atmo-ivory/75 hover:text-atmo-ivory">Sign in</Link>
@@ -136,7 +136,7 @@ const Orders = () => {
       </section>
 
       {/* 3 · Four experiences */}
-      <section id="create" aria-labelledby="exp-title" className={`${dark} scroll-mt-24 pb-20 lg:pb-28`}>
+      <section id="create" aria-labelledby="exp-title" className={`${dark} scroll-mt-24 pb-20 max-md:hidden lg:pb-28`}>
         <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
           <Reveal className="max-w-2xl">
             <h2 id="exp-title" className={h2}>Different businesses. Different websites.</h2>
@@ -147,7 +147,7 @@ const Orders = () => {
       </section>
 
       {/* 4 · Site Studio */}
-      <section id="site-showcase" aria-labelledby="showcase-title" className={`${dark} scroll-mt-24 pb-20 lg:pb-28`}>
+      <section id="site-showcase" aria-labelledby="showcase-title" className={`${dark} scroll-mt-24 pb-20 max-md:hidden lg:pb-28`}>
         <Glow tone="midnight" className="left-[-10%] top-[-10%] h-[34rem] w-[34rem] opacity-60" />
         <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
           <Reveal className="max-w-2xl">
@@ -159,47 +159,48 @@ const Orders = () => {
       </section>
 
       {/* 5 · Modular by design */}
-      <section id="features" aria-labelledby="eco-title" className={`${dark} scroll-mt-24 pb-20 lg:pb-28`}>
+      <section id="features" aria-labelledby="eco-title" className={`${dark} scroll-mt-24 pb-20 max-md:pb-12 lg:pb-28`}>
         <Glow tone="teal" className="right-[-10%] top-1/4 h-[30rem] w-[30rem] opacity-40" />
-        <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
+        <div className="section-container relative border-t border-atmo-ivory/10 pt-20 max-md:pt-12 lg:pt-28">
           <Reveal className="max-w-3xl">
             <h2 id="eco-title" className={h2}>Start with what you need. Add more as you grow.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Your website can evolve with your business. Begin with a simple site, then turn on selling, bookings, invoicing and other tools only when you need them, without rebuilding anything.</p>
+            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75"><span className="max-md:hidden">Your website can evolve with your business. </span>Begin with a simple site, then turn on selling, bookings, invoicing and other tools only when you need them<span className="max-md:hidden">, without rebuilding anything</span>.</p>
           </Reveal>
-          <ol className="mt-10 grid gap-px overflow-hidden rounded-xl border border-atmo-ivory/12 bg-atmo-ivory/12 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="mt-10 grid gap-px max-md:mt-7 overflow-hidden rounded-xl border border-atmo-ivory/12 bg-atmo-ivory/12 sm:grid-cols-2 lg:grid-cols-5">
             {GROWTH_PATH.map((g, i) => (
-              <li key={g.t} className="flex flex-col bg-atmo-obsidian p-5">
+              <li key={g.t} className="flex flex-col bg-atmo-obsidian p-5 max-md:px-4 max-md:py-3">
                 <p className="text-xs text-atmo-ivory/50">{String(i + 1).padStart(2, "0")}</p>
-                <p className="mt-2 font-medium text-atmo-ivory">{g.t}</p>
+                <p className="mt-2 font-medium text-atmo-ivory max-md:mt-0.5">{g.t}</p>
                 <p className="mt-1 text-sm text-atmo-ivory/65">{g.d}</p>
-                <p className="mt-auto pt-4 text-[11px] uppercase tracking-wider text-atmo-ivory/70">
+                <p className="mt-auto pt-4 text-[11px] uppercase tracking-wider text-atmo-ivory/70 max-md:pt-1.5">
                   {g.cost === "free" ? "Free" : g.module ? `${g.freeFirst ? "Free · " : ""}add-on ${price(g.module)}` : "Optional add-ons"}
                 </p>
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-xs text-atmo-ivory/55">Free: included on every plan. Add-on: optional, billed monthly, cancel anytime. Coming soon: not available to turn on yet. Plus and Pro raise your page, product and storage limits.</p>
-          <div className="mt-14"><MountWhenNear minHeight={560}><Suspense fallback={null}><ModuleEcosystem /></Suspense></MountWhenNear></div>
-          <p className="mt-6 text-xs text-atmo-ivory/55">Business Email and Domains are separate services.</p>
-          <FreeCta at="modular" className="mt-10">
+          <p className="mt-4 text-xs text-atmo-ivory/55 max-md:hidden">Free: included on every plan. Add-on: optional, billed monthly, cancel anytime. Coming soon: not available to turn on yet. Plus and Pro raise your page, product and storage limits.</p>
+          <div className="mt-14 max-md:hidden"><MountWhenNear minHeight={560}><Suspense fallback={null}><ModuleEcosystem /></Suspense></MountWhenNear></div>
+          <p className="mt-6 text-xs text-atmo-ivory/55 max-md:hidden">Business Email and Domains are separate services.</p>
+          <Link to="/sites/pricing#tools" onClick={() => trackCtaClick("modular", "tool-prices")} className={`${sideLink("dark")} mt-3 md:hidden`}>See all tools and prices <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <FreeCta at="modular" className="mt-10 max-md:hidden">
             <Link to="/sites/pricing#tools" onClick={() => trackCtaClick("modular", "tool-prices")} className={sideLink("dark")}>See tool prices <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </FreeCta>
-          <CustomSolutions context="sites_home" variant="section" tone="dark" bare title="Modular by design. Custom when needed." items={SITES_CUSTOM_EXAMPLES} className="mt-16 pb-0 lg:pb-0" />
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <CustomSolutions context="sites_home" variant="section" tone="dark" bare title="Modular by design. Custom when needed." items={SITES_CUSTOM_EXAMPLES} className="mt-16 pb-0 max-md:hidden lg:pb-0" />
+          <div className="mt-8 grid gap-4 max-md:hidden sm:grid-cols-2 lg:grid-cols-5">
             {(["module_crm", "module_appointments", "module_commerce", "module_invoicing", "module_automation"] as const).map((k) => <CustomSolutions key={k} context={k} tone="dark" />)}
           </div>
         </div>
       </section>
 
       {/* 6 · 0% */}
-      <section aria-labelledby="fees-title" className={`${dark} py-24 lg:py-32`}>
-        <div className="section-container relative grid gap-10 border-t border-atmo-ivory/10 pt-20 lg:grid-cols-2 lg:items-end">
+      <section aria-labelledby="fees-title" className={`${dark} py-24 max-md:pb-14 max-md:pt-0 lg:py-32`}>
+        <div className="section-container relative grid gap-10 border-t border-atmo-ivory/10 pt-20 max-md:gap-5 max-md:pt-12 lg:grid-cols-2 lg:items-end">
           <Reveal>
             <h2 id="fees-title" className={h2}>Your sales. Your business.</h2>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-atmo-ivory/75">Sell your products, accept orders and grow your business without giving Loumilab a percentage of every sale. You set your products and prices, and you can start selling on the free plan.</p>
           </Reveal>
           <Reveal delay={120}>
-            <p className="font-hero text-[clamp(6rem,20vw,13rem)] font-bold leading-none tracking-[-0.05em] text-atmo-ivory">0%</p>
+            <p className="font-hero text-[clamp(6rem,20vw,13rem)] max-md:text-[4.5rem] font-bold leading-none tracking-[-0.05em] text-atmo-ivory">0%</p>
             <p className="mt-2 font-hero text-2xl font-semibold text-atmo-ivory">Loumilab platform transaction fees.</p>
             <p className="mt-4 text-sm text-atmo-ivory/60">Standard Stripe card processing fees still apply on each payment.</p>
           </Reveal>
@@ -207,7 +208,7 @@ const Orders = () => {
       </section>
 
       {/* 7 · Business examples + comparison */}
-      <section aria-labelledby="paths-title" className={`${dark} pb-24 lg:pb-32`}>
+      <section aria-labelledby="paths-title" className={`${dark} pb-24 max-md:hidden lg:pb-32`}>
         <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
           <Reveal className="max-w-2xl">
             <h2 id="paths-title" className={h2}>Different businesses. Different needs. One foundation.</h2>
@@ -234,13 +235,13 @@ const Orders = () => {
 
       {/* 8 · How it works */}
       <section id="how-it-works" aria-labelledby="hiw-title" className="relative scroll-mt-24 bg-background">
-        <div className="section-container relative pb-16 pt-28 lg:pb-20 lg:pt-36">
+        <div className="section-container relative pb-16 pt-28 max-md:pb-12 max-md:pt-14 lg:pb-20 lg:pt-36">
           <Reveal className="max-w-2xl">
             <h2 id="hiw-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">How Loumilab Sites works.</h2>
             <p className="mt-4 text-muted-foreground">Design first. You only create an account when you're ready to publish.</p>
           </Reveal>
-          <div className="mt-12 max-w-2xl">
-            <ol className="grid gap-6 border-t border-border pt-8">
+          <div className="mt-12 max-w-2xl max-md:mt-7">
+            <ol className="grid gap-6 border-t border-border pt-8 max-md:gap-4 max-md:pt-6">
               {HOW_STEPS.map((s, i) => (
                 <li key={s.t} className="grid grid-cols-[2.5rem_1fr] gap-2">
                   <p className="font-hero text-sm font-semibold text-muted-foreground">0{i + 1}</p>
@@ -248,14 +249,14 @@ const Orders = () => {
                 </li>
               ))}
             </ol>
-            <FreeCta at="how-it-works" tone="light" className="mt-10" />
+            <FreeCta at="how-it-works" tone="light" className="mt-10 max-md:hidden" />
           </div>
         </div>
       </section>
 
       {/* 9 · Pricing */}
-      <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-24 bg-background pb-20 lg:pb-28">
-        <div className="section-container border-t border-border pt-16 lg:pt-20">
+      <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-24 bg-background pb-20 max-md:pb-12 lg:pb-28">
+        <div className="section-container border-t border-border pt-16 max-md:pt-12 lg:pt-20">
           <Reveal className="max-w-2xl">
             <h2 id="pricing-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">Start free. Move up when you need more.</h2>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">Three plans, published prices. Try Plus or Pro free for seven days, or stay on Free for as long as you like.</p>
@@ -270,8 +271,8 @@ const Orders = () => {
       </section>
 
       {/* 10 · Questions */}
-      <section id="questions" aria-labelledby="faq-title" className="scroll-mt-24 bg-background pb-20 lg:pb-28">
-        <div className="section-container border-t border-border pt-16 lg:pt-20">
+      <section id="questions" aria-labelledby="faq-title" className="scroll-mt-24 bg-background pb-20 max-md:pb-14 lg:pb-28">
+        <div className="section-container border-t border-border pt-16 max-md:pt-12 lg:pt-20">
           <h2 id="faq-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">Questions, answered.</h2>
           <div className="mt-8 max-w-3xl divide-y divide-border border-y border-border">
             {SITES_FAQ.map(([q, a]) => (
@@ -286,7 +287,7 @@ const Orders = () => {
       </section>
 
       {/* 11 · Independence */}
-      <section aria-labelledby="ind-title" className="bg-background pb-24">
+      <section aria-labelledby="ind-title" className="bg-background pb-24 max-md:hidden">
         <div className="section-container border-t border-border pt-16">
           <h2 id="ind-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">Built around your independence.</h2>
           <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -298,7 +299,7 @@ const Orders = () => {
       {/* 12 · Closing */}
       <section className={dark}>
         <Glow tone="midnight" className="left-1/2 top-1/3 h-[30rem] w-[30rem] -translate-x-1/2 opacity-50" />
-        <div className="section-container relative px-6 pb-20 pt-32 text-center sm:px-12 lg:pb-28 lg:pt-40">
+        <div className="section-container relative px-6 pb-20 pt-32 text-center max-md:pb-16 max-md:pt-20 sm:px-12 lg:pb-28 lg:pt-40">
           <Reveal><h2 className="font-hero text-[clamp(2.25rem,7vw,5rem)] font-semibold leading-[1] tracking-[-0.03em] text-atmo-ivory">Start with what you need. Build what comes next.</h2></Reveal>
           <Reveal delay={140}><p className="mx-auto mt-8 max-w-md text-lg text-inverse-muted">Create your website today. Connect more possibilities tomorrow.</p></Reveal>
           <Reveal delay={260} className="mt-10 flex flex-col items-center gap-3">
