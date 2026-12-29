@@ -1,0 +1,3 @@
+- Draft brand and image changes use the existing Design contract and shared SiteRenderer; missing optional fields inherit legacy appearance, while null removes a logo — keeps older published websites compatible.
+- Only the active device workspace mounts editing sheets and dialogs; element actions use typed targets and one draft command — prevents hidden duplicate dialogs and keeps undo meaningful.
+- Media selection stores stable sites-media URLs; signed previews are display-only and never saved into the draft — protects draft/live separation and account-isolated delivery.

@@ -4,6 +4,7 @@ import { z } from "npm:zod@3";
 import { Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { SITES_PLANS, mapLegacyPlan, type SitesPlanSlug } from "../_shared/sitesPlans.ts";
+import { inspectRaster } from "./imageRules.ts";
 
 const bucket = "merchant-media";
 const MAX = 5 * 1024 * 1024;
@@ -17,14 +18,17 @@ Deno.serve(async (req) => {
   try {
     // Public delivery verifies a reference to a genuinely published site, never exposes a library listing.
     if (req.method === "GET") {
-      const parsed = Path.safeParse(new URL(req.url).searchParams.get("path"));
+      const requestUrl = new URL(req.url);
+      const parsed = Path.safeParse(requestUrl.searchParams.get("path"));
       if (!parsed.success) return json({ error: "Image not found" }, 404);
+      const width = z.enum(["600", "2400"]).optional().safeParse(requestUrl.searchParams.get("width") ?? undefined);
+      if (!width.success) return json({ error: "Image not found" }, 404);
       const path = parsed.data;
       const { data: isPublic, error } = await admin.rpc("sites_media_public", { _path: path });
       if (error || !isPublic) return json({ error: "Image not found" }, 404);
-      const { data: asset } = await admin.from("merchant_media_assets").select("path,preview_path").eq("path", path).maybeSingle();
+      const { data: asset } = await admin.from("merchant_media_assets").select("path,preview_path").eq("path", path).eq("deleting",false).maybeSingle();
       if (!asset) return json({ error: "Image not found" }, 404);
-      const { data, error: signError } = await admin.storage.from(bucket).createSignedUrl(asset.path, 300);
+      const { data, error: signError } = await admin.storage.from(bucket).createSignedUrl(width.data === "600" && asset.preview_path ? asset.preview_path : asset.path, 300);
       if (signError || !data) return json({ error: "Image not found" }, 404);
       return new Response(null, { status: 302, headers: { ...corsHeaders, Location: data.signedUrl, "Cache-Control": "private, max-age=60" } });
     }
@@ -41,16 +45,11 @@ Deno.serve(async (req) => {
       const meta = z.object({ name: z.string().trim().min(1).max(160), folder: z.string().max(80) }).safeParse({ name: form.get("name") || file.name, folder: form.get("folder") || "" });
       if (!meta.success) return json({ error: "Check the image name and folder." }, 400);
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const png = bytes[0]===137 && bytes[1]===80 && bytes[2]===78 && bytes[3]===71;
-      const jpeg = bytes[0]===255 && bytes[1]===216 && bytes[2]===255;
-      if (!png && !jpeg) return json({ error: "Use a PNG, JPG or WebP image. SVG uploads are not supported." }, 400);
-      // Check dimensions before allocating a decoder's pixel buffer (PNG IHDR/JPEG SOF).
-      let w=0,h=0;
-      if (png && bytes.length>=24) { const v=new DataView(bytes.buffer); w=v.getUint32(16); h=v.getUint32(20); }
-      if (jpeg) { let i=2; while(i+9<bytes.length) { if(bytes[i++]!==255) break; const marker=bytes[i++]; const size=(bytes[i]<<8)|bytes[i+1]; if(size<2) break; if([192,193,194].includes(marker)){h=(bytes[i+3]<<8)|bytes[i+4];w=(bytes[i+5]<<8)|bytes[i+6];break;} i+=size; } }
-      if(!w||!h||w*h>25_000_000||w>10000||h>10000) return json({error:"Use an image under 25 megapixels and 10,000 pixels per side."},400);
+      let png: boolean;
+      try { png = inspectRaster(bytes).png; } catch (error) { return json({ error: (error as Error).message },400); }
       let image: Image;
       try { image=await Image.decode(bytes); } catch { return json({ error: "That file could not be read as an image." }, 400); }
+      if (image.width * image.height > 25_000_000) return json({error:"Use an image under 25 megapixels."},400);
       if (image.width>2400 || image.height>2400) { const ratio=Math.min(2400/image.width,2400/image.height); image.resize(Math.max(1,Math.round(image.width*ratio)),Math.max(1,Math.round(image.height*ratio))); }
       const width=image.width,height=image.height;
       const encoded = png ? await image.encode() : await image.encodeJPEG(85);

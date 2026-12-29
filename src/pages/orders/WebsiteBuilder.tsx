@@ -116,6 +116,13 @@ const WebsiteBuilder = () => {
   const [inlineTarget, setInlineTarget] = useState<ElementTarget | null>(null);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [wideWorkspace, setWideWorkspace] = useState(() => window.innerWidth >= 1024);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const update = () => setWideWorkspace(media.matches);
+    update(); media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const locked = useRef(false);
   const latest = useRef<Design | null>(design); latest.current = design;
   const saved = useRef("");
@@ -333,7 +340,7 @@ const WebsiteBuilder = () => {
 
   const settings = selectedSection
     ? <div className="space-y-4"><button type="button" onClick={() => { setSelected(null); setElement(null); setInlineTarget(null); }} className="text-xs font-medium text-muted-foreground hover:text-foreground">← Brand & Appearance</button>
-        <SectionSettings section={selectedSection} merchantId={store.merchant_id} caps={caps} onChange={updateSection} /></div>
+        <SectionSettings section={selectedSection} previewSection={[...(previewDesign?.sections ?? []), ...(previewDesign?.pages?.flatMap(p => p.sections) ?? [])].find(s => s.id === selectedSection.id)} merchantId={store.merchant_id} caps={caps} onChange={updateSection} /></div>
     : <><BrandSettings design={design} previewDesign={previewDesign ?? design} merchantId={store.merchant_id} store={{ name: store.name, logoUrl: store.logo_url }} onChange={commit}
         onReset={() => commit({ ...design, brand: undefined, theme: legacyToDesign({ ...store, industry_slug: merchant.industry_slug }, design.template).theme })} /><ThemeSettings design={design} caps={caps} onTheme={(theme) => commit({ ...design, theme })} onDesign={commit}
         onTemplate={(key) => { if (key === design.template) return; if (window.confirm("Switch starting design? Your section text resets to the new design. You can undo this.")) { commit({ ...legacyToDesign({ ...store, industry_slug: merchant.industry_slug }, key), pages: design.pages, brand: design.brand }); setSelected(null); } }} />{formSettings}</>;
@@ -345,7 +352,8 @@ const WebsiteBuilder = () => {
       onText={() => setInlineTarget(element)}
       onImage={(url, alt) => { const next = editElement(design, element, url); const patch = (s: Section) => s.id !== element.sectionId ? s : { ...s, props: { ...s.props, ...(element.field === "images" ? { imageAlts: (s.props.images ?? []).map((_, i) => i === element.index ? alt : s.props.imageAlts?.[i] ?? "") } : { imageAlt: alt }) } };
         commit({ ...next, sections: next.sections.map(patch), pages: next.pages?.map(p => ({ ...p, sections: p.sections.map(patch) })) }); }}
-      onFrame={frame => updateSection({ ...selectedSection, props: { ...selectedSection.props, imageFrame: frame } })}
+      onFrame={(frame, alt) => updateSection({ ...selectedSection, props: { ...selectedSection.props, imageFrame: frame,
+        ...(alt === undefined ? {} : element.field === "images" ? { imageAlts: (selectedSection.props.images ?? []).map((_, i) => i === element.index ? alt : selectedSection.props.imageAlts?.[i] ?? "") } : { imageAlt: alt }) } })}
       onSection={() => { setInlineTarget(null); setMobileTab("edit"); }} onBrand={() => { setSelected(null); setElement(null); setInlineTarget(null); setMobileTab("edit"); }}
       onClear={() => { setElement(null); setInlineTarget(null); setSelected(null); }} />}
     <div className="mx-auto overflow-hidden rounded-2xl border border-border bg-background shadow-sm transition-[max-width] duration-300" style={{ maxWidth: WIDTH[viewport] }}>
@@ -398,14 +406,14 @@ const WebsiteBuilder = () => {
 
       <MediaLibrary merchantId={store.merchant_id} open={mediaOpen} onOpenChange={setMediaOpen} />
       {/* Desktop workspace */}
-      <div className={`hidden min-h-0 flex-1 ${publishing ? "pointer-events-none opacity-70" : ""} lg:grid lg:grid-cols-[280px_1fr_320px]`}>
+      {wideWorkspace && <div className={`hidden min-h-0 flex-1 ${publishing ? "pointer-events-none opacity-70" : ""} lg:grid lg:grid-cols-[280px_1fr_320px]`}>
         <aside className="overflow-y-auto border-r border-border p-4">{library}</aside>
         <main className="overflow-y-auto bg-secondary/60 p-6">{canvas}</main>
         <aside className="overflow-y-auto border-l border-border p-5">{settings}</aside>
-      </div>
+      </div>}
 
       {/* Phones and small tablets: one panel at a time */}
-      <div className={`flex min-h-0 flex-1 flex-col lg:hidden ${publishing ? "pointer-events-none opacity-70" : ""}`}>
+      {!wideWorkspace && <div className={`flex min-h-0 flex-1 flex-col lg:hidden ${publishing ? "pointer-events-none opacity-70" : ""}`}>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {mobileTab === "sections" && library}
           {mobileTab === "edit" && settings}
@@ -417,7 +425,7 @@ const WebsiteBuilder = () => {
               className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs ${mobileTab === k ? "text-foreground" : "text-muted-foreground"}`}><Icon size={17} />{label}</button>
           ))}
         </nav>
-      </div>
+      </div>}
     </div>
   );
 };

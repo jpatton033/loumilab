@@ -49,7 +49,7 @@ const LINKED = ["products", "featured", "services", "gallery", "portfolio"];
 
 export { Seg, Field };
 
-export const SectionSettings = ({ section, merchantId, caps, onChange }: { section: Section; merchantId: string; caps: BuilderCaps; onChange: (s: Section) => void }) => {
+export const SectionSettings = ({ section, previewSection, merchantId, caps, onChange }: { section: Section; previewSection?: Section; merchantId: string; caps: BuilderCaps; onChange: (s: Section) => void }) => {
   const p = section.props;
   const set = (patch: Partial<Section["props"]>) => onChange({ ...section, props: { ...p, ...patch } });
   const style = (patch: Partial<Section["style"]>) => onChange({ ...section, style: { ...section.style, ...patch } });
@@ -72,7 +72,7 @@ export const SectionSettings = ({ section, merchantId, caps, onChange }: { secti
         <Field label="Photos">
           <div className="grid grid-cols-3 gap-2">
             {(p.images ?? []).map((src, i) => (
-              <div key={i} className="relative"><span className="flex aspect-square items-center justify-center rounded-lg bg-secondary text-xs">Photo {i + 1}</span>
+              <div key={i} className="relative"><img src={previewSection?.props.images?.[i] ?? src} alt={p.imageAlts?.[i] ?? ""} className="aspect-square w-full rounded-lg object-cover" />
                 <button type="button" aria-label="Remove photo" className="absolute right-1 top-1 rounded-full bg-background p-1" onClick={() => set({ images: (p.images ?? []).filter((_, j) => j !== i), imageAlts: (p.imageAlts ?? []).filter((_, j) => j !== i) })}><X size={12} /></button></div>
             ))}
           </div>

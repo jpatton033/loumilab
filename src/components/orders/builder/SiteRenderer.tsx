@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { Design, Section, Theme } from "@/lib/orders/builder/schema";
 import { resolveBrand, type ElementField, type ElementTarget } from "@/lib/orders/builder/personalization";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { pageSections, siteNav } from "@/lib/sites/pageTemplates";
 
 /**
@@ -46,15 +48,17 @@ const InlineMode = createContext<{ target?: ElementTarget | null; commit?: (v: s
 const CurrentSection = createContext("");
 function InlineText({ value, field }: { value?: string; field: ElementField }) {
   const inline = useContext(InlineMode), section = useContext(CurrentSection);
+  const mobile = useIsMobile();
   const [text, setText] = useState(value ?? "");
   const active = inline.target?.sectionId === section && inline.target.field === field;
   useEffect(() => { if (active) setText(value ?? ""); }, [active]);
   if (!active) return <>{value}</>;
   const limit = field === "heading" ? 140 : field === "body" ? 2000 : field === "info" ? 160 : field === "eyebrow" || field === "tagline" ? 60 : field === "headerCta" ? 30 : 40;
-  return <span className="inline-block w-full rounded-xl border bg-[var(--site-bg)] p-2 text-[var(--site-text)]" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+  const controls = <span className="inline-block w-full rounded-xl border bg-[var(--site-bg)] p-2 text-[var(--site-text)]" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
     <textarea aria-label={`Edit ${field} text`} autoFocus value={text} maxLength={limit} rows={field === "body" ? 4 : 2} className="block w-full resize-y bg-transparent text-base leading-normal" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Escape") inline.cancel?.(); if ((e.ctrlKey || e.metaKey) && e.key === "Enter") inline.commit?.(text); }} />
     <span className="flex gap-2 text-xs leading-normal"><button type="button" className="min-h-10 rounded-lg border px-3" onClick={() => inline.commit?.(text)}>Apply text</button><button type="button" className="min-h-10 px-3" onClick={() => inline.cancel?.()}>Cancel text</button></span>
   </span>;
+  return mobile ? <><span>{value}</span><Sheet open onOpenChange={v => !v && inline.cancel?.()}><SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl"><SheetHeader><SheetTitle>Edit {field}</SheetTitle><SheetDescription>Apply your text to the draft, or cancel to keep it unchanged.</SheetDescription></SheetHeader>{controls}</SheetContent></Sheet></> : controls;
 }
 
 const EditMode = createContext(false);
@@ -67,8 +71,9 @@ function SiteImage({ src, alt = "", className, style, frame, index }: { src: str
   const editing = useContext(EditMode);
   const attrs = fieldAttrs(editing, index === undefined ? "image" : "images", index);
   const position = frame ? `${frame.x}% ${frame.y}%` : style?.objectPosition;
-  if (!frame || frame.zoom === 1) return <img {...attrs} src={src} alt={alt} loading="lazy" className={className} style={{ ...style, objectPosition: position }} />;
-  return <span {...attrs} className={`${className} block overflow-hidden`} style={style}><img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: position, transform: `scale(${frame.zoom})`, transformOrigin: position }} /></span>;
+  const responsive = src.includes("/functions/v1/sites-media?path=") ? { srcSet: `${src}&width=600 600w, ${src}&width=2400 2400w`, sizes: "(max-width: 640px) 100vw, 60vw" } : {};
+  if (!frame || frame.zoom === 1) return <img {...attrs} {...responsive} src={src} alt={alt} loading="lazy" className={className} style={{ ...style, objectPosition: position }} />;
+  return <span {...attrs} className={`${className} block overflow-hidden`} style={style}><img {...responsive} src={src} alt={alt} loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: position, transform: `scale(${frame.zoom})`, transformOrigin: position }} /></span>;
 }
 
 type NavLink = { label: string; slug: string | null };
@@ -315,7 +320,7 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
             <div className="mt-8 grid gap-5 text-left md:grid-cols-3">
               {(p.images ?? []).map((src, i) => (
                 <figure key={i}>
-                  <img src={src} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />
+                  <SiteImage src={src} alt={p.imageAlts?.[i]} index={i} frame={p.imageFrame} className="aspect-[16/10] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />
                   {p.items?.[i] && <figcaption className="mt-3"><span className="block font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{p.items[i].title}</span><span className="mt-1 block text-[10px] uppercase tracking-[0.2em] opacity-65">{p.items[i].text}</span></figcaption>}
                 </figure>
               ))}
