@@ -13,7 +13,7 @@ export const leadsCollector: Collector = {
   async collect(ctx) {
     const { db, window, previous, settings, baselineStart } = ctx;
 
-    const [{ data: leadRows }, { data: inquiryRows }] = await Promise.all([
+    const [{ data: leadRows }, { data: inquiryRows }, { data: assessmentRows }, { data: emailRows }] = await Promise.all([
       db
         .from("custom_project_leads")
         .select("id, business_name, contact_name, build_goal, budget_range, launch_timeframe, status, created_at")
@@ -24,10 +24,22 @@ export const leadsCollector: Collector = {
         .select("id, name, email, company, budget, status, created_at")
         .gte("created_at", baselineStart.toISOString())
         .order("created_at", { ascending: false }),
+      db
+        .from("studio_assessments")
+        .select("id, reference, name, business, budget_range, timeline, status, created_at")
+        .gte("created_at", baselineStart.toISOString())
+        .order("created_at", { ascending: false }),
+      db
+        .from("email_setup_requests")
+        .select("id, request_number, full_name, business_name, package, service_status, payment_status, created_at")
+        .gte("created_at", baselineStart.toISOString())
+        .order("created_at", { ascending: false }),
     ]);
 
     const leads = leadRows ?? [];
     const inquiries = inquiryRows ?? [];
+    const assessments = assessmentRows ?? [];
+    const emailRequests = emailRows ?? [];
 
     const within = <T extends { created_at: string }>(list: T[], from: Date, to: Date) =>
       list.filter((r) => new Date(r.created_at) >= from && new Date(r.created_at) < to);
@@ -36,6 +48,13 @@ export const leadsCollector: Collector = {
     const prevLeads = within(leads, previous.start, previous.end);
     const newInquiries = within(inquiries, window.start, window.end);
     const prevInquiries = within(inquiries, previous.start, previous.end);
+    const newAssessments = within(assessments, window.start, window.end);
+    const prevAssessments = within(assessments, previous.start, previous.end);
+    const newEmailRequests = within(emailRequests, window.start, window.end);
+    const prevEmailRequests = within(emailRequests, previous.start, previous.end);
+
+    const totalNew = newLeads.length + newInquiries.length + newAssessments.length + newEmailRequests.length;
+    const totalPrev = prevLeads.length + prevInquiries.length + prevAssessments.length + prevEmailRequests.length;
 
     const items: ListItem[] = [
       ...newLeads.map((l: {
@@ -62,6 +81,34 @@ export const leadsCollector: Collector = {
         linkPath: "/admin/inquiries",
         linkLabel: "View inquiry",
       })),
+      ...newAssessments.map((a: {
+        reference: string | null;
+        name: string;
+        business: string | null;
+        budget_range: string | null;
+        status: string;
+        created_at: string;
+      }) => ({
+        title: a.business ? `${a.name} — ${a.business}` : a.name,
+        meta: `Project assessment${a.reference ? ` · ${a.reference}` : ""} · ${a.status}`,
+        detail: [a.budget_range ? `Budget: ${a.budget_range}` : null, formatWhen(a.created_at, settings.timezone)].filter(Boolean).join(" · "),
+        linkPath: "/admin/studio/assessments",
+        linkLabel: "View assessment",
+      })),
+      ...newEmailRequests.map((e: {
+        request_number: string | null;
+        full_name: string;
+        business_name: string | null;
+        package: string | null;
+        payment_status: string | null;
+        created_at: string;
+      }) => ({
+        title: e.business_name ? `${e.full_name} — ${e.business_name}` : e.full_name,
+        meta: `Business Email${e.package ? ` · ${e.package}` : ""}${e.payment_status ? ` · ${e.payment_status}` : ""}`,
+        detail: [e.request_number ? `#${e.request_number}` : null, formatWhen(e.created_at, settings.timezone)].filter(Boolean).join(" · "),
+        linkPath: "/admin/email-setup",
+        linkLabel: "View request",
+      })),
     ];
 
     // Ageing pipeline is a real action item — an uncontacted lead is lost revenue.
@@ -74,6 +121,14 @@ export const leadsCollector: Collector = {
     const staleInquiries = inquiries.filter(
       (i: { status: string; created_at: string }) =>
         i.status === "new" && ctx.now.getTime() - new Date(i.created_at).getTime() > inquiryHours * 3600_000,
+    );
+    const staleAssessments = assessments.filter(
+      (a: { status: string; created_at: string }) =>
+        a.status === "new" && ctx.now.getTime() - new Date(a.created_at).getTime() > leadHours * 3600_000,
+    );
+    const staleEmailRequests = emailRequests.filter(
+      (e: { service_status: string | null; created_at: string }) =>
+        (e.service_status === "new" || e.service_status === "pending_review") && ctx.now.getTime() - new Date(e.created_at).getTime() > leadHours * 3600_000,
     );
 
     for (const l of staleLeads.slice(0, 5)) {
@@ -97,6 +152,26 @@ export const leadsCollector: Collector = {
         linkPath: "/admin/inquiries",
       });
     }
+    if (staleAssessments.length > 0) {
+      ctx.actions.push({
+        severity: "important",
+        title: `${staleAssessments.length} project assessment${staleAssessments.length === 1 ? "" : "s"} awaiting review for over ${leadHours}h`,
+        system: "Loumilab Studio",
+        detectedAt: staleAssessments[0].created_at,
+        recommendedAction: "Review the assessment and send a response within the promised window.",
+        linkPath: "/admin/studio/assessments",
+      });
+    }
+    if (staleEmailRequests.length > 0) {
+      ctx.actions.push({
+        severity: "important",
+        title: `${staleEmailRequests.length} Business Email request${staleEmailRequests.length === 1 ? "" : "s"} awaiting review for over ${leadHours}h`,
+        system: "Business Email Setup",
+        detectedAt: staleEmailRequests[0].created_at,
+        recommendedAction: "Review the intake and confirm next steps with the customer.",
+        linkPath: "/admin/email-setup",
+      });
+    }
 
     if (newLeads.length > 0) {
       ctx.changes.push({
@@ -110,12 +185,28 @@ export const leadsCollector: Collector = {
         text: `${newInquiries.length} new website inquir${newInquiries.length === 1 ? "y" : "ies"}`,
       });
     }
+    if (newAssessments.length > 0) {
+      ctx.changes.push({
+        direction: "up",
+        text: `${newAssessments.length} new Studio Project Assessment${newAssessments.length === 1 ? "" : "s"}`,
+      });
+    }
+    if (newEmailRequests.length > 0) {
+      ctx.changes.push({
+        direction: "up",
+        text: `${newEmailRequests.length} new Business Email request${newEmailRequests.length === 1 ? "" : "s"}`,
+      });
+    }
 
     const rows: Row[] = [
       { label: "New custom project requests", value: formatInt(newLeads.length) },
       { label: "New website inquiries", value: formatInt(newInquiries.length) },
+      { label: "New project assessments", value: formatInt(newAssessments.length) },
+      { label: "New Business Email requests", value: formatInt(newEmailRequests.length) },
       { label: "Open leads awaiting first contact", value: formatInt(staleLeads.length) },
       { label: "Unread inquiries", value: formatInt(staleInquiries.length) },
+      { label: "Assessments awaiting review", value: formatInt(staleAssessments.length) },
+      { label: "Business Email requests awaiting review", value: formatInt(staleEmailRequests.length) },
     ];
 
     return {
@@ -123,6 +214,7 @@ export const leadsCollector: Collector = {
       title: "Leads & Opportunities",
       status: "live",
       metrics: [
+        metric("Inbound requests", formatInt(totalNew), { current: totalNew, previous: totalPrev }),
         metric("Custom requests", formatInt(newLeads.length), {
           current: newLeads.length,
           previous: prevLeads.length,
@@ -134,7 +226,7 @@ export const leadsCollector: Collector = {
       ],
       rows,
       items: items.slice(0, 10),
-      emptyLine: items.length === 0 ? "No new leads or inquiries in this period." : undefined,
+      emptyLine: items.length === 0 ? "No new leads, assessments or inquiries in this period." : undefined,
       linkPath: "/admin/custom-projects",
       linkLabel: "View pipeline",
     };

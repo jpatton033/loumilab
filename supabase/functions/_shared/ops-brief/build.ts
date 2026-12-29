@@ -147,28 +147,45 @@ function buildExecutive(sections: Section[], actions: ActionItem[], changes: Cha
     byKey.get(key)?.metrics?.find((m) => m.label === label);
 
   const metrics = [
-    pick("merchants", "Live merchants") ?? metric("Live merchants", "—"),
-    pick("merchants", "New merchants") ?? metric("New merchants", "—"),
+    pick("website", "Visits") ?? metric("Website visits", "—"),
+    pick("merchants", "New Sites sign-ups") ?? metric("New Sites sign-ups", "—"),
+    pick("knowledge", "New subscribers") ?? metric("New subscribers", "—"),
+    pick("leads", "Inbound requests") ?? metric("Inbound requests", "—"),
+    pick("merchants", "Live Sites") ?? metric("Live Sites", "—"),
     pick("orders", "Paid orders") ?? metric("Paid orders", "—"),
     pick("orders", "Gross sales") ?? metric("Gross sales", "—"),
     pick("revenue", "Platform fees") ?? metric("Platform fees", "—"),
-    pick("leads", "Custom requests") ?? metric("Custom requests", "—"),
-    pick("leads", "Website inquiries") ?? metric("Website inquiries", "—"),
     pick("knowledge", "Article views") ?? metric("Article views", "—"),
     { label: "Items requiring attention", value: formatInt(actions.length), positiveIsGood: false },
   ];
+  if (metrics[0].label === "Visits") metrics[0] = { ...metrics[0], label: "Website visits" };
 
   const parts: string[] = [];
-  const merchantsNew = numeric(pick("merchants", "New merchants")?.value);
-  const leadsNew = numeric(pick("leads", "Custom requests")?.value);
-  const inquiriesNew = numeric(pick("leads", "Website inquiries")?.value);
+  const siteVisits = numeric(pick("website", "Visits")?.value);
+  const signupsNew = numeric(pick("merchants", "New Sites sign-ups")?.value);
+  const subsNew = numeric(pick("knowledge", "New subscribers")?.value);
+  const inboundNew = numeric(pick("leads", "Inbound requests")?.value);
   const views = numeric(pick("knowledge", "Article views")?.value);
 
-  if (merchantsNew !== null) {
+  if (siteVisits !== null) {
     parts.push(
-      merchantsNew > 0
-        ? `${merchantsNew} new merchant${merchantsNew === 1 ? "" : "s"} registered for Loumilab Sites`
-        : "No new merchants registered",
+      siteVisits > 0
+        ? `${formatInt(siteVisits)} website visit${siteVisits === 1 ? "" : "s"} recorded`
+        : "No website visits recorded",
+    );
+  }
+  if (signupsNew !== null) {
+    parts.push(
+      signupsNew > 0
+        ? `${formatInt(signupsNew)} new Sites sign-up${signupsNew === 1 ? "" : "s"}`
+        : "no new Sites sign-ups",
+    );
+  }
+  if (subsNew !== null) {
+    parts.push(
+      subsNew > 0
+        ? `${formatInt(subsNew)} new newsletter subscriber${subsNew === 1 ? "" : "s"}`
+        : "no new newsletter subscribers",
     );
   }
   const paidOrders = numeric(pick("orders", "Paid orders")?.value);
@@ -181,7 +198,7 @@ function buildExecutive(sections: Section[], actions: ActionItem[], changes: Cha
     );
   }
 
-  const pipeline = (leadsNew ?? 0) + (inquiriesNew ?? 0);
+  const pipeline = inboundNew ?? 0;
   parts.push(
     pipeline > 0
       ? `${pipeline} new opportunit${pipeline === 1 ? "y" : "ies"} arrived through the website`

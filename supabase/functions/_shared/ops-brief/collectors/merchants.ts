@@ -2,9 +2,12 @@ import type { Collector, ListItem, Row } from "../types.ts";
 import { formatInt, formatWhen, metric } from "../util.ts";
 
 const PLAN_LABELS: Record<string, string> = {
-  launch: "Launch",
-  starter: "Starter",
-  business: "Business",
+  free: "Free",
+  plus: "Plus",
+  pro: "Pro",
+  launch: "Free",
+  starter: "Plus",
+  business: "Pro",
   custom: "Custom",
 };
 
@@ -25,25 +28,31 @@ export const merchantsCollector: Collector = {
   async collect(ctx) {
     const { db, window, previous, settings } = ctx;
 
-    const [{ data: all }, { data: accounts }, { data: storefronts }] = await Promise.all([
+    const startIso = window.start.toISOString();
+    const endIso = window.end.toISOString();
+    const [{ data: all }, { data: accounts }, { data: storefronts }, { data: newProfiles }, { data: newTrials }, { data: newPlanPayments }] = await Promise.all([
       db.from("merchants").select("id, business_name, plan_slug, accepting_orders, created_at"),
       db
         .from("merchant_stripe_accounts")
         .select("merchant_id, payout_status, requirements_due, requirements_disabled_reason, livemode, updated_at"),
-      db.from("merchant_storefronts").select("merchant_id, is_published"),
+      db.from("merchant_storefronts").select("merchant_id, is_published, slug"),
+      db.from("profiles").select("id").gte("created_at", startIso).lt("created_at", endIso),
+      db.from("sites_trials").select("id, plan_slug").gte("created_at", startIso).lt("created_at", endIso),
+      db.from("sites_plan_payments").select("id, amount_cents").gte("created_at", startIso).lt("created_at", endIso),
     ]);
 
     // A "live" merchant means a published storefront that is accepting orders.
     // This definition is shared with the Super Admin dashboard
     // (src/lib/admin/queries.ts) so both surfaces always agree.
-    const publishedMerchantIds = new Set(
-      ((storefronts ?? []) as { merchant_id: string; is_published: boolean }[])
-        .filter((s) => s.is_published)
-        .map((s) => s.merchant_id),
-    );
+    const storefrontList = (storefronts ?? []) as { merchant_id: string; is_published: boolean; slug?: string | null }[];
+    const publishedMerchantIds = new Set(storefrontList.filter((s) => s.is_published).map((s) => s.merchant_id));
+    const slugByMerchant = new Map(storefrontList.map((s) => [s.merchant_id, s.slug ?? null]));
 
     const merchants = all ?? [];
     const stripeAccounts = accounts ?? [];
+    const profilesCount = (newProfiles ?? []).length;
+    const trialsCount = (newTrials ?? []).length;
+    const planPaymentsCount = (newPlanPayments ?? []).length;
 
     const inWindow = merchants.filter(
       (m: { created_at: string }) =>
@@ -67,10 +76,13 @@ export const merchantsCollector: Collector = {
     );
 
     const rows: Row[] = [
-      { label: "Live merchants (published and accepting orders)", value: formatInt(live.length) },
-      { label: "Total merchants", value: formatInt(merchants.length) },
+      { label: "Live Sites (published and accepting orders)", value: formatInt(live.length) },
+      { label: "Total Sites accounts", value: formatInt(merchants.length) },
       { label: "Still finishing setup", value: formatInt(merchants.length - live.length) },
-      { label: "New this period", value: formatInt(inWindow.length) },
+      { label: "New Sites sign-ups", value: formatInt(inWindow.length) },
+      { label: "New user accounts", value: formatInt(profilesCount) },
+      { label: "New Sites trials", value: formatInt(trialsCount) },
+      { label: "Paid plan upgrades / payments", value: formatInt(planPaymentsCount) },
       { label: "Accepting orders", value: formatInt(merchants.filter((m: { accepting_orders: boolean }) => m.accepting_orders).length) },
       { label: "Payments set up", value: formatInt(stripeAccounts.length) },
     ];
@@ -88,21 +100,41 @@ export const merchantsCollector: Collector = {
         a.payout_status === "restricted" || a.payout_status === "disabled" || a.payout_status === "pending_verification",
     );
 
-    const items: ListItem[] = needsAttention.slice(0, 8).map((a: {
-      merchant_id: string;
-      payout_status: string;
-      requirements_disabled_reason: string | null;
-      updated_at: string;
-    }) => ({
-      title: nameById.get(a.merchant_id) ?? "Merchant",
-      meta: PAYOUT_LABELS[a.payout_status] ?? a.payout_status,
-      detail: a.requirements_disabled_reason
-        ? `Stripe reason: ${a.requirements_disabled_reason}`
-        : `Last updated ${formatWhen(a.updated_at, settings.timezone)}`,
-      linkPath: "/admin/orders",
-      linkLabel: "View merchant",
-      severity: a.payout_status === "disabled" ? "important" : "review",
-    }));
+    const signupItems: ListItem[] = inWindow.slice(0, 8).map((m: {
+      id: string;
+      business_name: string;
+      plan_slug: string;
+      created_at: string;
+    }) => {
+      const published = publishedMerchantIds.has(m.id);
+      const slug = slugByMerchant.get(m.id);
+      return {
+        title: m.business_name || slug || "New Sites account",
+        meta: `New Sites sign-up · ${PLAN_LABELS[m.plan_slug] ?? m.plan_slug} · ${published ? "Published" : "Draft"}`,
+        detail: [slug ? `${slug}.loumilab.com` : null, `Signed up ${formatWhen(m.created_at, settings.timezone)}`].filter(Boolean).join(" · "),
+        linkPath: "/admin/orders",
+        linkLabel: "View merchant",
+      };
+    });
+
+    const items: ListItem[] = [
+      ...signupItems,
+      ...needsAttention.slice(0, 8).map((a: {
+        merchant_id: string;
+        payout_status: string;
+        requirements_disabled_reason: string | null;
+        updated_at: string;
+      }) => ({
+        title: nameById.get(a.merchant_id) ?? "Merchant",
+        meta: PAYOUT_LABELS[a.payout_status] ?? a.payout_status,
+        detail: a.requirements_disabled_reason
+          ? `Stripe reason: ${a.requirements_disabled_reason}`
+          : `Last updated ${formatWhen(a.updated_at, settings.timezone)}`,
+        linkPath: "/admin/orders",
+        linkLabel: "View merchant",
+        severity: (a.payout_status === "disabled" ? "important" : "review") as ListItem["severity"],
+      })),
+    ];
 
     for (const a of needsAttention) {
       if (a.payout_status === "disabled" || a.payout_status === "restricted") {
@@ -121,8 +153,14 @@ export const merchantsCollector: Collector = {
     if (inWindow.length > 0) {
       ctx.changes.push({
         direction: "up",
-        text: `${inWindow.length} new merchant${inWindow.length === 1 ? "" : "s"} registered`,
+        text: `${inWindow.length} new Sites sign-up${inWindow.length === 1 ? "" : "s"}`,
       });
+    }
+    if (trialsCount > 0) {
+      ctx.changes.push({ direction: "up", text: `${trialsCount} new Sites trial${trialsCount === 1 ? "" : "s"} started` });
+    }
+    if (planPaymentsCount > 0) {
+      ctx.changes.push({ direction: "up", text: `${planPaymentsCount} paid Sites plan payment${planPaymentsCount === 1 ? "" : "s"}` });
     }
 
     const verifying = payoutCounts.get("pending_verification") ?? 0;
@@ -134,12 +172,12 @@ export const merchantsCollector: Collector = {
 
     return {
       key: "merchants",
-      title: "Merchants",
+      title: "Sites Sign-ups & Merchants",
       status: "live",
       metrics: [
-        metric("Live merchants", formatInt(live.length)),
-        metric("Total merchants", formatInt(merchants.length)),
-        metric("New merchants", formatInt(inWindow.length), {
+        metric("Live Sites", formatInt(live.length)),
+        metric("Total Sites", formatInt(merchants.length)),
+        metric("New Sites sign-ups", formatInt(inWindow.length), {
           current: inWindow.length,
           previous: inPrevious.length,
         }),
@@ -150,7 +188,7 @@ export const merchantsCollector: Collector = {
       emptyLine:
         merchants.length === 0
           ? "No merchants have registered yet."
-          : needsAttention.length === 0
+          : items.length === 0
             ? "No merchant verification or payout issues."
             : undefined,
       linkPath: "/admin/orders",
