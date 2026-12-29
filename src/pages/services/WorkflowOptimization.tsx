@@ -185,7 +185,9 @@ const WorkflowOptimization = () => {
       : ["Software project inquiry", line("Project type", d.type), line("Project description", d.description), line("Existing system or new", d.system), line("Desired timeline", d.timeline)]
     ).filter(Boolean).join("\n").slice(0, 2000);
 
+    const submissionId = crypto.randomUUID();
     const { error } = await supabase.from("contact_submissions").insert({
+      id: submissionId,
       name: d.name!,
       email: d.email!,
       company: d.business || null,
@@ -200,7 +202,7 @@ const WorkflowOptimization = () => {
       track("Lead", { content_name: kind === "assessment" ? "Workflow assessment" : "Workflow software project" });
       setSent(kind);
       kind === "assessment" ? setA(emptyA) : setP(emptyP);
-      try { await supabase.functions.invoke("send-contact-email", { body: { email: d.email } }); } catch (err) { console.error(err); }
+      try { await supabase.functions.invoke("send-contact-email", { body: { id: submissionId, email: d.email } }); } catch (err) { console.error(err); }
     }
     setSubmitting(false);
   };

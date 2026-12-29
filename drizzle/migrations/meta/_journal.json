@@ -624,6 +624,20 @@
       "when": 1798583917020,
       "tag": "0088_sites_personalization_validator_names",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1798585362651,
+      "tag": "0089_security_fixes_public_writes_and_newsletter_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1798585421749,
+      "tag": "0090_custom_lead_attachment_guard_caller_role",
+      "breakpoints": true
     }
   ]
 }

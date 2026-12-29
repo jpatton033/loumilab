@@ -1,0 +1,1 @@
+- dot_issues is readable by column grant only (no emailed_at/emailed_count); admins read delivery details via the `dot_issue_delivery` RPC, and a new public column needs its own GRANT SELECT — keeps send data private.

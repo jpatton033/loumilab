@@ -9261,6 +9261,14 @@ export type Database = {
         Args: { _approve: boolean; _notes?: string; _request_id: string }
         Returns: undefined
       }
+      dot_issue_delivery: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          emailed_at: string
+          emailed_count: number
+          id: string
+        }[]
+      }
       email_setup_status: { Args: { _token: string }; Returns: Json }
       ensure_order_conversation: {
         Args: { _order_id: string }

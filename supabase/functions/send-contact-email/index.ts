@@ -55,6 +55,7 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => null);
     const emailInput = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : null;
+    const idInput = typeof body?.id === 'string' && UUID_RE.test(body.id) ? body.id.toLowerCase() : null;
 
     if (!emailInput || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailInput) || emailInput.length > 255) {
       return new Response(
@@ -63,14 +64,23 @@ serve(async (req) => {
       );
     }
 
-    // Fetch the most recent submission for this email within the last 60s.
+    // Only the sender knows the random id of the submission they just made, so
+    // an address alone can never trigger mail about someone else's message.
+    // Same answer as "nothing found", so the reply reveals nothing.
+    if (!idInput) {
+      return new Response(
+        JSON.stringify({ success: true }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // The DB row is the source of truth — the client cannot smuggle arbitrary
-    // content into the email. The per-email rate-limit trigger (3/hour/email)
-    // still prevents abuse of this endpoint as a relay.
-    const cutoff = new Date(Date.now() - 60 * 1000).toISOString();
+    // content into the email.
+    const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
     const { data: submission, error: fetchError } = await supabaseAdmin
       .from('contact_submissions')
       .select('id, name, email, company, message, created_at')
+      .eq('id', idInput)
       .ilike('email', emailInput.replace(/[\\%_]/g, (c) => `\\${c}`))
       .gte('created_at', cutoff)
       .order('created_at', { ascending: false })

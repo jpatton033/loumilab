@@ -1,4 +1,5 @@
 import { admin } from "./auth.ts";
+import { isSessionPaid } from "./sessionPaid.ts";
 import { escapeHtml, money, row, sendEmail, shell } from "./notify.ts";
 import { stripe } from "./stripe.ts";
 
@@ -50,6 +51,10 @@ async function stripeFeeCents(
 export async function handleCheckoutCompleted(session: Obj, stripeAccount?: string) {
   const metadata = (session.metadata ?? {}) as Record<string, string>;
   const kind = metadata.kind;
+
+  // A finished checkout is not always a finished payment: bank debits and other
+  // delayed methods complete the session first and clear (or fail) later.
+  if (!isSessionPaid(session)) return;
 
   if (kind === "storefront_order" && metadata.order_id) {
     await completeOrder(metadata.order_id, session, stripeAccount);

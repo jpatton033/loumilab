@@ -45,7 +45,6 @@ export interface DotIssue {
 
 const ISSUE_SELECT =
   "id, issue_number, slug, title, subtitle, issue_month, editors_note, story_title, story_body, short_stories, resource_links, product_update, closing_thought, cover_image_url, content_format, status, published_at, updated_at";
-const ADMIN_ISSUE_SELECT = `${ISSUE_SELECT}, emailed_at, emailed_count`;
 
 const asIssues = (data: unknown) => {
   const rows = (data ?? []) as DotIssue[];
@@ -109,10 +108,23 @@ export const useAdminIssues = () =>
     queryFn: async (): Promise<DotIssue[]> => {
       const { data, error } = await supabase
         .from("dot_issues")
-        .select(ADMIN_ISSUE_SELECT)
+        .select(ISSUE_SELECT)
         .order("issue_number", { ascending: false });
       if (error) throw error;
-      return asIssues(data);
+      // Delivery details are not part of the public table read; admins get them
+      // through a gated function.
+      const { data: delivery, error: deliveryError } = await (supabase.rpc as unknown as (
+        fn: string,
+      ) => Promise<{ data: { id: string; emailed_at: string | null; emailed_count: number }[] | null; error: Error | null }>)(
+        "dot_issue_delivery",
+      );
+      if (deliveryError) throw deliveryError;
+      const byId = new Map((delivery ?? []).map((d) => [d.id, d]));
+      return asIssues(data).map((i) => ({
+        ...i,
+        emailed_at: byId.get(i.id)?.emailed_at ?? null,
+        emailed_count: byId.get(i.id)?.emailed_count ?? 0,
+      }));
     },
   });
 

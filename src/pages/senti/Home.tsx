@@ -55,11 +55,12 @@ function InquiryForm() {
     const r = Inquiry.safeParse(f);
     if (!r.success) return toast.error(r.error.errors[0].message);
     setBusy(true);
-    const { error } = await supabase.from("contact_submissions").insert({ name: r.data.name, email: r.data.email, company: r.data.company || null, service: `Senti — ${f.interest}`, message: r.data.message });
+    const submissionId = crypto.randomUUID();
+    const { error } = await supabase.from("contact_submissions").insert({ id: submissionId, name: r.data.name, email: r.data.email, company: r.data.company || null, service: `Senti — ${f.interest}`, message: r.data.message });
     setBusy(false);
     if (error) return toast.error("Something went wrong. Please email hello@loumilab.com.");
     setSent(true);
-    supabase.functions.invoke("send-contact-email", { body: { email: r.data.email } }).catch(() => {});
+    supabase.functions.invoke("send-contact-email", { body: { id: submissionId, email: r.data.email } }).catch(() => {});
   };
   if (sent) return <p className="text-lg text-atmo-ivory">Thank you. We'll be in touch.</p>;
   const inp = "w-full rounded-2xl border border-atmo-ivory/15 bg-atmo-charcoal/60 px-4 py-3 text-atmo-ivory placeholder:text-atmo-ivory/40 outline-none focus:border-atmo-ivory/50";

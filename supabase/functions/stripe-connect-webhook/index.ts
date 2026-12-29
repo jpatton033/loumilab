@@ -87,7 +87,12 @@ Deno.serve(async (req) => {
         ? await handleEmailSetupSession(event.data.object as Record<string, unknown>, event.type)
         : false;
 
-    if (event.type === "checkout.session.completed" && !handledEmailSetup) {
+    // Delayed payment methods report success later; both events go through the
+    // same handler, which acts only when the session is actually paid.
+    if (
+      (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") &&
+      !handledEmailSetup
+    ) {
       await handleCheckoutCompleted(
         event.data.object as Record<string, unknown>,
         (event as { account?: string }).account ?? undefined,
