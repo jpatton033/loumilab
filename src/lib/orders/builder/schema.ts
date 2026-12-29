@@ -44,7 +44,7 @@ const UNSAFE = /(<\s*script|javascript:|data:text\/html|[\s"'\/<]on[a-z]+\s*=)/i
 let trustedHosts: string[] = [];
 try {
   const u = import.meta.env?.VITE_SUPABASE_URL as string | undefined;
-  if (u) trustedHosts = [new URL(u).host];
+  if (u) trustedHosts = [new URL(u).host, "yjjwpbjcxdaifizpbkad.supabase.co"];
 } catch { /* tests */ }
 export const setTrustedImageHosts = (hosts: string[]) => { trustedHosts = hosts; };
 

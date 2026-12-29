@@ -55,6 +55,10 @@ export function useDraftMedia(design: Design | null, merchantId?: string) {
     staleTime: 30 * 60 * 1000, queryFn: async () => {
       const urls: Record<string, string> = {};
       for (let i = 0; i < paths.length; i += 100) Object.assign(urls, (await mediaRequest<{ urls: Record<string, string> }>({ action: "resolve", paths: paths.slice(i, i + 100) })).urls);
+      for (const [url, signed] of Object.entries(urls)) {
+        const alias = new URL(url); alias.host = new URL(import.meta.env.VITE_SUPABASE_URL).host;
+        urls[alias.href] = signed;
+      }
       return urls;
     } });
   return design ? replaceMediaUrls(design, query.data ?? {}) : null;

@@ -1,7 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { Image } from "npm:imagescript@1.3.0";
+import { Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { SITES_PLANS, mapLegacyPlan, type SitesPlanSlug } from "../_shared/sitesPlans.ts";
 
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     const body=parsed.data;
     if(body.action==="resolve") {
       const paths=(body.paths??[]).filter(p=>p.startsWith(`${merchant.id}/`));
-      const {data:assets,error}=await client.from("merchant_media_assets").select("path").eq("merchant_id",merchant.id).in("path",paths);if(error)throw error;
+      const {data:assets,error}=await client.from("merchant_media_assets").select("path").eq("merchant_id",merchant.id).eq("deleting",false).in("path",paths);if(error)throw error;
       const urls=await Promise.all((assets??[]).map(async a=>{const {data,error}=await client.storage.from(bucket).createSignedUrl(a.path,3600);if(error)throw error;return [delivery(a.path),data!.signedUrl];}));
       return json({urls:Object.fromEntries(urls)});
     }
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
           }
         }
       }
-      let query=client.from("merchant_media_assets").select("*",{count:"exact"}).eq("merchant_id",merchant.id);
+      let query=client.from("merchant_media_assets").select("*",{count:"exact"}).eq("merchant_id",merchant.id).eq("deleting",false);
       if(body.search) query=query.ilike("name",`%${body.search.replace(/[%_]/g,"")}%`);
       if(body.filter) query=query.eq("folder",body.filter);
       query=body.sort==="name"?query.order("name").order("id"):query.order("created_at",{ascending:false}).order("id");
@@ -106,9 +106,10 @@ Deno.serve(async (req) => {
       const patch={...(body.name!==undefined?{name:body.name}:{}),...(body.folder!==undefined?{folder:body.folder}:{}),...(body.alt_text!==undefined?{alt_text:body.alt_text}:{})};
       const {error}=await client.from("merchant_media_assets").update(patch).eq("id",asset.id);if(error)throw error;return json({ok:true});
     }
-    const {data:references,error:refsError}=await admin.rpc("sites_media_references",{_path:asset.path});if(refsError)throw refsError;
+    const {data:reservation,error:refsError}=await admin.rpc("sites_media_begin_delete",{_asset:asset.id,_merchant:merchant.id});if(refsError)throw refsError;
+    const references=reservation?.references;
     if(references?.length)return json({error:`This image is used by: ${references.join(", ")}. Choose another image in the editor; its file is kept to protect your live site and versions.`,references},409);
-    const {error:removeError}=await client.storage.from(bucket).remove([asset.path,...(asset.preview_path?[asset.preview_path]:[])]);if(removeError)throw removeError;
+    const {error:removeError}=await client.storage.from(bucket).remove([asset.path,...(asset.preview_path?[asset.preview_path]:[])]);if(removeError){await admin.from("merchant_media_assets").update({deleting:false}).eq("id",asset.id);throw removeError;}
     const {error:deleteError}=await client.from("merchant_media_assets").delete().eq("id",asset.id);if(deleteError)throw deleteError;
     return json({ok:true});
   } catch(error) { console.error("sites-media",error instanceof Error?error.message:"Operation failed");return json({error:"Could not finish the image operation. Please try again."},500); }

@@ -1,5 +1,6 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { Design, Section, Theme } from "@/lib/orders/builder/schema";
+import { resolveBrand, type ElementField, type ElementTarget } from "@/lib/orders/builder/personalization";
 import { pageSections, siteNav } from "@/lib/sites/pageTemplates";
 
 /**
@@ -15,6 +16,8 @@ export interface SiteStoreInfo {
   hours?: string;
   pickupInfo?: string;
   location?: string;
+  logoSize?: number;
+  logoAlign?: "left" | "center";
 }
 
 interface Props {
@@ -26,6 +29,10 @@ interface Props {
   renderProducts: (opts: { featured?: number; heading?: string }) => ReactNode;
   selectedId?: string | null;
   onSelect?: (id: string) => void;
+  onElementSelect?: (target: Omit<ElementTarget, "pageId">) => void;
+  inlineTarget?: ElementTarget | null;
+  onTextCommit?: (value: string) => void;
+  onTextCancel?: () => void;
   viewport?: "desktop" | "tablet" | "mobile";
   /** Extra page to show (null/undefined = Home). */
   pageSlug?: string | null;
@@ -33,6 +40,35 @@ interface Props {
   pageHref?: (slug: string | null) => string;
   /** Editor: intercept page link clicks instead of navigating. */
   onNavigate?: (slug: string | null) => void;
+}
+
+const InlineMode = createContext<{ target?: ElementTarget | null; commit?: (v: string) => void; cancel?: () => void }>({});
+const CurrentSection = createContext("");
+function InlineText({ value, field }: { value?: string; field: ElementField }) {
+  const inline = useContext(InlineMode), section = useContext(CurrentSection);
+  const [text, setText] = useState(value ?? "");
+  const active = inline.target?.sectionId === section && inline.target.field === field;
+  useEffect(() => { if (active) setText(value ?? ""); }, [active]);
+  if (!active) return <>{value}</>;
+  const limit = field === "heading" ? 140 : field === "body" ? 2000 : field === "info" ? 160 : field === "eyebrow" || field === "tagline" ? 60 : field === "headerCta" ? 30 : 40;
+  return <span className="inline-block w-full rounded-xl border bg-[var(--site-bg)] p-2 text-[var(--site-text)]" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <textarea aria-label={`Edit ${field} text`} autoFocus value={text} maxLength={limit} rows={field === "body" ? 4 : 2} className="block w-full resize-y bg-transparent text-base leading-normal" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Escape") inline.cancel?.(); if ((e.ctrlKey || e.metaKey) && e.key === "Enter") inline.commit?.(text); }} />
+    <span className="flex gap-2 text-xs leading-normal"><button type="button" className="min-h-10 rounded-lg border px-3" onClick={() => inline.commit?.(text)}>Apply text</button><button type="button" className="min-h-10 px-3" onClick={() => inline.cancel?.()}>Cancel text</button></span>
+  </span>;
+}
+
+const EditMode = createContext(false);
+const fieldAttrs = (editing: boolean, field: ElementField, index?: number) => editing ? {
+  "data-edit-field": field, "data-edit-index": index,
+  tabIndex: 0, role: "button", "aria-label": `Edit ${field}${index === undefined ? "" : ` ${index + 1}`}`,
+} : {};
+
+function SiteImage({ src, alt = "", className, style, frame, index }: { src: string; alt?: string; className?: string; style?: CSSProperties; frame?: Section["props"]["imageFrame"]; index?: number }) {
+  const editing = useContext(EditMode);
+  const attrs = fieldAttrs(editing, index === undefined ? "image" : "images", index);
+  const position = frame ? `${frame.x}% ${frame.y}%` : style?.objectPosition;
+  if (!frame || frame.zoom === 1) return <img {...attrs} src={src} alt={alt} loading="lazy" className={className} style={{ ...style, objectPosition: position }} />;
+  return <span {...attrs} className={`${className} block overflow-hidden`} style={style}><img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: position, transform: `scale(${frame.zoom})`, transformOrigin: position }} /></span>;
 }
 
 type NavLink = { label: string; slug: string | null };
@@ -130,7 +166,7 @@ const Countdown = ({ date }: { date?: string }) => {
 };
 
 const H = ({ children, size = 1 }: { children: ReactNode; size?: number }) => (
-  <h2 className="font-semibold leading-[1.05] tracking-tight" style={{ color: "inherit", fontFamily: "var(--site-heading)", fontSize: `calc(clamp(1.8rem, 4vw, 2.8rem) * var(--site-hscale) * ${size})` }}>
+  <h2 {...fieldAttrs(useContext(EditMode), "heading")} className="font-semibold leading-[1.05] tracking-tight" style={{ color: "inherit", fontFamily: "var(--site-heading)", fontSize: `calc(clamp(1.8rem, 4vw, 2.8rem) * var(--site-hscale) * ${size})` }}>
     {children}
   </h2>
 );
@@ -146,15 +182,16 @@ const Items = ({ items, cols = 2 }: { items: { title?: string; text?: string }[]
   </div>
 );
 
-const Eyebrow = ({ text }: { text?: string }) => text ? <p className="mb-4 text-xs font-medium uppercase tracking-[0.28em] opacity-75">{text}</p> : null;
+const Eyebrow = ({ text }: { text?: string }) => { const editing = useContext(EditMode); return text ? <p {...fieldAttrs(editing, "eyebrow")} className="mb-4 text-xs font-medium uppercase tracking-[0.28em] opacity-75"><InlineText value={text} field="eyebrow" /></p> : null; };
 
 /** Eyebrow, heading and an optional "View all" link on the right. */
 const Head = ({ p, size, center }: { p: Section["props"]; size?: number; center?: boolean }) => {
+  const editing = useContext(EditMode);
   if (!p.heading && !p.eyebrow) return null;
   return (
     <div className={`flex flex-wrap items-end gap-4 ${center ? "justify-center text-center" : "justify-between"}`}>
-      <div><Eyebrow text={p.eyebrow} />{p.heading && <H size={size}>{p.heading}</H>}</div>
-      {p.linkLabel && !center && <span className="text-sm font-medium underline-offset-4 hover:underline">{p.linkLabel} →</span>}
+      <div><Eyebrow text={p.eyebrow} />{p.heading && <H size={size}><InlineText value={p.heading} field="heading" /></H>}</div>
+      {p.linkLabel && !center && <span {...fieldAttrs(editing, "linkLabel")} className="text-sm font-medium underline-offset-4 hover:underline"><InlineText value={p.linkLabel} field="linkLabel" /> →</span>}
     </div>
   );
 };
@@ -162,18 +199,20 @@ const Head = ({ p, size, center }: { p: Section["props"]; size?: number; center?
 const FOCUS: Record<string, string> = { center: "center", top: "center top", bottom: "center bottom", left: "left center", right: "right center" };
 
 const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: SiteStoreInfo; renderProducts: Props["renderProducts"]; nav: NavInfo }) => {
+  const editing = useContext(EditMode);
+  const attrs = (field: ElementField, index?: number) => fieldAttrs(editing, field, index);
   const p = s.props;
   const center = s.style.align === "center";
   switch (s.type) {
     case "header":
       return (
-        <div className={`flex flex-wrap items-center gap-3 ${center ? "justify-center" : ""}`}>
-          {store.logoUrl ? <img src={store.logoUrl} alt="" className="h-10 w-10 object-cover" style={{ borderRadius: "var(--site-radius)" }} />
+        <div className={`flex flex-wrap items-center gap-3 ${center || store.logoAlign === "center" ? "justify-center" : ""}`}>
+          {store.logoUrl ? <img {...attrs("logo")} src={store.logoUrl} alt={`${store.name} logo`} className={store.logoSize ? "max-w-[180px] shrink-0 object-contain" : "h-10 w-10 object-cover"} style={{ borderRadius: "var(--site-radius)", ...(store.logoSize ? { height: store.logoSize, width: "auto" } : {}) }} />
             : store.monogram === "" ? null : <span className="flex h-10 w-10 items-center justify-center text-sm font-bold" style={{ background: "var(--site-accent)", color: "var(--site-accent-text)", borderRadius: "var(--site-radius)" }}>{store.monogram ?? store.name.slice(0, 2).toUpperCase()}</span>}
-          <span className="leading-tight"><span className="block text-lg font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{store.name}</span>
-            {p.tagline && <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.24em] opacity-70">{p.tagline}</span>}</span>
+          <span className="leading-tight"><span {...attrs("logo")} className="block text-lg font-semibold" style={{ fontFamily: "var(--site-heading)" }}>{store.name}</span>
+            {p.tagline && <span {...attrs("tagline")} className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.24em] opacity-70"><InlineText value={p.tagline} field="tagline" /></span>}</span>
           {nav.href && nav.header.length > 1 && <NavLinks links={nav.header} nav={nav} className="site-nav ml-auto flex flex-wrap justify-end gap-x-5 gap-y-1 text-sm" />}
-          {p.headerCta && <span className={`${nav.href && nav.header.length > 1 ? "" : "ml-auto"} px-4 py-2 text-xs font-semibold`} style={siteButtonStyle}>{p.headerCta}</span>}
+          {p.headerCta && <span {...attrs("headerCta")} className={`${nav.href && nav.header.length > 1 ? "" : "ml-auto"} px-4 py-2 text-xs font-semibold`} style={siteButtonStyle}><InlineText value={p.headerCta} field="headerCta" /></span>}
         </div>
       );
     case "hero": {
@@ -181,22 +220,22 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
       const btn = (p.cta || p.cta2 || p.info) && (
         <>
           {(p.cta || p.cta2) && <div className={`mt-8 flex flex-wrap gap-3 ${center ? "justify-center" : ""}`}>
-            {p.cta && <a href="#order" className="inline-block w-fit px-6 py-3 text-sm font-semibold" style={layout === "full" ? { border: "1px solid #ffffff", color: "#ffffff", borderRadius: "var(--site-radius)" } : siteButtonStyle}>{p.cta}</a>}
-            {p.cta2 && <a href="#order" className="inline-block w-fit border px-6 py-3 text-sm font-semibold" style={{ borderColor: "currentColor", borderRadius: "var(--site-btn-radius, var(--site-radius))" }}>{p.cta2}</a>}
+            {p.cta && <a {...attrs("cta")} href="#order" className="inline-block w-fit px-6 py-3 text-sm font-semibold" style={layout === "full" ? { border: "1px solid #ffffff", color: "#ffffff", borderRadius: "var(--site-radius)" } : siteButtonStyle}><InlineText value={p.cta} field="cta" /></a>}
+            {p.cta2 && <a {...attrs("cta2")} href="#order" className="inline-block w-fit border px-6 py-3 text-sm font-semibold" style={{ borderColor: "currentColor", borderRadius: "var(--site-btn-radius, var(--site-radius))" }}><InlineText value={p.cta2} field="cta2" /></a>}
           </div>}
-          {p.info && <p className="mt-6 text-sm opacity-80">{p.info}</p>}
+          {p.info && <p {...attrs("info")} className="mt-6 text-sm opacity-80"><InlineText value={p.info} field="info" /></p>}
         </>
       );
       const pos = FOCUS[p.focus ?? "center"];
-      const h1 = <h1 className="font-semibold leading-[1.02] tracking-tight" style={{ color: "inherit", fontFamily: "var(--site-heading)", fontSize: "calc(clamp(2.4rem, 6vw, 4.2rem) * var(--site-hscale))" }}>{p.heading || store.name}</h1>;
+      const h1 = <h1 {...attrs("heading")} className="font-semibold leading-[1.02] tracking-tight" style={{ color: "inherit", fontFamily: "var(--site-heading)", fontSize: "calc(clamp(2.4rem, 6vw, 4.2rem) * var(--site-hscale))" }}><InlineText value={p.heading || store.name} field="heading" /></h1>;
       if (layout === "full") {
         return (
           <div className="relative -mx-5 overflow-hidden md:-mx-8" style={{ borderRadius: "var(--site-radius)" }}>
-            {p.image && <img src={p.image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: pos }} />}
+            {p.image && <SiteImage src={p.image} alt={p.imageAlt} frame={p.imageFrame} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: pos }} />}
             <div className="absolute inset-0" style={{ background: p.overlay === undefined ? "linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.6))" : `linear-gradient(90deg, rgba(0,0,0,${p.overlay / 100}), rgba(0,0,0,${p.overlay / 250}))` }} />
             <div className={`relative flex min-h-[26rem] flex-col p-8 md:p-12 ${p.overlay === undefined ? "justify-end" : "min-h-[30rem] justify-center"} ${center ? "items-center text-center" : ""}`} style={{ color: "#ffffff" }}>
               <Eyebrow text={p.eyebrow} />{h1}
-              {p.body && <p className="mt-5 max-w-xl text-lg leading-relaxed opacity-90">{p.body}</p>}
+              {p.body && <p {...attrs("body")} className="mt-5 max-w-xl text-lg leading-relaxed opacity-90"><InlineText value={p.body} field="body" /></p>}
               {btn}
             </div>
           </div>
@@ -206,9 +245,9 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
         return (
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow text={p.eyebrow} />{h1}
-            {p.body && <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed opacity-80">{p.body}</p>}
+            {p.body && <p {...attrs("body")} className="mx-auto mt-5 max-w-xl text-lg leading-relaxed opacity-80"><InlineText value={p.body} field="body" /></p>}
             {btn}
-            {p.image && <img src={p.image} alt="" className="mt-12 aspect-[16/9] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />}
+            {p.image && <SiteImage src={p.image} alt={p.imageAlt} frame={p.imageFrame} className="mt-12 aspect-[16/9] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />}
           </div>
         );
       }
@@ -216,10 +255,10 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
         <div className={`grid items-center gap-10 ${p.image ? "md:grid-cols-2" : ""} ${center ? "text-center" : ""}`}>
           <div className={center && !p.image ? "mx-auto max-w-2xl" : ""}>
             <Eyebrow text={p.eyebrow} />{h1}
-            {p.body && <p className="mt-5 max-w-xl text-lg leading-relaxed opacity-80" style={center ? { marginInline: "auto" } : undefined}>{p.body}</p>}
+            {p.body && <p {...attrs("body")} className="mt-5 max-w-xl text-lg leading-relaxed opacity-80" style={center ? { marginInline: "auto" } : undefined}><InlineText value={p.body} field="body" /></p>}
             {btn}
           </div>
-          {p.image && <img src={p.image} alt="" className="aspect-[4/3] w-full object-cover" style={{ borderRadius: "var(--site-radius)", objectPosition: pos }} />}
+          {p.image && <SiteImage src={p.image} alt={p.imageAlt} frame={p.imageFrame} className="aspect-[4/3] w-full object-cover" style={{ borderRadius: "var(--site-radius)", objectPosition: pos }} />}
         </div>
       );
     }
@@ -227,10 +266,10 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
       return (
         <div className={`grid gap-10 ${p.image ? "md:grid-cols-2" : ""} ${center ? "text-center" : ""}`}>
           <div className={center ? "mx-auto max-w-2xl" : "max-w-2xl"}>
-            <Eyebrow text={p.eyebrow} />{p.heading && <H>{p.heading}</H>}
-            {p.body && <p className="mt-5 whitespace-pre-line leading-relaxed opacity-80">{p.body}</p>}
+            <Eyebrow text={p.eyebrow} />{p.heading && <H><InlineText value={p.heading} field="heading" /></H>}
+            {p.body && <p {...attrs("body")} className="mt-5 whitespace-pre-line leading-relaxed opacity-80"><InlineText value={p.body} field="body" /></p>}
           </div>
-          {p.image && <img src={p.image} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />}
+          {p.image && <SiteImage src={p.image} alt={p.imageAlt} frame={p.imageFrame} className="aspect-[4/3] w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />}
         </div>
       );
     case "products":
@@ -259,15 +298,15 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
     case "gallery":
       return (
         <div className={center ? "text-center" : ""}>
-          {p.heading && <H>{p.heading}</H>}
+          {p.heading && <H><InlineText value={p.heading} field="heading" /></H>}
           <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
-            {(p.images ?? []).map((src, i) => <img key={i} src={src} alt="" loading="lazy" className="aspect-square w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />)}
+            {(p.images ?? []).map((src, i) => <SiteImage key={i} src={src} alt={p.imageAlts?.[i]} index={i} frame={p.imageFrame} className="aspect-square w-full object-cover" style={{ borderRadius: "var(--site-radius)" }} />)}
             {(p.images ?? []).length === 0 && <p className="col-span-full text-sm opacity-60">Add photos to your gallery.</p>}
           </div>
         </div>
       );
     case "announcement":
-      return <p className="text-center text-sm font-semibold tracking-wide">{p.body}</p>;
+      return <p {...attrs("body")} className="text-center text-sm font-semibold tracking-wide"><InlineText value={p.body} field="body" /></p>;
     case "portfolio":
       return (
         <div className={center ? "text-center" : ""}>
@@ -282,7 +321,7 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
               ))}
             </div>
           ) : <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {(p.images ?? []).map((src, i) => <img key={i} src={src} alt="" loading="lazy" className={`w-full object-cover ${i % 3 === 0 ? "aspect-[4/5] md:row-span-2 md:h-full" : "aspect-[4/3]"}`} style={{ borderRadius: "var(--site-radius)" }} />)}
+            {(p.images ?? []).map((src, i) => <SiteImage key={i} src={src} alt={p.imageAlts?.[i]} index={i} frame={p.imageFrame} className={`w-full object-cover ${i % 3 === 0 ? "aspect-[4/5] md:row-span-2 md:h-full" : "aspect-[4/3]"}`} style={{ borderRadius: "var(--site-radius)" }} />)}
             {(p.images ?? []).length === 0 && <p className="col-span-full text-sm opacity-60">Add your best work.</p>}
           </div>}
         </div>
@@ -290,7 +329,7 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
     case "steps":
       return (
         <div className={center ? "text-center" : ""}>
-          {p.heading && <H>{p.heading}</H>}
+          {p.heading && <H><InlineText value={p.heading} field="heading" /></H>}
           <ol className="mt-8 grid gap-6 text-left sm:grid-cols-3">
             {(p.items ?? []).map((it, i) => (
               <li key={i}>
@@ -305,19 +344,19 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
     case "countdown":
       return (
         <div className={center ? "text-center" : ""}>
-          {p.heading && <H>{p.heading}</H>}
-          {p.body && <p className="mt-4 opacity-80">{p.body}</p>}
+          {p.heading && <H><InlineText value={p.heading} field="heading" /></H>}
+          {p.body && <p {...attrs("body")} className="mt-4 opacity-80"><InlineText value={p.body} field="body" /></p>}
           <Countdown date={p.date} />
         </div>
       );
     case "promo":
-      return <p className={`text-base font-semibold ${center ? "text-center" : ""}`}>{p.body}</p>;
+      return <p {...attrs("body")} className={`text-base font-semibold ${center ? "text-center" : ""}`}><InlineText value={p.body} field="body" /></p>;
     case "contact":
       return (
         <div className={center ? "text-center" : ""}>
-          <Eyebrow text={p.eyebrow} />{p.heading && <H>{p.heading}</H>}
-          {p.body && <p className="mt-4 max-w-xl opacity-80" style={center ? { marginInline: "auto" } : undefined}>{p.body}</p>}
-          {p.cta && <span className="mt-6 inline-block border px-5 py-2.5 text-sm font-semibold" style={{ borderColor: "currentColor", borderRadius: "var(--site-radius)" }}>{p.cta}</span>}
+          <Eyebrow text={p.eyebrow} />{p.heading && <H><InlineText value={p.heading} field="heading" /></H>}
+          {p.body && <p {...attrs("body")} className="mt-4 max-w-xl opacity-80" style={center ? { marginInline: "auto" } : undefined}><InlineText value={p.body} field="body" /></p>}
+          {p.cta && <span {...attrs("cta")} className="mt-6 inline-block border px-5 py-2.5 text-sm font-semibold" style={{ borderColor: "currentColor", borderRadius: "var(--site-radius)" }}><InlineText value={p.cta} field="cta" /></span>}
           <div className="mt-6 space-y-1 text-sm">
             {p.email && <p>{p.email}</p>}
             {p.phone && <p>{p.phone}</p>}
@@ -328,7 +367,7 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
     case "hours":
       return (
         <div className={center ? "text-center" : ""}>
-          {p.heading && <H size={0.8}>{p.heading}</H>}
+          {p.heading && <H size={0.8}><InlineText value={p.heading} field="heading" /></H>}
           <p className="mt-4 whitespace-pre-line opacity-80">{p.body || store.hours || "Hours coming soon."}</p>
           {store.pickupInfo && <p className="mt-2 text-sm opacity-60">{store.pickupInfo}</p>}
         </div>
@@ -344,7 +383,8 @@ const SectionBody = ({ s, store, renderProducts, nav }: { s: Section; store: Sit
   }
 };
 
-const SiteRenderer = ({ showBranding = false, design, store, renderProducts, selectedId, onSelect, viewport = "desktop", pageSlug = null, pageHref, onNavigate }: Props) => {
+const SiteRenderer = ({ showBranding = false, design, store, renderProducts, selectedId, onSelect, onElementSelect, inlineTarget, onTextCommit, onTextCancel, viewport = "desktop", pageSlug = null, pageHref, onNavigate }: Props) => {
+  store = resolveBrand(design, store);
   const navPages = siteNav(design);
   const nav: NavInfo = {
     header: [{ label: "Home", slug: null }, ...navPages.header.map((p) => ({ label: p.title, slug: p.slug }))],
@@ -361,7 +401,7 @@ const SiteRenderer = ({ showBranding = false, design, store, renderProducts, sel
   const vpClass = viewport === "mobile" ? "site-mobile" : viewport === "tablet" ? "site-tablet" : "";
 
   return (
-    <div style={vars} className={`transition-colors duration-500 ${vpClass} ${L.root}`} data-site-layout={layout}>
+    <InlineMode.Provider value={{ target: inlineTarget, commit: onTextCommit, cancel: onTextCancel }}><EditMode.Provider value={!!onSelect}><div style={vars} className={`transition-colors duration-500 ${vpClass} ${L.root}`} data-site-layout={layout}>
       {sections.filter((s) => !s.hidden || onSelect).map((s) => {
         const editing = !!onSelect;
         return (
@@ -370,10 +410,14 @@ const SiteRenderer = ({ showBranding = false, design, store, renderProducts, sel
             style={{ ...bgStyle(s), opacity: s.hidden ? 0.35 : 1, borderColor: "color-mix(in srgb, var(--site-text) 14%, transparent)" }}
             className={`${s.type === "header" || s.type === "footer" || s.type === "announcement" ? (s.type === "announcement" ? "py-3" : "py-6") : PAD[s.style.spacing]} ${s.type === "header" ? L.header : s.type !== "footer" && s.type !== "announcement" && s.type !== "promo" && s.type !== "hero" ? L.section : ""} ${editing ? "relative cursor-pointer outline-offset-[-3px] hover:outline hover:outline-2 hover:outline-[var(--site-accent)]" : ""} ${selectedId === s.id ? "outline outline-[3px] outline-[var(--site-accent)]" : ""}`}
             data-section={s.type}
-            onClick={editing ? (e) => { e.preventDefault(); onSelect!(s.id); } : undefined}
+            onClick={editing ? (e) => { e.preventDefault(); const el = (e.target as HTMLElement).closest<HTMLElement>("[data-edit-field]");
+              if (el && onElementSelect) onElementSelect({ sectionId: s.id, field: el.dataset.editField as ElementField, ...(el.dataset.editIndex !== undefined ? { index: Number(el.dataset.editIndex) } : {}) });
+              else onSelect!(s.id);
+            } : undefined}
+            onKeyDown={editing ? (e) => { if ((e.key === "Enter" || e.key === " ") && (e.target as HTMLElement).hasAttribute("data-edit-field")) { e.preventDefault(); e.stopPropagation(); (e.target as HTMLElement).click(); } } : undefined}
           >
             <div className={`mx-auto px-5 ${narrow ? "max-w-full" : `${WIDTH[t.contentWidth ?? "normal"]} md:px-8`}`}>
-              <SectionBody s={s} store={store} renderProducts={renderProducts} nav={nav} />
+              <CurrentSection.Provider value={s.id}><SectionBody s={s} store={store} renderProducts={renderProducts} nav={nav} /></CurrentSection.Provider>
             </div>
           </section>
         );
@@ -383,7 +427,7 @@ const SiteRenderer = ({ showBranding = false, design, store, renderProducts, sel
           <a href="/sites" className="hover:underline">Powered by Loumilab Sites</a>
         </p>
       )}
-    </div>
+    </div></EditMode.Provider></InlineMode.Provider>
   );
 };
 

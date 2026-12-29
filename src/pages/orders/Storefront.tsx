@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import { ITEM_ACTIONS, inquiryCta, requestTypeFor, resolveItemAction, type RequestType } from "@/lib/orders/paymentsMode";
 import SiteRenderer, { siteThemeVars } from "@/components/orders/builder/SiteRenderer";
 import { usePublishedDesign } from "@/lib/orders/builder/queries";
+import StorefrontFavicon from "@/components/orders/builder/StorefrontFavicon";
 
 const jsonLdCache = new Map<string, Record<string, unknown>[]>();
 
@@ -339,6 +340,7 @@ const Storefront = () => {
 
       {isLive && design && (
         <div className="pb-32">
+          <StorefrontFavicon url={design.brand?.favicon} />
           <SiteRenderer
             design={design}
             pageSlug={pageSlug ?? null}

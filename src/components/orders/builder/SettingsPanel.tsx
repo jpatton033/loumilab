@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { uploadMerchantImage } from "@/lib/orders/media";
+import MediaLibrary from "./MediaLibrary";
 import { FONTS, HERO_LAYOUTS, SECTION_LABELS, type Design, type Section, type Theme } from "@/lib/orders/builder/schema";
 import { FONT_PAIRS, HERO_LAYOUT_LABELS, PALETTES, STYLE_PRESETS, applyFontPair, applyPalette, applyStyle } from "@/lib/orders/builder/presets";
 import { TEMPLATES } from "@/lib/orders/builder/templates";
@@ -26,25 +26,14 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 );
 
 const ImagePick = ({ merchantId, value, onChange }: { merchantId: string; value?: string; onChange: (url: string) => void }) => {
-  const ref = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  return (
-    <div className="flex items-center gap-3">
-      {value ? <img src={value} alt="" className="h-14 w-20 rounded-lg object-cover" /> : <div className="h-14 w-20 rounded-lg bg-secondary" />}
-      <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={busy} onClick={() => ref.current?.click()}>
-        <ImagePlus size={14} /> {busy ? "Uploading…" : value ? "Replace" : "Upload"}
-      </Button>
+  const [open, setOpen] = useState(false);
+  return <div className="space-y-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => setOpen(true)}><ImagePlus size={14} />{value ? "Replace image" : "Choose image"}</Button>
       {value && <Button type="button" size="sm" variant="ghost" aria-label="Remove image" onClick={() => onChange("")}><X size={14} /></Button>}
-      <input ref={ref} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={async (e) => {
-        const f = e.target.files?.[0]; e.target.value = "";
-        if (!f) return;
-        setBusy(true);
-        try { onChange((await uploadMerchantImage(merchantId, "hero", f)).url); }
-        catch (err) { toast.error(err instanceof Error ? err.message : "Upload failed"); }
-        finally { setBusy(false); }
-      }} />
     </div>
-  );
+    <MediaLibrary merchantId={merchantId} open={open} onOpenChange={setOpen} onPick={a => onChange(a.url)} />
+  </div>;
 };
 
 const HAS: Record<string, (keyof Section["props"])[]> = {
@@ -78,16 +67,16 @@ export const SectionSettings = ({ section, merchantId, caps, onChange }: { secti
       {fields.includes("email") && <Field label="Email"><Input aria-label="Email" type="email" value={p.email ?? ""} maxLength={120} onChange={(e) => set({ email: e.target.value })} /></Field>}
       {fields.includes("phone") && <Field label="Phone"><Input aria-label="Phone" value={p.phone ?? ""} maxLength={40} onChange={(e) => set({ phone: e.target.value })} /></Field>}
       {fields.includes("count") && <Field label="How many to show"><Seg value={String(p.count ?? 3) as "3"} options={[["2", "2"], ["3", "3"], ["4", "4"], ["6", "6"]] as ["3", string][]} onChange={(v) => set({ count: Number(v) })} /></Field>}
-      {fields.includes("image") && <Field label="Image"><ImagePick merchantId={merchantId} value={p.image} onChange={(url) => set({ image: url })} /></Field>}
+      {fields.includes("image") && <><Field label="Image"><ImagePick merchantId={merchantId} value={p.image} onChange={(url) => set({ image: url })} /></Field><Field label="Image description"><Input aria-label="Image description" value={p.imageAlt ?? ""} maxLength={500} onChange={e => set({ imageAlt: e.target.value })} /></Field></>}
       {fields.includes("images") && (
         <Field label="Photos">
           <div className="grid grid-cols-3 gap-2">
             {(p.images ?? []).map((src, i) => (
-              <div key={i} className="relative"><img src={src} alt="" className="aspect-square w-full rounded-lg object-cover" />
-                <button type="button" aria-label="Remove photo" className="absolute right-1 top-1 rounded-full bg-background p-1" onClick={() => set({ images: (p.images ?? []).filter((_, j) => j !== i) })}><X size={12} /></button></div>
+              <div key={i} className="relative"><span className="flex aspect-square items-center justify-center rounded-lg bg-secondary text-xs">Photo {i + 1}</span>
+                <button type="button" aria-label="Remove photo" className="absolute right-1 top-1 rounded-full bg-background p-1" onClick={() => set({ images: (p.images ?? []).filter((_, j) => j !== i), imageAlts: (p.imageAlts ?? []).filter((_, j) => j !== i) })}><X size={12} /></button></div>
             ))}
           </div>
-          {(p.images?.length ?? 0) < 12 && <ImagePick merchantId={merchantId} onChange={(url) => url && set({ images: [...(p.images ?? []), url] })} />}
+          {(p.images?.length ?? 0) < 12 && <ImagePick merchantId={merchantId} onChange={(url) => url && set({ images: [...(p.images ?? []), url], imageAlts: [...(p.images ?? []).map((_, i) => p.imageAlts?.[i] ?? ""), ""] })} />}
         </Field>
       )}
       {fields.includes("items") && (

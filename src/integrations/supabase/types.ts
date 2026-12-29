@@ -3560,6 +3560,7 @@ export type Database = {
           alt_text: string
           bytes: number
           created_at: string
+          deleting: boolean
           folder: string
           height: number
           id: string
@@ -3575,6 +3576,7 @@ export type Database = {
           alt_text?: string
           bytes?: number
           created_at?: string
+          deleting?: boolean
           folder?: string
           height?: number
           id?: string
@@ -3589,6 +3591,7 @@ export type Database = {
           alt_text?: string
           bytes?: number
           created_at?: string
+          deleting?: boolean
           folder?: string
           height?: number
           id?: string
@@ -9636,6 +9639,10 @@ export type Database = {
       sites_extend_trial: {
         Args: { _days: number; _reason: string; _trial: string }
         Returns: undefined
+      }
+      sites_media_begin_delete: {
+        Args: { _asset: string; _merchant: string }
+        Returns: Json
       }
       sites_media_contains: {
         Args: { _path: string; _value: string }

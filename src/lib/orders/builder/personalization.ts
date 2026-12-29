@@ -8,7 +8,7 @@ export function resolveBrand(design: Design, legacy: { name: string; logoUrl?: s
   return { ...legacy, name: design.brand?.name ?? legacy.name,
     logoUrl: design.brand?.logo === undefined ? legacy.logoUrl : design.brand.logo,
     monogram: design.brand?.logo === null ? "" : legacy.monogram,
-    logoSize: design.brand?.logoSize, logoAlign: design.brand?.logoAlign };
+    logoSize: design.brand?.logoSize ?? (design.brand?.logo ? 40 : undefined), logoAlign: design.brand?.logoAlign };
 }
 
 export function editElement(design: Design, target: ElementTarget, value: string): Design {

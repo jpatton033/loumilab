@@ -30,6 +30,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { resolveItemAction } from "@/lib/orders/paymentsMode";
 import ProductCatalog from "@/components/orders/ProductCatalog";
 import PagesPanel from "@/components/orders/builder/PagesPanel";
+import BrandSettings from "@/components/orders/builder/BrandSettings";
+import MediaLibrary from "@/components/orders/builder/MediaLibrary";
+import ElementToolbar from "@/components/orders/builder/ElementToolbar";
+import { createSaveQueue, editElement, type ElementTarget } from "@/lib/orders/builder/personalization";
+import { useDraftMedia } from "@/lib/orders/builder/mediaLibrary";
 import { SectionSettings, ThemeSettings } from "@/components/orders/builder/SettingsPanel";
 
 /** Key-order-independent JSON, since the database reorders object keys. */
@@ -107,13 +112,35 @@ const WebsiteBuilder = () => {
   const [mobileTab, setMobileTab] = useState<"sections" | "edit" | "preview">("preview");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "unsaved" | "error">("saved");
   const exists = useRef(false);
+  const [element, setElement] = useState<ElementTarget | null>(null);
+  const [inlineTarget, setInlineTarget] = useState<ElementTarget | null>(null);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const locked = useRef(false);
+  const latest = useRef<Design | null>(design); latest.current = design;
+  const saved = useRef("");
+  const queue = useRef(createSaveQueue(async (job: { design: Design; store: BuilderStore }) => {
+    await saveDraft(job.store.id, job.store.merchant_id, job.design, exists.current);
+    exists.current = true;
+    saved.current = stableJson(job.design);
+  }));
+  const previewDesign = useDraftMedia(design, merchant?.id);
+  const persist = useCallback(async (snapshot: Design, currentStore: BuilderStore) => {
+    const parsed = validateDesign(snapshot, { sells });
+    if (!parsed.success) { setSaveState("error"); throw new Error(parsed.error.issues[0]?.message ?? "Check your design."); }
+    setSaveState("saving");
+    try {
+      await queue.current({ design: snapshot, store: currentStore });
+      setSaveState(stableJson(latest.current) === saved.current ? "saved" : "unsaved");
+    } catch (error) { setSaveState(stableJson(latest.current) === stableJson(snapshot) ? "error" : "unsaved"); throw error; }
+  }, [sells]);
 
   // Load the saved draft, or build a starting design from the store's current details.
   useEffect(() => {
     if (design || !store || rowLoading) return;
     exists.current = !!row;
     const parsed = row ? validateDesign(row.draft, { sells: false }) : null;
-    if (parsed?.success) { setDesign(parsed.data); return; }
+    if (parsed?.success) { setDesign(parsed.data); saved.current = stableJson(parsed.data); return; }
     const pending = getPendingTemplate();
     const base = legacyToDesign({ ...store, industry_slug: merchant?.industry_slug }, pending);
     // A look built on the public preview carries over; the store's own name, text and photo fill in.
@@ -124,32 +151,31 @@ const WebsiteBuilder = () => {
   }, [store, row, rowLoading, design, merchant?.industry_slug]);
 
   const commit = useCallback((next: Design) => {
-    setDesign((cur) => { if (cur) setPast((p) => [...p.slice(-49), cur]); return next; });
+    if (locked.current) return;
+    const current = latest.current;
+    if (current) setPast((p) => [...p.slice(-49), current]);
+    latest.current = next;
+    setDesign(next);
     setFuture([]);
     setSaveState("unsaved");
   }, []);
 
-  // Autosave the draft shortly after each change.
+  // Serialize automatic and manual saves; late responses never mark a newer edit saved.
   useEffect(() => {
-    if (!design || !store || saveState !== "unsaved") return;
-    const t = window.setTimeout(async () => {
-      const v = validateDesign(design, { sells });
-      if (!v.success) { setSaveState("error"); return; }
-      setSaveState("saving");
-      try { await saveDraft(store.id, store.merchant_id, design, exists.current); exists.current = true; setSaveState("saved"); }
-      catch { setSaveState("error"); }
-    }, 1200);
+    if (!design || !store || saveState !== "unsaved" || publishing) return;
+    const t = window.setTimeout(() => { void persist(design, store).catch(() => undefined); }, 1200);
     return () => window.clearTimeout(t);
-  }, [design, store, saveState]);
+  }, [stableJson(design), store?.id, saveState, sells, publishing]);
+  const onSave = async () => { if (!design || !store || locked.current) return; try { await persist(design, store); toast.success("Draft saved", { description: "Your live website has not changed." }); } catch (e) { toast.error((e as Error).message); } };
 
-  const undo = () => { if (!past.length || !design) return; setFuture((f) => [design, ...f]); setDesign(past[past.length - 1]); setPast((p) => p.slice(0, -1)); setSaveState("unsaved"); };
-  const redo = () => { if (!future.length || !design) return; setPast((p) => [...p, design]); setDesign(future[0]); setFuture((f) => f.slice(1)); setSaveState("unsaved"); };
+  const undo = () => { if (!past.length || !design || locked.current) return; setFuture((f) => [design, ...f]); setDesign(past[past.length - 1]); setPast((p) => p.slice(0, -1)); setSaveState("unsaved"); };
+  const redo = () => { if (!future.length || !design || locked.current) return; setPast((p) => [...p, design]); setDesign(future[0]); setFuture((f) => f.slice(1)); setSaveState("unsaved"); };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
       const el = e.target as HTMLElement;
-      if (el.closest("input, textarea, select")) return;
+      if (el.closest("input, textarea, select, [contenteditable=true]")) return;
       e.preventDefault();
       if (e.shiftKey) redo(); else undo();
     };
@@ -162,7 +188,7 @@ const WebsiteBuilder = () => {
   const curSections: Section[] = curPage ? curPage.sections : design?.sections ?? [];
   const withSections = (d: Design, sections: Section[]): Design =>
     curPage ? { ...d, pages: (d.pages ?? []).map((p) => (p.id === curPage.id ? { ...p, sections } : p)) } : { ...d, sections };
-  const selectPage = (id: string | null) => { setPageId(id); setSelected(null); };
+  const selectPage = (id: string | null) => { setPageId(id); setSelected(null); setElement(null); setInlineTarget(null); };
 
   const onDragEnd = (e: DragEndEvent) => {
     if (!design || !e.over || e.active.id === e.over.id) return;
@@ -189,25 +215,31 @@ const WebsiteBuilder = () => {
   };
 
   const onPublish = async () => {
-    if (!design) return;
+    if (!design || !store || locked.current) return;
     const v = validateDesign(design, { sells });
     if (!v.success) { toast.error(v.error.issues[0]?.message ?? "Something in your design needs attention."); return; }
+    locked.current = true; setPublishing(true); setInlineTarget(null);
     try {
-      if (saveState !== "saved") { await saveDraft(store!.id, store!.merchant_id, design, exists.current); exists.current = true; setSaveState("saved"); }
+      await persist(design, store);
       const n = await publish.mutateAsync();
       await Promise.all([refetch(), refetchVersions()]);
       toast.success(`Website published · version ${n}`, { description: "Customers now see your new design. Orders in progress weren't affected." });
     } catch (err) { toast.error(err instanceof Error ? err.message : "Couldn't publish"); }
+    finally { locked.current = false; setPublishing(false); }
   };
 
   const onRestore = async (version: number) => {
+    if (!design || !store || locked.current || !window.confirm(`Restore version ${version} and make it live now? This replaces your current draft. Images and orders are kept.`)) return;
+    locked.current = true; setPublishing(true); setElement(null); setInlineTarget(null);
     try {
+      await persist(design, store);
       await restore.mutateAsync(version);
       const { data } = await refetch(); await refetchVersions();
       const parsed = validateDesign(data?.draft, { sells: false });
-      if (parsed.success) { setDesign(parsed.data); setPast([]); setFuture([]); setSaveState("saved"); }
+      if (parsed.success) { setDesign(parsed.data); saved.current = stableJson(parsed.data); setPast([]); setFuture([]); setSaveState("saved"); }
       toast.success(`Restored version ${version}`, { description: "It's live again." });
     } catch (err) { toast.error(err instanceof Error ? err.message : "Couldn't restore"); }
+    finally { locked.current = false; setPublishing(false); }
   };
 
   const products = storeData?.products ?? [];
@@ -240,11 +272,12 @@ const WebsiteBuilder = () => {
   }
 
   const siteInfo = { name: store.name, logoUrl: store.logo_url, monogram: store.monogram ?? undefined, hours: store.hours ?? "", pickupInfo: store.pickup_info ?? "", location: store.location ?? "" };
-  const statusText = { saved: row?.published_version ? "Draft saved" : "Draft saved · not live yet", saving: "Saving…", unsaved: "Unsaved changes", error: "Couldn't save — check highlighted fields" }[saveState];
+  const statusText = { saved: stableJson(row?.published) === stableJson(design) ? "Published" : row?.published_version ? "Draft saved · unpublished changes" : "Draft saved · not live yet", saving: "Saving…", unsaved: "Unsaved changes", error: "Couldn't save — check highlighted fields" }[saveState];
   const draftDiffers = stableJson(row?.published ?? null) !== stableJson(design);
 
   const library = (
     <div className="space-y-6">
+      <Button variant="outline" className="w-full rounded-full" onClick={() => setMediaOpen(true)}>Your media library</Button>
       <PagesPanel design={design} pageId={pageId} onSelect={selectPage} onChange={commit}
         business={{ name: store.name, location: store.location ?? undefined }} />
       <div>
@@ -299,18 +332,30 @@ const WebsiteBuilder = () => {
   );
 
   const settings = selectedSection
-    ? <div className="space-y-4"><button type="button" onClick={() => setSelected(null)} className="text-xs font-medium text-muted-foreground hover:text-foreground">← Site style</button>
+    ? <div className="space-y-4"><button type="button" onClick={() => { setSelected(null); setElement(null); setInlineTarget(null); }} className="text-xs font-medium text-muted-foreground hover:text-foreground">← Brand & Appearance</button>
         <SectionSettings section={selectedSection} merchantId={store.merchant_id} caps={caps} onChange={updateSection} /></div>
-    : <><ThemeSettings design={design} caps={caps} onTheme={(theme) => commit({ ...design, theme })} onDesign={commit}
-        onTemplate={(key) => { if (key === design.template) return; if (window.confirm("Switch starting design? Your section text resets to the new design. You can undo this.")) { commit({ ...legacyToDesign({ ...store, industry_slug: merchant.industry_slug }, key), pages: design.pages }); setSelected(null); } }} />{formSettings}</>;
+    : <><BrandSettings design={design} previewDesign={previewDesign ?? design} merchantId={store.merchant_id} store={{ name: store.name, logoUrl: store.logo_url }} onChange={commit}
+        onReset={() => commit({ ...design, brand: undefined, theme: legacyToDesign({ ...store, industry_slug: merchant.industry_slug }, design.template).theme })} /><ThemeSettings design={design} caps={caps} onTheme={(theme) => commit({ ...design, theme })} onDesign={commit}
+        onTemplate={(key) => { if (key === design.template) return; if (window.confirm("Switch starting design? Your section text resets to the new design. You can undo this.")) { commit({ ...legacyToDesign({ ...store, industry_slug: merchant.industry_slug }, key), pages: design.pages, brand: design.brand }); setSelected(null); } }} />{formSettings}</>;
 
   const canvas = (
+    <div>
+    {element && selectedSection && <ElementToolbar key={`${element.sectionId}-${element.field}-${element.index ?? ""}`} target={element} section={selectedSection} merchantId={store.merchant_id}
+      previewImage={(() => { const s = [...(previewDesign?.sections ?? []), ...(previewDesign?.pages?.flatMap(p => p.sections) ?? [])].find(s => s.id === selectedSection.id); return element.field === "images" ? s?.props.images?.[element.index ?? 0] : s?.props.image; })()}
+      onText={() => setInlineTarget(element)}
+      onImage={(url, alt) => { const next = editElement(design, element, url); const patch = (s: Section) => s.id !== element.sectionId ? s : { ...s, props: { ...s.props, ...(element.field === "images" ? { imageAlts: (s.props.images ?? []).map((_, i) => i === element.index ? alt : s.props.imageAlts?.[i] ?? "") } : { imageAlt: alt }) } };
+        commit({ ...next, sections: next.sections.map(patch), pages: next.pages?.map(p => ({ ...p, sections: p.sections.map(patch) })) }); }}
+      onFrame={frame => updateSection({ ...selectedSection, props: { ...selectedSection.props, imageFrame: frame } })}
+      onSection={() => { setInlineTarget(null); setMobileTab("edit"); }} onBrand={() => { setSelected(null); setElement(null); setInlineTarget(null); setMobileTab("edit"); }}
+      onClear={() => { setElement(null); setInlineTarget(null); setSelected(null); }} />}
     <div className="mx-auto overflow-hidden rounded-2xl border border-border bg-background shadow-sm transition-[max-width] duration-300" style={{ maxWidth: WIDTH[viewport] }}>
-      <SiteRenderer design={design} store={siteInfo} renderProducts={renderProducts} selectedId={selected} viewport={viewport}
+      <SiteRenderer design={previewDesign ?? design} store={siteInfo} renderProducts={renderProducts} selectedId={selected} viewport={viewport}
         pageSlug={curPage?.slug ?? null} pageHref={(p) => (p ? `#${p}` : "#")}
         onNavigate={(slug) => selectPage(slug ? design.pages?.find((p) => p.slug === slug)?.id ?? null : null)}
-        onSelect={(id) => { setSelected(id); setMobileTab("edit"); }} />
-    </div>
+        inlineTarget={inlineTarget} onTextCancel={() => setInlineTarget(null)} onTextCommit={value => { if (!inlineTarget) return; const next = editElement(design, inlineTarget, value); const parsed = validateDesign(next, { sells }); if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Check your text."); return; } commit(next); setInlineTarget(null); }}
+        onElementSelect={target => { if (locked.current) return; setSelected(target.sectionId); setElement({ ...target, pageId }); setInlineTarget(null); }}
+        onSelect={(id) => { setSelected(id); setElement({ sectionId: id, field: "background", pageId }); setInlineTarget(null); }} />
+    </div></div>
   );
 
   return (
@@ -318,54 +363,56 @@ const WebsiteBuilder = () => {
       <SEOHead title="Site Studio — Loumilab Sites" description="Design your Loumilab Sites website." path="/sites/dashboard/website" noindex />
       <header className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-4">
         <Button asChild variant="ghost" size="sm" className="rounded-full"><Link to="/sites/dashboard"><ArrowLeft size={15} /> <span className="hidden sm:inline">Dashboard</span></Link></Button>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-4rem)]">
           <p className="truncate text-sm font-semibold">{store.name} · Website</p>
           <p className={`text-xs ${saveState === "error" ? "text-destructive" : "text-muted-foreground"}`} aria-live="polite">{statusText}</p>
         </div>
-        <div className="hidden items-center rounded-full border border-border p-1 md:flex" role="group" aria-label="Preview size">
+        <div className="flex items-center rounded-full border border-border p-1 max-sm:mr-auto" role="group" aria-label="Preview size">
           {([["desktop", Monitor], ["tablet", Tablet], ["mobile", Smartphone]] as const).map(([v, Icon]) => (
             <button key={v} type="button" aria-label={`${v} preview`} aria-pressed={viewport === v} onClick={() => setViewport(v)}
               className={`rounded-full p-2 ${viewport === v ? "bg-foreground text-background" : "text-muted-foreground"}`}><Icon size={15} /></button>
           ))}
         </div>
-        <Button variant="ghost" size="icon" aria-label="Undo" disabled={!past.length} onClick={undo}><Undo2 size={16} /></Button>
-        <Button variant="ghost" size="icon" aria-label="Redo" disabled={!future.length} onClick={redo}><Redo2 size={16} /></Button>
+        <Button variant="ghost" size="icon" aria-label="Undo" disabled={!past.length || publishing} onClick={undo}><Undo2 size={16} /></Button>
+        <Button variant="ghost" size="icon" aria-label="Redo" disabled={!future.length || publishing} onClick={redo}><Redo2 size={16} /></Button>
         <Button asChild variant="ghost" size="icon" title="Need something custom? Request specialized functionality, design help or an integration."><a href={customHref("site_studio")} target="_blank" rel="noopener" aria-label="Need something custom?" onClick={() => trackCustom("custom_solutions_cta_clicked", { source: "site_studio", product: "sites" })}><Lightbulb size={16} /></a></Button>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Version history"><History size={16} /></Button></DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" disabled={publishing} aria-label="Version history"><History size={16} /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
             <DropdownMenuLabel>Published versions</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {!versions?.length && <p className="px-2 py-2 text-sm text-muted-foreground">Nothing published yet.</p>}
             {versions?.map((v) => (
               <DropdownMenuItem key={v.version} disabled={v.version === row?.published_version} onSelect={() => onRestore(v.version)}>
-                Version {v.version} · {new Date(v.created_at).toLocaleDateString()} {v.version === row?.published_version ? "(live)" : "— restore"}
+                Version {v.version} · {new Date(v.created_at).toLocaleDateString()} {v.version === row?.published_version ? "(live)" : "— restore live"}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
         {row?.published_version ? <Button asChild variant="outline" size="sm" className="hidden rounded-full sm:inline-flex"><a href={customerHref("store", store.slug)} target="_blank" rel="noreferrer">View live</a></Button> : null}
-        <Button size="sm" className="rounded-full" disabled={publish.isPending || (!draftDiffers && saveState === "saved")} onClick={onPublish}>
-          {publish.isPending ? "Publishing…" : row?.published_version ? "Publish changes" : "Publish website"}
+        <Button size="sm" variant="outline" className="rounded-full" disabled={publishing || saveState === "saving" || saveState === "saved"} onClick={onSave}>Save draft</Button>
+        <Button size="sm" className="rounded-full" disabled={publishing || publish.isPending || (!draftDiffers && saveState === "saved")} onClick={onPublish}>
+          {publishing ? "Publishing…" : row?.published_version ? "Publish changes" : "Publish website"}
         </Button>
       </header>
 
+      <MediaLibrary merchantId={store.merchant_id} open={mediaOpen} onOpenChange={setMediaOpen} />
       {/* Desktop workspace */}
-      <div className="hidden min-h-0 flex-1 lg:grid lg:grid-cols-[280px_1fr_320px]">
+      <div className={`hidden min-h-0 flex-1 ${publishing ? "pointer-events-none opacity-70" : ""} lg:grid lg:grid-cols-[280px_1fr_320px]`}>
         <aside className="overflow-y-auto border-r border-border p-4">{library}</aside>
         <main className="overflow-y-auto bg-secondary/60 p-6">{canvas}</main>
         <aside className="overflow-y-auto border-l border-border p-5">{settings}</aside>
       </div>
 
       {/* Phones and small tablets: one panel at a time */}
-      <div className="flex min-h-0 flex-1 flex-col lg:hidden">
+      <div className={`flex min-h-0 flex-1 flex-col lg:hidden ${publishing ? "pointer-events-none opacity-70" : ""}`}>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {mobileTab === "sections" && library}
           {mobileTab === "edit" && settings}
           {mobileTab === "preview" && <div className="-mx-4 -my-4">{canvas}</div>}
         </div>
         <nav className="grid grid-cols-3 border-t border-border" aria-label="Editor panels">
-          {([["sections", "Sections", Plus], ["edit", selectedSection ? "Edit section" : "Style", Palette], ["preview", "Preview", Eye]] as const).map(([k, label, Icon]) => (
+          {([["sections", "Sections", Plus], ["edit", selectedSection ? "Edit section" : "Appearance", Palette], ["preview", "Preview", Eye]] as const).map(([k, label, Icon]) => (
             <button key={k} type="button" onClick={() => setMobileTab(k)} aria-pressed={mobileTab === k}
               className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs ${mobileTab === k ? "text-foreground" : "text-muted-foreground"}`}><Icon size={17} />{label}</button>
           ))}

@@ -603,6 +603,27 @@
       "when": 1798581705963,
       "tag": "0085_sites_media_storage_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1798583146023,
+      "tag": "0086_sites_personalization_cloud_image_host",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798583511784,
+      "tag": "0087_sites_media_atomic_deletion",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1798583917020,
+      "tag": "0088_sites_personalization_validator_names",
+      "breakpoints": true
     }
   ]
 }

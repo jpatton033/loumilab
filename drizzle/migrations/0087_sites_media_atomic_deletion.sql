@@ -1,0 +1,14 @@
+ALTER TABLE public.merchant_media_assets ADD COLUMN deleting boolean NOT NULL DEFAULT false;
+REVOKE UPDATE ON public.merchant_media_assets FROM authenticated;
+GRANT UPDATE(name,folder,alt_text) ON public.merchant_media_assets TO authenticated;
+CREATE FUNCTION public.sites_media_begin_delete(_asset uuid,_merchant uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE a public.merchant_media_assets; refs text[]; BEGIN SELECT * INTO a FROM merchant_media_assets WHERE id=_asset AND merchant_id=_merchant FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'Image not found'; END IF; refs:=sites_media_references(a.path); IF cardinality(refs)>0 THEN RETURN jsonb_build_object('references',refs); END IF; UPDATE merchant_media_assets SET deleting=true WHERE id=a.id; RETURN jsonb_build_object('path',a.path,'preview_path',a.preview_path); END $$;
+REVOKE ALL ON FUNCTION public.sites_media_begin_delete(uuid,uuid) FROM public,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sites_media_begin_delete(uuid,uuid) TO service_role;
+CREATE FUNCTION public.sites_media_design_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE match text[]; path_value text; a public.merchant_media_assets; BEGIN
+ FOR match IN SELECT regexp_matches(coalesce(NEW.draft::text,'')||coalesce(NEW.published::text,''),'https://[^" ]+/functions/v1/sites-media\?path=([^" ]+)','g') LOOP
+ path_value:=replace(match[1],'%2F','/');
+ SELECT * INTO a FROM merchant_media_assets WHERE path=path_value FOR UPDATE;
+ IF NOT FOUND OR a.merchant_id<>NEW.merchant_id OR a.deleting THEN RAISE EXCEPTION 'An image is unavailable. Choose an image from your media library.'; END IF;
+ END LOOP; RETURN NEW; END $$;
+CREATE TRIGGER sites_media_design_guard BEFORE INSERT OR UPDATE OF draft,published ON public.storefront_designs FOR EACH ROW EXECUTE FUNCTION public.sites_media_design_guard();
+DO $$ DECLARE definition text; BEGIN SELECT pg_get_functiondef(oid) INTO definition FROM pg_proc WHERE oid='public.validate_sites_personalization(jsonb)'::regprocedure; definition:=replace(definition,'IF jsonb_typeof(b)<>''object'' THEN','IF jsonb_typeof(b)<>''object'' OR EXISTS(SELECT 1 FROM jsonb_object_keys(b) k WHERE k NOT IN (''name'',''logo'',''favicon'',''logoSize'',''logoAlign'')) THEN'); definition:=replace(definition,'(b->>''logoSize'')::numeric NOT BETWEEN 24 AND 96','((b->>''logoSize'')::numeric NOT BETWEEN 24 AND 96 OR (b->>''logoSize'')::numeric <> trunc((b->>''logoSize'')::numeric))'); definition:=replace(definition,'IF jsonb_typeof(f)<>''object'' THEN','IF jsonb_typeof(f)<>''object'' OR NOT (f ?& ARRAY[''x'',''y'',''zoom'']) OR EXISTS(SELECT 1 FROM jsonb_object_keys(f) k WHERE k NOT IN (''x'',''y'',''zoom'')) THEN'); EXECUTE definition; END $$;
