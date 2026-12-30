@@ -6,7 +6,7 @@ December 30, 2026. Read-only assessment: no application, data, policy, infrastru
 
 No Critical exploit or cross-business breach was demonstrated. Three deep-scan warnings have live-control evidence; dependencies have 14 advisory rows; payment retries have a code defect.
 
-Prioritize payments/dependencies, then staff restrictions/browser protections. Sites isolation requires two-business API testing before certification.
+Prioritize payments/dependencies, then staff/browser controls. Tenant testing remains required.
 
 ## Method and limitations
 
@@ -121,7 +121,7 @@ Tests: rapid/parallel checkout and old-session payments; one intended charge. St
 
 ## Resource limits and database flags
 
-Some handlers parse bodies before field/file limits; platform request ceilings/concurrency are unverified. Existing limit calls often check only a boolean, not database errors. Test failure behavior without load-testing production. Cloud has no standard backend rate-limiting primitive; no ad-hoc limit or finding suppression proposed without separate approval.
+Bodies may be parsed before limits; platform ceilings are unverified. Limit calls often omit database-error checks. Test failures without production load tests. Cloud has no standard backend rate-limiting primitive; no ad-hoc limit or finding suppression proposed without separate approval.
 
 Linter: 231 flags—7 RLS tables without policies, 2 mutable search paths, 76 anonymous-callable privileged functions, 146 signed-in-callable privileged functions. **Not 231 confirmed vulnerabilities**: private server-only tables/public RPCs explain some. Inspected search-path functions are simple, with no demonstrated privileged resolution. Review RPC audiences/grants/internal checks before changes.
 
@@ -136,4 +136,4 @@ Top 10 mapping: A01 access; A02 configuration; A03 dependencies; A04 tokens; A05
 5. Assurance: approved A/B/staff fixtures; tenant/RPC/Spaces/uploads; manual MFA/limits/backups/storage/alerts.
 6. Closeout: basic/deep/dependency scans and regression evidence per finding; mark only verified fixes as fixed.
 
-Approval starts a separate implementation phase. Nothing has been changed or certified secure.
+Approval starts implementation; no changes or security certification yet.
