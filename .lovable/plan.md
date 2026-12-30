@@ -6,17 +6,15 @@ December 30, 2026. Read-only assessment: no application, data, policy, infrastru
 
 No Critical vulnerability or successful cross-business breach was demonstrated. This is not a clean bill of health: three deep-scan warnings are supported by current database controls, dependency checks report 14 advisory rows, and payment failure recovery has a confirmed code defect.
 
-Prioritize payment integrity and vulnerable dependencies, then staff write restrictions and browser protections. Sites isolation is supported by reviewed policies but cannot be certified without testing two separate business accounts directly against the APIs.
+Prioritize payments/dependencies, then staff restrictions/browser protections. Sites isolation requires two-business API testing before certification.
 
 ## Method and limitations
 
-Frameworks: OWASP Top 10 **2025** and ASVS **5.0.0**; Level 2 is a target for business features, not a certification. Sources: [Top 10](https://owasp.org/projects/top-ten), [categories](https://devguide.owasp.org/en/07-training-education/05-top-ten/), [ASVS](https://asvs.owasp.org/).
+Frameworks: OWASP Top 10 **2025**, ASVS **5.0.0**; Level 2 is a target, not certification. Sources: [Top 10](https://owasp.org/projects/top-ten), [categories](https://devguide.owasp.org/en/07-training-education/05-top-ten/), [ASVS](https://asvs.owasp.org/).
 
-Basic scan completed with no findings. The deep-scan tool reported an already completed scan for current code, about 21 minutes old when requested; its three warnings were reviewed, not a new scan. Inventoried **44 server entry points** and examined authentication patterns, selected sensitive handlers, live policies/functions/grants/triggers, storage, dependencies, accessible history and published responses. All **187 public tables have RLS enabled**; this is not proof every policy is correct.
+Basic scan: no findings. Deep scan: tool returned an existing current-code scan, about 21 minutes old, not a new scan. Inventoried **44 server entries**; reviewed selected handlers, live policies/functions/grants/triggers, storage, dependencies, history and published responses. All **187 public tables enable RLS**, not proof of policy correctness.
 
-Published checks covered `/`, `/sites`, `/spaces`, `/login` and HTTP redirection. Unsigned image-library, Senti Studio and IndexNow requests returned 401; Stripe without a signature returned 400; an unavailable Spaces app returned 404 without private data.
-
-No customer records, secret values, real payments, uploads, deployments or destructive exploits were used. No new test accounts. Existing tests were located but **not run**. “Confirmed” means code, live metadata or HTTP evidence—not a demonstrated customer incident.
+Published headers checked on `/`, `/sites`, `/spaces`, `/login`. Unsigned media/Senti Studio/IndexNow → 401; unsigned Stripe → 400; unavailable Spaces app → 404. No real payments, uploads, deployments, customer records or new accounts used. Tests located, **not run**. “Confirmed” means code/live metadata/HTTP evidence, not a destructive exploit or customer incident.
 
 ## Findings and required regression checks
 
@@ -112,23 +110,25 @@ Remediation: reserve/reuse sessions per invoice revision, expire superseded sess
 
 Tests: rapid/parallel checkout and old-session payments; one intended charge. Stripe test mode only.
 
-## Controls present and manual verification requirements
+## Controls and areas requiring manual verification
 
-- **Sites isolation:** reviewed customer/order/invoice/job/design/media policies bind access to merchant ownership. Quote/job guards validate tenant relationships; media validates owned prefixes and published references. Test business A/B reads, writes, RPCs, parent moves, exports, pagination, saved versions and files. No blanket tenant-safety guarantee.
-- **Auth/admin:** shared server auth verifies tokens with `getUser`; selected staff handlers use `getClaims` plus role checks. Role writes are protected by RLS, not menus alone. No MFA/assurance enforcement found in searched app code; provider MFA settings, session lifetimes, recovery and revocation are unverified.
-- **Server APIs:** public submissions, secret-link payments/documents, published media and Senti tokens are intentional sign-in exceptions. Disabled gateway JWT checks are not inherently vulnerabilities. Verify every branch's independent authorization and privileged service-role operations.
-- **Spaces:** expiring signed tokens, access epochs, view/manage checks and sandboxed `srcDoc` without `allow-same-origin`. Worker deployment uses a secret and validates paths. Actual bindings, revocation propagation and hostile-app isolation require controlled checks.
-- **Senti:** hashed random public-session tokens with expiration; researcher gate on Studio. Staff/researcher access is deliberately broader than anonymous access. Confirm research sharing, source permissions and expired-data deletion.
-- **Uploads/storage:** all eight inspected buckets are private. Sites validates signatures, size/dimensions and re-encodes rasters; reference deletion guards are restrictive policies. Some buckets lack MIME restrictions; KC/custom-project buckets lack bucket size limits. Verify every upload path, active-content delivery/malware handling. Signed-in image processing remains untested.
-- **XSS/injection/redirects/CSRF:** article/newsletter sanitization, structured rich content, payment-origin allowlist and pinned scanner requests are present. Wildcard CORS exists but is not authentication bypass by itself. Verify all user links, cookie/session behavior and mutation paths.
-- **Secrets/history:** separate configured secrets. Pattern scan of 3,839 accessible text blobs found private-key/Stripe matches in security-test fixtures, not confirmed live credentials; no service-role JWT match. 7,965 nontext/large objects skipped. Remote/inaccessible history and other credential types remain unchecked.
-- **Operations/recovery:** ops brief and retry/purge schedules exist; payment/Senti logging exists. Alert delivery, redaction/retention and incident ownership are unverified. Cloud documents daily database snapshots, roughly 14-day retention, no point-in-time recovery and no storage-file coverage. Actual backup timestamps and storage recovery need manual evidence.
+| Area | Evidence / remaining checks |
+|---|---|
+| Sites | Reviewed customer/order/invoice/job/design/media policies bind merchant ownership; relationship/path guards exist. Test two merchants against all reads/writes/RPCs, parent moves, exports, versions and files. |
+| Auth/admin | Server `getUser` verification; selected staff handlers use `getClaims` plus role checks; role writes protected by RLS. MFA enforcement not found in searched code. Provider settings, recovery/session lifetimes and revocation unverified. |
+| Public APIs | Submissions, secret-link payments/documents, published media and Senti tokens are intentional sign-in exceptions. Disabled gateway JWT checks alone are not defects. Verify every authorization branch/service-role operation. |
+| Spaces | Signed expiring tokens, access epochs, view/manage checks, sandbox without `allow-same-origin`; secret-protected Worker deployment and path validation. Verify live bindings, hostile-app isolation and revocation propagation. |
+| Senti | Hashed random session tokens/expiration; researcher-gated Studio. Verify intended shared research access, source permissions and expired-data deletion. |
+| Storage | Eight private buckets; Sites signature/size/dimension checks, raster re-encoding and restrictive deletion guards. Some buckets lack MIME/size restrictions. Verify all upload paths, malware/active-content handling; signed-in image processing untested. |
+| Content/API safety | Article/newsletter sanitization, structured rich content, payment-origin allowlist and pinned scanner requests. Wildcard CORS is not by itself auth bypass. Test redirects, mutation/session behavior and CSRF. |
+| Secrets/history | 3,839 accessible text blobs scanned; private-key/Stripe matches were test fixtures, no confirmed live leak/service-role JWT. 7,965 nontext/large objects skipped; other credential patterns/remote history unchecked. |
+| Operations | Ops brief/retry/purge schedules and payment/Senti logs exist. Alert delivery/redaction/retention/incident ownership unverified. Cloud documents daily database snapshots, roughly 14-day retention, no point-in-time recovery or storage-file coverage. Verify actual backup timestamps/storage recovery. |
 
 ## Resource limits and database flags
 
-Some handlers parse JSON/form data before field/file limits. Platform request ceilings/concurrency are unverified. Existing application limit calls often inspect a boolean without checking database errors; failure behavior needs controlled testing. Lovable Cloud has no standard backend rate-limiting primitive: a platform/resource limitation, not proven authorization bypass. No ad-hoc throttling or finding suppression is proposed; such tradeoffs need separate approval.
+Some handlers parse bodies before field/file limits; platform request ceilings/concurrency are unverified. Existing limit calls often check only a boolean, not database errors. Test failure behavior without load-testing production. Cloud has no standard backend rate-limiting primitive; no ad-hoc limit or finding suppression proposed without separate approval.
 
-The linter reports 231 security/config flags: 7 RLS tables without policies, 2 mutable search paths, 76 anonymous-callable privileged functions and 146 signed-in-callable privileged functions. These are **not 231 confirmed vulnerabilities**. Private server-only tables/public RPCs explain some. The two search-path functions inspected perform simple operations without demonstrated privileged resolution. Classify RPC audiences/grants/internal checks before changing access.
+Linter: 231 flags—7 RLS tables without policies, 2 mutable search paths, 76 anonymous-callable privileged functions, 146 signed-in-callable privileged functions. **Not 231 confirmed vulnerabilities**: private server-only tables/public RPCs explain some. Inspected search-path functions are simple, with no demonstrated privileged resolution. Review RPC audiences/grants/internal checks before changes.
 
 ## OWASP coverage and approval-gated remediation order
 
