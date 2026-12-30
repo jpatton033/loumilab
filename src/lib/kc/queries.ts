@@ -161,21 +161,21 @@ export const useAdminSections = () =>
     },
   });
 
+/** Address of a hosted file. It works only while current content uses the file
+ *  (or for a day after upload), so removing the content ends access. */
+export const kcMediaUrl = (path: string) => `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/kc-media?path=${path}`;
+
 export const uploadKcMedia = async (file: File, folder = "media") => {
-  const ext = file.name.split(".").pop() ?? "bin";
+  const ext = (file.name.split(".").pop() ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 8).toLowerCase() || "bin";
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage.from("kc-media").upload(path, file, { upsert: false });
   if (error) throw error;
-  const { data, error: signError } = await supabase.storage
-    .from("kc-media")
-    .createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
-  if (signError) throw signError;
-  return data.signedUrl;
+  return kcMediaUrl(path);
 };
 
 /** Storage path of a file we host for the Knowledge Center, or null for any other address. */
 export const kcMediaPath = (url: string | null | undefined): string | null => {
-  const m = /\/storage\/v1\/object\/(?:sign|public)\/kc-media\/([^?#]+)/.exec(url ?? "");
+  const m = /\/functions\/v1\/kc-media\?path=([^&#]+)/.exec(url ?? "") ?? /\/storage\/v1\/object\/(?:sign|public)\/kc-media\/([^?#]+)/.exec(url ?? "");
   if (!m) return null;
   try { return decodeURIComponent(m[1]); } catch { return null; }
 };
@@ -186,7 +186,7 @@ export const removeKcFiles = async (urls: (string | null | undefined)[]) => {
   const paths = [...new Set(urls.map(kcMediaPath).filter((p): p is string => !!p))];
   const unused: string[] = [];
   for (const path of paths) {
-    const { count, error } = await supabase.from("kc_attachments").select("id", { count: "exact", head: true }).like("file_url", `%/kc-media/${path}?%`);
+    const { count, error } = await supabase.from("kc_attachments").select("id", { count: "exact", head: true }).like("file_url", `%kc-media?path=${path}`);
     if (error) throw error;
     if (!count) unused.push(path);
   }

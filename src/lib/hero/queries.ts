@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { kcMediaUrl } from "@/lib/kc/queries";
 
 export type HeroTreatment = "orders-devices" | "vurtti-dashboard" | "browser-stack" | "app-panels";
 export type HeroLayout = "split" | "centered";
@@ -65,15 +66,11 @@ export const useAdminHeroProducts = () =>
   });
 
 export const uploadHeroMedia = async (file: File) => {
-  const ext = file.name.split(".").pop() ?? "bin";
+  const ext = (file.name.split(".").pop() ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 8).toLowerCase() || "bin";
   const path = `hero-showcase/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage.from("kc-media").upload(path, file, { upsert: false });
   if (error) throw error;
-  const { data, error: signError } = await supabase.storage
-    .from("kc-media")
-    .createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
-  if (signError) throw signError;
-  return data.signedUrl;
+  return kcMediaUrl(path);
 };
 
 export const heroSlugify = (value: string) =>

@@ -9350,6 +9350,7 @@ export type Database = {
         Args: { _slug: string; _viewer_hash: string }
         Returns: undefined
       }
+      kc_media_public: { Args: { _path: string }; Returns: boolean }
       kc_section_counts: {
         Args: Record<PropertyKey, never>
         Returns: {

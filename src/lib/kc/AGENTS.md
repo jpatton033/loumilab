@@ -1,0 +1,1 @@
+- kc-media files (articles, homepage showcase, The Dot.) are stored as `kcMediaUrl(path)` addresses served by the `kc-media` function, which checks `kc_media_public` (file still used by current content, or uploaded in the last day) and redirects to a 5-minute link; never store a signed link — removing content must end access.

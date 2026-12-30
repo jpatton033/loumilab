@@ -42,7 +42,7 @@ interface Props {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const tableHtml = (rows: string[][]) =>
   `<table><tbody>${rows.map((r, i) => `<tr>${r.map((c) => (i === 0 ? `<th><p>${esc(c)}</p></th>` : `<td><p>${esc(c)}</p></td>`)).join("")}</tr>`).join("")}</tbody></table><p></p>`;
-const isManaged = (src: string) => /\/storage\/v1\/object\/(sign|public)\/kc-media\//.test(src);
+const isManaged = (src: string) => /\/functions\/v1\/kc-media\?path=|\/storage\/v1\/object\/(sign|public)\/kc-media\//.test(src);
 
 const Btn = ({ label, active, onClick, disabled, children }: { label: string; active?: boolean; onClick: () => void; disabled?: boolean; children: React.ReactNode }) => (
   <Tooltip>
