@@ -68,5 +68,12 @@
 - [x] Production dependencies patched; no known vulnerabilities in 92 production dependencies. Compatible development upgrades remove critical/high findings; two moderate upstream dev-only advisories remain documented.
 - [x] 514 tests, desktop/phone routes and invalid-form handling passed; two temporary businesses checked for customer/image isolation; real private image upload/cleanup passed; all private test business/customer/media records removed.
 - [ ] Browser response headers: await the owner's separate Cloudflare proxy-rollout choice. Current DNS is unproxied; no DNS, SSL or rules changed.
-- [ ] Fresh saved-code deep scan: repeat request was declined because a recent scan already completed; the owner can start a fresh scan from Security. Basic live checks passed.
+- [x] Fresh saved-code deep scan completed in Phase II (12 findings, below).
 - [ ] Manual assurance: owner confirmation of backup timestamps/storage recovery, MFA/provider settings and incident/alert ownership; full payment-mode and every tenant-resource acceptance test remains unverified.
+
+# Security assessment Phase II — December 30
+- [x] Fresh advanced scan, all 234 database flags classified, visitor/no-role sweep of 187 tables, 97 privileged functions and 44 server functions, two-business isolation across 27 record types and file storage, staff-role check, server dependency audit, resource and rate-limit review; reports saved in Files. No fixes applied; test records removed.
+- [ ] Waits on owner approval: S1 document share path binding (Critical), S2 permanent opt-out, P2-2 server library pinning/upgrade, P2-3 to P2-6 limits and upload sizes, P2-1 with S4–S12 staff least-privilege, low items and optional permission tidy-ups.
+- [ ] Waits on owner: payment verification route (isolated test key set, owner-run sandbox walk-through, or supervised live payment); Stripe is live-only today.
+- [ ] Waits on owner: MFA, backup timestamp, stored-file copies, recovery test, alert ownership and retention periods (assessment section 7).
+- [ ] Waits on owner: Cloudflare proxy plan stages (hosting currently kept unchanged by owner decision).
