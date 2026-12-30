@@ -28,6 +28,8 @@ Deno.serve(async (req) => {
       .maybeSingle();
     const doc = share?.merchant_documents as unknown as { name: string; storage_path: string; merchant_id: string } | undefined;
     if (error || !share || !doc || doc.merchant_id !== share.merchant_id) return notFound();
+    // Only files inside the sharing business's own folder may ever be served.
+    if (!doc.storage_path.startsWith(`${share.merchant_id}/`) || doc.storage_path.includes("..")) return notFound();
     const { data, error: signError } = await admin.storage.from(bucket).createSignedUrl(doc.storage_path, 60, { download: doc.name });
     if (signError || !data) return notFound();
     return new Response(null, { status: 302, headers: { ...corsHeaders, Location: data.signedUrl, "Cache-Control": "no-store" } });
