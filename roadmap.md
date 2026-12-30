@@ -68,5 +68,5 @@
 - [x] Production dependencies patched; no known vulnerabilities in 92 production dependencies. Compatible development upgrades remove critical/high findings; two moderate upstream dev-only advisories remain documented.
 - [x] 514 tests, desktop/phone routes and invalid-form handling passed; two temporary businesses checked for customer/image isolation; real private image upload/cleanup passed; all private test business/customer/media records removed.
 - [ ] Browser response headers: await the owner's separate Cloudflare proxy-rollout choice. Current DNS is unproxied; no DNS, SSL or rules changed.
-- [ ] Fresh saved-code deep scan: awaits saved-code scan results; basic live checks passed.
+- [ ] Fresh saved-code deep scan: repeat request was declined because a recent scan already completed; the owner can start a fresh scan from Security. Basic live checks passed.
 - [ ] Manual assurance: owner confirmation of backup timestamps/storage recovery, MFA/provider settings and incident/alert ownership; full payment-mode and every tenant-resource acceptance test remains unverified.
