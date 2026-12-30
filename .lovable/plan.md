@@ -4,7 +4,7 @@ December 30, 2026. Read-only assessment: no application, data, policy, infrastru
 
 ## Executive assessment
 
-No Critical vulnerability or successful cross-business breach was demonstrated. This is not a clean bill of health: three deep-scan warnings are supported by current database controls, dependency checks report 14 advisory rows, and payment failure recovery has a confirmed code defect.
+No Critical exploit or cross-business breach was demonstrated. Three deep-scan warnings have live-control evidence; dependencies have 14 advisory rows; payment retries have a code defect.
 
 Prioritize payments/dependencies, then staff restrictions/browser protections. Sites isolation requires two-business API testing before certification.
 
@@ -12,9 +12,9 @@ Prioritize payments/dependencies, then staff restrictions/browser protections. S
 
 Frameworks: OWASP Top 10 **2025**, ASVS **5.0.0**; Level 2 is a target, not certification. Sources: [Top 10](https://owasp.org/projects/top-ten), [categories](https://devguide.owasp.org/en/07-training-education/05-top-ten/), [ASVS](https://asvs.owasp.org/).
 
-Basic scan: no findings. Deep scan: tool returned an existing current-code scan, about 21 minutes old, not a new scan. Inventoried **44 server entries**; reviewed selected handlers, live policies/functions/grants/triggers, storage, dependencies, history and published responses. All **187 public tables enable RLS**, not proof of policy correctness.
+Basic scan: no findings. Deep scan: tool returned an existing current-code scan, about 21 minutes old, not a new scan. Inventoried **44 server entries**; sampled handlers/live controls/storage/history/HTTP. All **187 public tables enable RLS**; correctness is not certified.
 
-Published headers checked on `/`, `/sites`, `/spaces`, `/login`. Unsigned media/Senti Studio/IndexNow → 401; unsigned Stripe → 400; unavailable Spaces app → 404. No real payments, uploads, deployments, customer records or new accounts used. Tests located, **not run**. “Confirmed” means code/live metadata/HTTP evidence, not a destructive exploit or customer incident.
+Headers sampled on home/Sites/Spaces/login. Unsigned media/Senti Studio/IndexNow → 401; Stripe → 400; unavailable Spaces app → 404. No real payments/uploads/deployments/customer records/new accounts. Tests **not run**. Confirmed = code/live metadata/HTTP, not an incident.
 
 ## Findings and required regression checks
 
@@ -60,7 +60,7 @@ Affected: package manifest/production lockfile and dependent paths. SSR/server-W
 
 Remediation: compatible upgrades and re-scan; assess Router/Zod major upgrades. Dev and Deno/URL imports need separate scans.
 
-Tests: sign-in/redirects, routing, checkout, forms, charts, editor, realtime and malformed inputs; inventory server imports separately.
+Tests: auth/routing/payments/forms/charts/editor/realtime/malformed inputs.
 
 ### 4. Staff can replace/delete sent-email attachment files
 **Medium — Confirmed excessive write authority**
@@ -99,7 +99,7 @@ Impact: less injection containment and no declared anti-framing protection on sa
 
 Remediation: report-only CSP followed by enforcement; anti-framing/permissions rules compatible with Stripe, sign-in, embeds and Spaces.
 
-Tests: actual published headers; framed authenticated screens; sign-in, checkout, video, articles and Spaces.
+Tests: published headers/framing, auth/payments/media/Spaces.
 
 ### 7. Multiple payable sessions may exist for an unpaid invoice
 **Medium — Missing safeguard confirmed; duplicate charge unverified**
@@ -129,11 +129,11 @@ Linter: 231 flags—7 RLS tables without policies, 2 mutable search paths, 76 an
 
 Top 10 mapping: A01 access; A02 configuration; A03 dependencies; A04 tokens; A05 injection; A06 business logic; A07 auth; A08 integrity; A09 alerts; A10 failures. ASVS requirement-level completion remains unverified.
 
-1. Payment integrity: fix 1–2, assess 7; add replay/concurrency/failure tests without live charges.
+1. Payments: fix 1–2, assess 7; replay/concurrency/failure tests, no live charges.
 2. Supply chain: remediate reachable advisories in 3; compatibility-check upgrades and re-scan.
 3. Staff authority: implement 4–5 with immutable submitted/sent records and scoped review controls.
 4. Browser defenses: stage 6, verify legitimate integrations, then enforce approved rules.
-5. Assurance: approved isolated merchant A/B and staff fixtures; tenant/RPC/Spaces/upload checks; manually verify MFA, request ceilings, backups/storage recovery and alert delivery.
+5. Assurance: approved A/B/staff fixtures; tenant/RPC/Spaces/uploads; manual MFA/limits/backups/storage/alerts.
 6. Closeout: basic/deep/dependency scans and regression evidence per finding; mark only verified fixes as fixed.
 
 Approval starts a separate implementation phase. Nothing has been changed or certified secure.
