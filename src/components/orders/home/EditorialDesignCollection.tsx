@@ -10,7 +10,7 @@ export default function EditorialDesignCollection({ from }: { from: string }) {
       const entry = findGalleryDesign(key)!;
       return <article key={key} className="min-w-0">
         <Link to={`/sites/preview/${key}`} aria-label={`Preview ${entry.name} editorial design`} className="block h-[320px] overflow-hidden rounded-3xl border border-atmo-ivory/20">
-          <img src={entry.thumb} alt={`${entry.name} sample website`} loading="lazy" className="w-full" />
+          <img src={entry.thumb} alt={`${entry.name} sample website`} loading="lazy" className="h-full w-full object-cover object-top" />
         </Link>
         <h4 className="mt-4 font-hero text-2xl font-semibold text-atmo-ivory">{entry.name}</h4>
         <p className="mt-1 text-sm text-atmo-ivory/65">{entry.kind} · Sample website</p>
