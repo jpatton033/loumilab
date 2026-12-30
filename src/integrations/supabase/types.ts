@@ -3211,6 +3211,9 @@ export type Database = {
       merchant_invoices: {
         Row: {
           amount_cents: number
+          checkout_attempt: string | null
+          checkout_expires_at: string | null
+          checkout_params: Json | null
           created_at: string
           due_at: string | null
           fee_breakdown: Json | null
@@ -3234,6 +3237,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_cents?: number
+          checkout_attempt?: string | null
+          checkout_expires_at?: string | null
+          checkout_params?: Json | null
           created_at?: string
           due_at?: string | null
           fee_breakdown?: Json | null
@@ -3256,6 +3262,9 @@ export type Database = {
         }
         Update: {
           amount_cents?: number
+          checkout_attempt?: string | null
+          checkout_expires_at?: string | null
+          checkout_params?: Json | null
           created_at?: string
           due_at?: string | null
           fee_breakdown?: Json | null
@@ -8707,9 +8716,12 @@ export type Database = {
       stripe_webhook_events: {
         Row: {
           account_id: string | null
+          attempts: number
           created_at: string
           error: string | null
           id: string
+          lease_token: string | null
+          lease_until: string | null
           livemode: boolean
           payload: Json | null
           processed_at: string | null
@@ -8719,9 +8731,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_id?: string | null
+          attempts?: number
           created_at?: string
           error?: string | null
           id?: string
+          lease_token?: string | null
+          lease_until?: string | null
           livemode?: boolean
           payload?: Json | null
           processed_at?: string | null
@@ -8730,9 +8745,12 @@ export type Database = {
         }
         Update: {
           account_id?: string | null
+          attempts?: number
           created_at?: string
           error?: string | null
           id?: string
+          lease_token?: string | null
+          lease_until?: string | null
           livemode?: boolean
           payload?: Json | null
           processed_at?: string | null
@@ -9185,6 +9203,7 @@ export type Database = {
         }
       }
       admin_fee_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_mail_file_mutable: { Args: { _path: string }; Returns: boolean }
       admin_merchant_directory: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -9246,6 +9265,17 @@ export type Database = {
       check_and_increment_rate_limit: {
         Args: { _key: string; _max_count: number; _window_seconds: number }
         Returns: boolean
+      }
+      claim_stripe_event: {
+        Args: {
+          _account: string
+          _event: string
+          _lease: string
+          _live: boolean
+          _payload: Json
+          _type: string
+        }
+        Returns: string
       }
       cleanup_old_rate_limits: {
         Args: Record<PropertyKey, never>
@@ -9322,6 +9352,10 @@ export type Database = {
         Returns: number
       }
       fee_period_start: { Args: { _at?: string }; Returns: string }
+      finish_stripe_event: {
+        Args: { _error?: string; _event: string; _lease: string }
+        Returns: boolean
+      }
       get_active_promotion: { Args: { _surface: string }; Returns: Json }
       get_email_provider_prices: {
         Args: Record<PropertyKey, never>
@@ -9580,6 +9614,10 @@ export type Database = {
       }
       reserve_fee_volume: {
         Args: { _cents: number; _merchant_id: string }
+        Returns: Json
+      }
+      reserve_invoice_checkout: {
+        Args: { _invoice: string; _params: Json }
         Returns: Json
       }
       resolve_customer_slug: { Args: { _slug: string }; Returns: string }

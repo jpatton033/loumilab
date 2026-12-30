@@ -673,6 +673,27 @@
       "when": 1798640700454,
       "tag": "0095_security_media_drafts_rules_document_links",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1798658106758,
+      "tag": "0096_security_terminal_quotes_immutable_mail_and_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1798658188130,
+      "tag": "0097_security_recoverable_webhooks_and_invoice_checkout",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1798658657426,
+      "tag": "0098_security_invoice_checkout_insert_and_delete_guards",
+      "breakpoints": true
     }
   ]
 }

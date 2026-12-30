@@ -1,4 +1,6 @@
-import { admin } from "../_shared/auth.ts";
+import { admin as rawAdmin } from "../_shared/auth.ts";
+import { checkedPaymentQueries } from "../_shared/paymentQueries.ts";
+const admin = checkedPaymentQueries(rawAdmin);
 import { Mail, refreshBalance } from "../_shared/emailSetup.ts";
 import { MANAGEMENT_PLANS, type ManagementPlan } from "../_shared/emailSetupPurchasing.ts";
 

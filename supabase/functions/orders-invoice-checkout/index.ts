@@ -66,8 +66,7 @@ Deno.serve(async (req) => {
     const origin = new URL(base).origin;
     const label = invoice.kind === "deposit" ? "Deposit" : "Balance";
 
-    const session = await stripe.checkout.sessions.create(
-      {
+    const params = {
         mode: "payment",
         line_items: [
           {
@@ -92,11 +91,15 @@ Deno.serve(async (req) => {
         metadata: { invoice_id: invoice.id, merchant_id: invoice.merchant_id, kind: "merchant_invoice" },
         success_url: `${origin}/orders/invoice/${invoice.public_token}?paid=1`,
         cancel_url: `${origin}/orders/invoice/${invoice.public_token}`,
-      },
-      { stripeAccount: ctx.account.stripe_account_id },
-    );
+      };
+    const { data: reservation, error: reserveError } = await admin.rpc("reserve_invoice_checkout", { _invoice: invoice.id, _params: params });
+    if (reserveError || !reservation) throw new Error("Invoice changed or checkout could not be reserved");
+    const session = reservation.session_id
+      ? await stripe.checkout.sessions.retrieve(reservation.session_id, {}, { stripeAccount: ctx.account.stripe_account_id })
+      : await stripe.checkout.sessions.create(reservation.params, { stripeAccount: ctx.account.stripe_account_id, idempotencyKey: `invoice-${invoice.id}-${reservation.attempt}` });
+    if (session.status !== "open" || !session.url) return json({ error: "This checkout is no longer open. Refresh the invoice." }, 409);
 
-    await admin
+    const { error: updateError } = await admin
       .from("merchant_invoices")
       .update({
         stripe_checkout_session_id: session.id,
@@ -106,7 +109,8 @@ Deno.serve(async (req) => {
         fee_volume_start_cents: fee.volumeStartCents,
         fee_breakdown: fee.breakdown,
       })
-      .eq("id", invoice.id);
+      .eq("id", invoice.id).eq("checkout_attempt", reservation.attempt);
+    if (updateError) throw updateError;
 
     return json({ url: session.url });
   } catch (err) {

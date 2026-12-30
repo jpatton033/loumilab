@@ -172,7 +172,7 @@ const WorkflowOptimization = () => {
     const res = kind === "assessment" ? assessmentSchema.safeParse(a) : projectSchema.safeParse(p);
     if (!res.success) {
       const fe: Record<string, string> = {};
-      res.error.errors.forEach((er) => { if (er.path[0]) fe[er.path[0] as string] = er.message; });
+      res.error.issues.forEach((er) => { if (er.path[0]) fe[er.path[0] as string] = er.message; });
       setErrors(fe);
       return;
     }

@@ -60,3 +60,13 @@
 - [x] Capture real previews and verify independent photography.
 - [x] Five viewport checks, four public preview handoffs, existing theme handoff, reduced-motion navigation, and 293 regression checks passed; client validation passed and existing server publication rules reviewed.
 - Verification limit: no live merchant publish or signed-in customer draft was exercised; saved-draft precedence remains intact in the loader.
+
+# Approved security remediation — December 30
+- [x] Terminal estimate approvals, serialized approval and invoice uniqueness; production SQL regressions passed in isolated PostgreSQL.
+- [x] Recoverable Stripe event leases, error propagation, shared checkout reservations and invoice/session/account validation; deployed and regression-tested without real charges.
+- [x] Immutable sent mail/files/references and original feature-request fields; three deep findings marked fixed.
+- [x] Production dependencies patched; no known vulnerabilities in 92 production dependencies. Compatible development upgrades remove critical/high findings; two moderate upstream dev-only advisories remain documented.
+- [x] 514 tests, desktop/phone routes and invalid-form handling passed; two temporary businesses checked for customer/image isolation; real private image upload/cleanup passed; all private test business/customer/media records removed.
+- [ ] Browser response headers: await the owner's separate Cloudflare proxy-rollout choice. Current DNS is unproxied; no DNS, SSL or rules changed.
+- [ ] Fresh saved-code deep scan: awaits saved-code scan results; basic live checks passed.
+- [ ] Manual assurance: owner confirmation of backup timestamps/storage recovery, MFA/provider settings and incident/alert ownership; full payment-mode and every tenant-resource acceptance test remains unverified.

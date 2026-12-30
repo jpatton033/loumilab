@@ -1,6 +1,9 @@
+import { deliverEvent } from "../_shared/eventDelivery.ts";
 import { handleSitesAddon } from "./sitesAddon.ts";
-import { admin } from "../_shared/auth.ts";
-import { resolvePayoutStatus, stripe, stripeLivemode, stripeMode } from "../_shared/stripe.ts";
+import { admin as rawAdmin } from "../_shared/auth.ts";
+import { checkedPaymentQueries } from "../_shared/paymentQueries.ts";
+const admin = checkedPaymentQueries(rawAdmin);
+import { resolvePayoutStatus, stripe, stripeLivemode } from "../_shared/stripe.ts";
 import { handleChargeReversal, handleCheckoutCompleted, handlePlanInvoicePaid, handleSubscriptionChange } from "./handlers.ts";
 import { handleEmailSetupMgmt, handleEmailSetupRefund, handleEmailSetupSession } from "./emailSetup.ts";
 
@@ -26,37 +29,25 @@ Deno.serve(async (req) => {
     return new Response("Invalid signature", { status: 400 });
   }
 
-  // Idempotency: unique index on stripe_event_id rejects replays.
-  const claim = await admin.from("stripe_webhook_events").insert({
-    stripe_event_id: event.id,
-    type: event.type,
-    account_id: (event as { account?: string }).account ?? null,
-    livemode: event.livemode ?? false,
-    payload: event.data?.object ?? null,
-  });
-
-  if (claim.error) {
-    if (claim.error.code === "23505") return new Response("ok (duplicate)", { status: 200 });
-    console.error("Failed to record event", claim.error.message);
-    return new Response("Storage error", { status: 500 });
-  }
-
+  const lease = crypto.randomUUID();
   try {
+    const status = await deliverEvent({
+      claim: async () => {
+        const { data, error } = await admin.rpc("claim_stripe_event", { _event: event.id, _type: event.type, _account: (event as { account?: string }).account ?? null, _live: event.livemode ?? false, _payload: event.data.object, _lease: lease });
+        if (error || !["claimed", "duplicate", "busy"].includes(data)) throw new Error("Could not claim payment event");
+        return data as "claimed" | "duplicate" | "busy";
+      },
+      finish: async (errorText) => {
+        const { data, error } = await admin.rpc("finish_stripe_event", { _event: event.id, _lease: lease, _error: errorText });
+        if (error || data !== true) throw new Error("Could not finish payment event");
+      },
+    }, async () => {
+      if (event.livemode !== stripeLivemode) return;
     if (event.type === "account.updated" || event.type === "capability.updated") {
       const accountId =
         event.type === "account.updated"
           ? (event.data.object as { id: string }).id
           : ((event as { account?: string }).account ?? "");
-
-      if (event.livemode !== stripeLivemode) {
-        const msg = `Ignored ${event.livemode ? "live" : "test"} event while platform runs in ${stripeMode} mode`;
-        console.error(msg);
-        await admin
-          .from("stripe_webhook_events")
-          .update({ error: msg, processed_at: new Date().toISOString() })
-          .eq("stripe_event_id", event.id);
-        return new Response("ok (mode mismatch ignored)", { status: 200 });
-      }
 
       if (accountId) {
         const account = await stripe.accounts.retrieve(accountId);
@@ -125,16 +116,10 @@ Deno.serve(async (req) => {
       }
     }
 
-    await admin
-      .from("stripe_webhook_events")
-      .update({ processed_at: new Date().toISOString() })
-      .eq("stripe_event_id", event.id);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unexpected error";
-    console.error("Processing error", message);
-    await admin.from("stripe_webhook_events").update({ error: message }).eq("stripe_event_id", event.id);
-    return new Response("Processing error", { status: 500 });
+    });
+    return new Response(status === 200 ? "ok" : "Payment event needs retry", { status });
+  } catch (error) {
+    console.error("Payment event coordination failed", error instanceof Error ? error.message : "unknown");
+    return new Response("Payment event needs retry", { status: 500 });
   }
-
-  return new Response("ok", { status: 200 });
 });

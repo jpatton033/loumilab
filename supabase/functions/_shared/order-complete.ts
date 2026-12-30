@@ -1,4 +1,7 @@
-import { admin } from "./auth.ts";
+import { invoiceSessionMatches } from "./invoicePayment.ts";
+import { admin as rawAdmin } from "./auth.ts";
+import { checkedPaymentQueries } from "./paymentQueries.ts";
+const admin = checkedPaymentQueries(rawAdmin);
 import { isSessionPaid } from "./sessionPaid.ts";
 import { escapeHtml, money, row, sendEmail, shell } from "./notify.ts";
 import { stripe } from "./stripe.ts";
@@ -61,7 +64,7 @@ export async function handleCheckoutCompleted(session: Obj, stripeAccount?: stri
   } else if (kind === "order_tip" && metadata.order_id) {
     await completeTip(metadata.order_id, session);
   } else if (kind === "merchant_invoice" && metadata.invoice_id) {
-    await completeInvoice(metadata.invoice_id, session);
+    await completeInvoice(metadata.invoice_id, session, stripeAccount);
   }
 }
 
@@ -187,8 +190,14 @@ async function completeOrder(orderId: string, session: Obj, stripeAccount?: stri
   }
 }
 
-async function completeInvoice(invoiceId: string, session: Obj) {
-  const { data: invoice } = await admin
+async function completeInvoice(invoiceId: string, session: Obj, stripeAccount?: string) {
+  const { data: expected, error: expectedError } = await admin.from("merchant_invoices").select("id,merchant_id,amount_cents,stripe_checkout_session_id").eq("id", invoiceId).maybeSingle();
+  if (expectedError) throw expectedError;
+  if (!expected) throw new Error("Invoice not found");
+  const { data: account, error: accountError } = await admin.from("merchant_stripe_accounts").select("stripe_account_id").eq("merchant_id", expected.merchant_id).maybeSingle();
+  if (accountError) throw accountError;
+  if (!account || !invoiceSessionMatches(expected, session, stripeAccount, account.stripe_account_id)) throw new Error("Invoice payment does not match its checkout");
+  const { data: invoice, error: invoiceError } = await admin
     .from("merchant_invoices")
     .update({
       status: "paid",
@@ -200,6 +209,7 @@ async function completeInvoice(invoiceId: string, session: Obj) {
     .select("id, merchant_id, job_id, kind, amount_cents")
     .maybeSingle();
 
+  if (invoiceError) throw invoiceError;
   if (!invoice) return;
 
   // A paid deposit moves the job forward; a paid balance closes it out.

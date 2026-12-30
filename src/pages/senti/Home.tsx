@@ -53,7 +53,7 @@ function InquiryForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const r = Inquiry.safeParse(f);
-    if (!r.success) return toast.error(r.error.errors[0].message);
+    if (!r.success) return toast.error(r.error.issues[0].message);
     setBusy(true);
     const submissionId = crypto.randomUUID();
     const { error } = await supabase.from("contact_submissions").insert({ id: submissionId, name: r.data.name, email: r.data.email, company: r.data.company || null, service: `Senti — ${f.interest}`, message: r.data.message });
