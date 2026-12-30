@@ -1,48 +1,39 @@
-// Sites: one ordered, people-focused sequence of editorial stills and retained footage.
-// Video posters remain the first frame of each clip to avoid a still-to-film jump.
-// Phone clips are lighter re-encodes of the *-tall originals, which stay in storage untouched.
-import dedication from "@/assets/video/orders/orders-hero-dedication-poster.webp.asset.json";
-import dedicationT from "@/assets/video/orders/orders-hero-dedication-phone-poster.webp.asset.json";
-import craft from "@/assets/video/orders/orders-hero-craft-poster.webp.asset.json";
-import craftT from "@/assets/video/orders/orders-hero-craft-phone-poster.webp.asset.json";
-import impact from "@/assets/video/orders/orders-hero-impact-poster.webp.asset.json";
-import impactT from "@/assets/video/orders/orders-hero-impact-phone-poster.webp.asset.json";
-
-import dedicationV from "@/assets/video/orders/orders-hero-dedication.mp4.asset.json";
-import dedicationVT from "@/assets/video/orders/orders-hero-dedication-phone.mp4.asset.json";
-import craftV from "@/assets/video/orders/orders-hero-craft.mp4.asset.json";
-import craftVT from "@/assets/video/orders/orders-hero-craft-phone.mp4.asset.json";
-import impactV from "@/assets/video/orders/orders-hero-impact.mp4.asset.json";
-import impactVT from "@/assets/video/orders/orders-hero-impact-phone.mp4.asset.json";
-
-import consultancy from "@/assets/sites/people-consultancy.webp.asset.json";
-import consultancyT from "@/assets/sites/people-consultancy-portrait.webp.asset.json";
-import boutique from "@/assets/sites/people-boutique.webp.asset.json";
-import boutiqueT from "@/assets/sites/people-boutique-portrait.webp.asset.json";
-import studio from "@/assets/sites/people-studio.webp.asset.json";
-import studioT from "@/assets/sites/people-studio-portrait.webp.asset.json";
+// Sites opening film: five short motion clips of business owners at work, played in order as one loop.
+// Every scene is real footage; each poster is the first frame of its clip, used only while loading and as the still fallback.
+// Phone clips are tall crops of the same footage. The earlier films and photographs stay in storage, unused here.
+import boutiqueP from "@/assets/video/sites/sites-film-boutique-poster.webp.asset.json";
+import boutiquePT from "@/assets/video/sites/sites-film-boutique-phone-poster.webp.asset.json";
+import boutiqueV from "@/assets/video/sites/sites-film-boutique.mp4.asset.json";
+import boutiqueVT from "@/assets/video/sites/sites-film-boutique-phone.mp4.asset.json";
+import cafeP from "@/assets/video/sites/sites-film-cafe-poster.webp.asset.json";
+import cafePT from "@/assets/video/sites/sites-film-cafe-phone-poster.webp.asset.json";
+import cafeV from "@/assets/video/sites/sites-film-cafe.mp4.asset.json";
+import cafeVT from "@/assets/video/sites/sites-film-cafe-phone.mp4.asset.json";
+import storefrontP from "@/assets/video/sites/sites-film-storefront-poster.webp.asset.json";
+import storefrontPT from "@/assets/video/sites/sites-film-storefront-phone-poster.webp.asset.json";
+import storefrontV from "@/assets/video/sites/sites-film-storefront.mp4.asset.json";
+import storefrontVT from "@/assets/video/sites/sites-film-storefront-phone.mp4.asset.json";
+import shippingP from "@/assets/video/sites/sites-film-shipping-poster.webp.asset.json";
+import shippingPT from "@/assets/video/sites/sites-film-shipping-phone-poster.webp.asset.json";
+import shippingV from "@/assets/video/sites/sites-film-shipping.mp4.asset.json";
+import shippingVT from "@/assets/video/sites/sites-film-shipping-phone.mp4.asset.json";
+import customerP from "@/assets/video/sites/sites-film-customer-poster.webp.asset.json";
+import customerPT from "@/assets/video/sites/sites-film-customer-phone-poster.webp.asset.json";
+import customerV from "@/assets/video/sites/sites-film-customer.mp4.asset.json";
+import customerVT from "@/assets/video/sites/sites-film-customer-phone.mp4.asset.json";
 
 export type OrdersHeroScene = {
-  id: "consultancy" | "dedication" | "boutique" | "craft" | "studio" | "impact";
-  kind: "film" | "photo";
+  id: "boutique" | "cafe" | "storefront" | "shipping" | "customer";
   still: string; stillTall: string;
-  clip?: string; clipTall?: string;
+  clip: string; clipTall: string;
   /** File sizes of the clips in bytes, reported with the first play. */
-  clipBytes?: number; clipTallBytes?: number;
+  clipBytes: number; clipTallBytes: number;
 };
 
-export const ORDERS_SCENE_SECONDS = 5;
-
 export const ORDERS_HERO_SCENES: OrdersHeroScene[] = [
-  { id: "consultancy", kind: "photo", still: consultancy.url, stillTall: consultancyT.url },
-  { id: "dedication", kind: "film", still: dedication.url, stillTall: dedicationT.url, clip: dedicationV.url, clipTall: dedicationVT.url, clipBytes: dedicationV.size, clipTallBytes: dedicationVT.size },
-  { id: "boutique", kind: "photo", still: boutique.url, stillTall: boutiqueT.url },
-  { id: "craft", kind: "film", still: craft.url, stillTall: craftT.url, clip: craftV.url, clipTall: craftVT.url, clipBytes: craftV.size, clipTallBytes: craftVT.size },
-  { id: "studio", kind: "photo", still: studio.url, stillTall: studioT.url },
-  { id: "impact", kind: "film", still: impact.url, stillTall: impactT.url, clip: impactV.url, clipTall: impactVT.url, clipBytes: impactV.size, clipTallBytes: impactVT.size },
+  { id: "boutique", still: boutiqueP.url, stillTall: boutiquePT.url, clip: boutiqueV.url, clipTall: boutiqueVT.url, clipBytes: boutiqueV.size, clipTallBytes: boutiqueVT.size },
+  { id: "cafe", still: cafeP.url, stillTall: cafePT.url, clip: cafeV.url, clipTall: cafeVT.url, clipBytes: cafeV.size, clipTallBytes: cafeVT.size },
+  { id: "storefront", still: storefrontP.url, stillTall: storefrontPT.url, clip: storefrontV.url, clipTall: storefrontVT.url, clipBytes: storefrontV.size, clipTallBytes: storefrontVT.size },
+  { id: "shipping", still: shippingP.url, stillTall: shippingPT.url, clip: shippingV.url, clipTall: shippingVT.url, clipBytes: shippingV.size, clipTallBytes: shippingVT.size },
+  { id: "customer", still: customerP.url, stillTall: customerPT.url, clip: customerV.url, clipTall: customerVT.url, clipBytes: customerV.size, clipTallBytes: customerVT.size },
 ];
-
-export const ORDERS_HERO_POSTER = { wide: consultancy.url, tall: consultancyT.url };
-
-/** Isolated demo data shown in the hero; never sent anywhere. */
-export const DEMO_ORDER = { number: "1042", item: "Celebration Cake", total: "$48.00", payment: "Paid", pickup: "Saturday, 10:00 AM", status: "New" } as const;

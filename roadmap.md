@@ -39,3 +39,8 @@
 - [x] Review existing wide/portrait scenes and preserve original films and experiment wiring.
 - [x] Update opening copy/buttons, warm scoped composition, and inclusive industry-balanced scene sequence.
 - [x] Five-size browser checks, complete six-scene playback, pause/play, keyboard focus, both destinations, reduced-motion/data-saver/still/error fallbacks; build OK and 13 experiment tests passed.
+
+# Sites all-video opening
+- [x] Five guiding frames and five 4-second 1080p clips filmed within the approved ~10 credits; no retries needed.
+- [x] Desktop and tall phone/tablet versions with first-frame posters; opening rebuilt as one cross-faded loop, still slides and image zoom removed, earlier media kept in storage.
+- [x] Full loop, pause/play, buttons, no overflow and reduced-motion still checked on desktop, tablet and phone; experiment tests pass.
