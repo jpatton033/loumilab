@@ -52,3 +52,11 @@
 - [x] Five-size full-page layouts, loaded imagery, keyboard/anchor navigation, full film loop, pause/play, design handoff, customization and plan choices checked; 43 regression tests passed and build OK.
 - [x] Featured Avara preview and store handoff checked; corrected fast-scroll phone-action edge case, preserving consent, keyboard and visible-action suppression.
 - Verification limits: no real account, payment or customer draft changed; saved-draft precedence confirmed in the unchanged loader rather than exercised in a customer's account.
+
+# Sites slideshow and editorial starting designs
+- [x] Confirm draft experiment and retain cinematic opening.
+- [x] Build Atelier, Bloom, FORM and Gather as additive editable designs.
+- [x] Replace gallery with a slideshow; connect the editorial collection to Themes and previews.
+- [x] Capture real previews and verify independent photography.
+- [x] Five viewport checks, four public preview handoffs, existing theme handoff, reduced-motion navigation, and 293 regression checks passed; client validation passed and existing server publication rules reviewed.
+- Verification limit: no live merchant publish or signed-in customer draft was exercised; saved-draft precedence remains intact in the loader.

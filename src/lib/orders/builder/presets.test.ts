@@ -14,7 +14,7 @@ beforeEach(() => {
 
 describe("one design system", () => {
   it("every showcase website is a design the builder accepts", () => {
-    for (const s of SHOWCASE) expect(validateDesign(s.design()).success, s.key).toBe(true);
+    for (const s of SHOWCASE) expect(validateDesign(s.design(), { sells: s.key !== "form" }).success, s.key).toBe(true);
   });
   it("every style preset produces a valid design", () => {
     for (const p of STYLE_PRESETS) expect(validateDesign(applyStyle(PREVIEW_START(), p)).success).toBe(true);
@@ -82,4 +82,50 @@ describe("setup preview shows the visitor's business, not the sample's", () => {
     const sample = SHOWCASE.find((x) => x.key === "beauty")!.design();
     expect(withSetupDetails(sample, { name: "", description: "" })).toEqual(sample);
   });
+});
+
+describe("editorial starting designs", () => {
+  it.each(["atelier", "bloom", "form", "gather"])("round-trips the complete %s design through setup", key => {
+    const d = SHOWCASE.find(s => s.key === key)!.design();
+    expect(setPendingDesign(d)).toBe(true);
+    expect(readPendingDesign()).toEqual(d);
+    expect(store.get("loumilab.orders.pendingTemplate")).toBe(d.template);
+  });
+  it("FORM does not introduce a cart or commerce section", () => {
+    const d = SHOWCASE.find(s => s.key === "form")!.design();
+    expect(d.sections.some(s => s.type === "products")).toBe(false);
+    expect(validateDesign(d, { sells: false }).success).toBe(true);
+    expect(validateDesign(d).success).toBe(false);
+  });
+  it("expiry clears the paired template hint", () => {
+    setPendingDesign(PREVIEW_START());
+    expect(readPendingDesign(Date.now() + PENDING_DESIGN_TTL + 1)).toBeNull();
+    expect(store.has("loumilab.orders.pendingTemplate")).toBe(false);
+  });
+});
+
+describe("editorial samples become the visitor’s business", () => {
+  it.each(["atelier", "bloom", "form", "gather"])("replaces %s branding without replacing its style", key => {
+    const d = SHOWCASE.find(s => s.key === key)!.design();
+    const own = withSetupDetails(d, { name: "My New Studio", description: "Our work" });
+    expect(own.brand?.name).toBe("My New Studio");
+    expect(own.theme).toEqual(d.theme);
+    expect(own.sections.find(s => s.type === "hero")?.props.heading).toBe("My New Studio");
+  });
+});
+
+import { editElement } from "./personalization";
+describe("editorial starting designs remain editable", () => {
+ it.each(["atelier", "bloom", "form", "gather"])("edits %s headline and photograph without replacing its layout", key => {
+  const d = SHOWCASE.find(s => s.key === key)!.design();
+  const hero = d.sections.find(s => s.type === "hero")!;
+  const words = editElement(d, { pageId: null, sectionId: hero.id, field: "heading" }, "Our new direction.");
+  const photo = SHOWCASE.find(s => s.key === (key === "atelier" ? "bloom" : "atelier"))!.design().sections.find(s => s.type === "hero")!.props.image!;
+  const image = editElement(words, { pageId: null, sectionId: hero.id, field: "image" }, photo);
+  expect(image.sections.find(s => s.id === hero.id)?.props.image).toBe(photo);
+  expect(image.sections.find(s => s.id === hero.id)?.props.heading).toBe("Our new direction.");
+  expect(image.theme).toEqual(d.theme);
+  expect(image.pages).toEqual(d.pages);
+  expect(validateDesign(image, { sells: key !== "form" }).success).toBe(true);
+ });
 });

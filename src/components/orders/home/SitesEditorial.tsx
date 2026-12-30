@@ -3,13 +3,10 @@ import { ArrowRight } from "lucide-react";
 import portrait from "@/assets/sites/editorial/portrait.webp.asset.json";
 import hat from "@/assets/sites/editorial/hat.webp.asset.json";
 import lilies from "@/assets/sites/editorial/lilies.webp.asset.json";
-import atelier from "@/assets/sites/editorial/atelier.webp.asset.json";
-import bloom from "@/assets/sites/editorial/bloom.webp.asset.json";
-import gather from "@/assets/sites/editorial/gather.webp.asset.json";
-import form from "@/assets/sites/editorial/form.webp.asset.json";
+import EditorialDesignCollection from "./EditorialDesignCollection";
 import Reveal from "@/components/Reveal";
 
-/** Editorial inspiration is deliberately separate from selectable, rendered Sites samples. */
+/** Editorial photography leads into real selectable Sites designs. */
 export default function SitesEditorial() {
   return (
     <section aria-labelledby="editorial-title" className="overflow-hidden bg-atmo-obsidian py-16 text-atmo-ivory lg:py-28">
@@ -33,14 +30,9 @@ export default function SitesEditorial() {
         </div>
         <p className="mt-4 text-xs leading-relaxed text-atmo-ivory/55">Editorial photography for inspiration. Explore actual Sites sample websites below.</p>
         <div className="mt-16 border-t border-atmo-ivory/15 pt-8 lg:mt-24">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><h3 className="font-hero text-2xl font-semibold text-atmo-ivory lg:text-3xl">Different worlds. The same possibility.</h3><p className="max-w-sm text-sm text-atmo-ivory/65">Visual inspiration across industries — concepts, not selectable templates.</p></div>
-          <div className="mt-7 grid grid-cols-2 gap-5 lg:grid-cols-4">
-            {[{ asset: atelier, name: "Fashion & retail" }, { asset: bloom, name: "Beauty & wellness" }, { asset: form, name: "Architecture & studios" }, { asset: gather, name: "Hospitality & dining" }].map(({ asset, name }) => <figure key={name}>
-              <div className="overflow-hidden rounded-2xl border border-atmo-ivory/15"><img src={asset.url} alt={`${name} website inspiration concept`} width={1024} height={1536} loading="lazy" className="aspect-[2/3] w-full object-cover object-top" /></div>
-              <figcaption className="mt-3 text-sm text-atmo-ivory/80">{name}<span className="mt-1 block text-xs text-atmo-ivory/50">Editorial concept</span></figcaption>
-            </figure>)}
-          </div>
-          <Link to="/sites/themes" className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4">Explore available Sites designs <ArrowRight size={16} aria-hidden /></Link>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><h3 className="font-hero text-2xl font-semibold text-atmo-ivory lg:text-3xl">Different worlds. The same possibility.</h3><p className="max-w-sm text-sm text-atmo-ivory/65">Four complete starting designs. Preview them, choose your favorite, and make it yours.</p></div>
+          <EditorialDesignCollection from="editorial-home" />
+          <Link to="/sites/themes#editorial-designs" className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4">Explore designs and themes <ArrowRight size={16} aria-hidden /></Link>
         </div>
       </div>
     </section>

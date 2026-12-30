@@ -87,8 +87,5 @@ export const usePublishedDesign = (slug?: string) =>
     },
   });
 
-/** Template chosen during setup, before the merchant has a store. */
-const PENDING_KEY = "loumilab.orders.pendingTemplate";
-export const setPendingTemplate = (key: string) => { try { localStorage.setItem(PENDING_KEY, key); } catch { /* ignore */ } };
-export const getPendingTemplate = () => { try { return localStorage.getItem(PENDING_KEY); } catch { return null; } };
-export const clearPendingTemplate = () => { try { localStorage.removeItem(PENDING_KEY); } catch { /* ignore */ } };
+/** Shared handoff helpers keep setup and the editor on the same storage keys. */
+export { setPendingTemplate, getPendingTemplate, clearPendingTemplate } from "./presets";

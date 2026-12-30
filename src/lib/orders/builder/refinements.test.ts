@@ -4,7 +4,7 @@ import { validateDesign } from "./schema";
 
 describe("design refinements", () => {
   it("every sample website is publishable by a merchant as-is", () => {
-    for (const site of SHOWCASE) expect(validateDesign(site.design()).success, site.key).toBe(true);
+    for (const site of SHOWCASE) expect(validateDesign(site.design(), { sells: site.key !== "form" }).success, site.key).toBe(true);
   });
   it("designs saved before the refinements still load", () => {
     const old = SHOWCASE[0].design();

@@ -1,5 +1,20 @@
 import { SCHEMA_VERSION, validateDesign, newSectionId, type Design, type HeroLayout, type Section, type SectionStyle, type SectionType, type SitePage, type Theme } from "./schema";
 import { findTemplate, templateForIndustry } from "./templates";
+import atelierHero from "@/assets/sites/editorial/atelier-hero.webp.asset.json";
+import atelierPhoto1 from "@/assets/sites/editorial/atelier-photo-1.webp.asset.json";
+import atelierPhoto2 from "@/assets/sites/editorial/atelier-photo-2.webp.asset.json";
+import atelierPhoto3 from "@/assets/sites/editorial/atelier-photo-3.webp.asset.json";
+import bloomHero from "@/assets/sites/editorial/bloom-hero.webp.asset.json";
+import bloomPhoto1 from "@/assets/sites/editorial/bloom-photo-1.webp.asset.json";
+import bloomPhoto2 from "@/assets/sites/editorial/bloom-photo-2.webp.asset.json";
+import bloomPhoto3 from "@/assets/sites/editorial/bloom-photo-3.webp.asset.json";
+import formHero from "@/assets/sites/editorial/form-hero.webp.asset.json";
+import formPhoto1 from "@/assets/sites/editorial/form-photo-1.webp.asset.json";
+import formPhoto2 from "@/assets/sites/editorial/form-photo-2.webp.asset.json";
+import gatherHero from "@/assets/sites/editorial/gather-hero.webp.asset.json";
+import gatherPhoto1 from "@/assets/sites/editorial/gather-photo-1.webp.asset.json";
+import gatherPhoto2 from "@/assets/sites/editorial/gather-photo-2.webp.asset.json";
+import gatherPhoto3 from "@/assets/sites/editorial/gather-photo-3.webp.asset.json";
 import cake from "@/assets/orders/bake-cake.jpg";
 import cupcakes from "@/assets/orders/bake-cupcakes.jpg";
 import cookies from "@/assets/orders/bake-cookies.jpg";
@@ -232,6 +247,43 @@ export const SHOWCASE: ShowcaseSite[] = [
         samplePage("about", "About", "about", [sec("about", { heading: "About", body: "Photographer working between the coast and the city." })]),
         samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Contact", email: "studio@elarahayes.example" })]),
       ] }) },
+  { key: "atelier", label: "Editorial fashion", storeName: "Atelier", template: "retail",
+    store: { monogram: "" },
+    products: [p("Relaxed Poplin Shirt", "$148.00", atelierPhoto1.url), p("Drape Midi Skirt", "$168.00", atelierPhoto2.url), p("Sculptural Wool Coat", "$398.00", atelierPhoto3.url)],
+    design: () => ({ version: SCHEMA_VERSION, template: "retail", brand: { name: "Atelier" },
+      theme: { layout: "essential", background: "#f1eee9", surface: "#e4ded6", text: "#161513", muted: "#6b655e", accent: "#161513", accentText: "#f8f5f0", headingFont: "Manrope", bodyFont: "DM Sans", radius: "none", headingScale: "lg", buttonStyle: "solid", contentWidth: "wide" },
+      sections: [sec("header"), sec("hero", { eyebrow: "Considered essentials", heading: "Made for the everyday.", body: "Considered pieces for a modern life — refined, versatile, and made to be worn again.", cta: "Shop the collection", image: atelierHero.url, layout: "split", focus: "right" }, { spacing: "compact" }),
+        sec("products", { heading: "The Atelier collection", body: "A curated edit of timeless wardrobe pieces.", linkLabel: "View all" }, { spacing: "compact" }),
+        sec("about", { heading: "For a life in motion.", body: "Thoughtful materials. Beautiful construction. Clothes that move with you, through every chapter." }, { background: "surface", spacing: "airy" }), sec("footer", { body: "Atelier · Considered essentials" })],
+      pages: [samplePage("about", "Our story", "about", [sec("about", { heading: "Made to be worn again.", body: "A wardrobe built around feeling, function and timeless form." })]), samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Get in touch", email: "hello@atelier.example" })]), samplePage("shipping", "Shipping", "shipping", [sec("about", { heading: "Shipping & returns", body: "Replace this sample with your shipping times and return policy before publishing." })])] }) },
+  { key: "bloom", label: "Botanical skincare", storeName: "Bloom", template: "retail",
+    store: { monogram: "" },
+    products: [p("Radiant Face Oil", "$38.00", bloomPhoto1.url), p("Nourishing Cream", "$48.00", bloomPhoto2.url), p("Botanical Soap", "$16.00", bloomPhoto3.url)],
+    design: () => ({ version: SCHEMA_VERSION, template: "retail", brand: { name: "Bloom" },
+      theme: { layout: "signature", background: "#f8eee2", surface: "#efdfcd", text: "#381525", muted: "#795c61", accent: "#451529", accentText: "#fff4e8", headingFont: "Cormorant Garamond", bodyFont: "DM Sans", radius: "none", headingScale: "lg", buttonStyle: "solid", contentWidth: "wide" },
+      sections: [sec("header", { tagline: "Botanical skincare" }), sec("hero", { eyebrow: "Bloom", heading: "A ritual of your own.", body: "Botanical skincare and wellness essentials for skin, body and everyday balance.", cta: "Shop the rituals", image: bloomHero.url, layout: "split" }, { spacing: "compact" }),
+        sec("announcement", { body: "Botanical skincare · Wellness essentials · Mindful rituals" }, { spacing: "compact" }), sec("products", { heading: "Nature’s remedies for modern living.", linkLabel: "Shop all products" }, { spacing: "compact" }),
+        sec("about", { eyebrow: "Our story", heading: "Rooted in nature, crafted with care.", body: "A celebration of plants, self-care and slower living. Discover considered essentials for your daily ritual." }, { background: "accent", spacing: "airy" }), sec("footer", { body: "Bloom · Your daily ritual" })],
+      pages: [samplePage("our-story", "Our story", "about", [sec("about", { heading: "Meet Bloom", body: "Thoughtful botanicals and small daily rituals." })]), samplePage("contact", "Contact", "contact", [sec("contact", { heading: "Stay in touch", email: "hello@bloom.example" })])] }) },
+  { key: "form", label: "Architecture & interiors", storeName: "FORM", template: "home",
+    store: { monogram: "" }, products: [],
+    design: () => ({ version: SCHEMA_VERSION, template: "home", brand: { name: "FORM" },
+      theme: { layout: "studio", background: "#ece8e0", surface: "#dad5ca", text: "#24231f", muted: "#68655c", accent: "#24231f", accentText: "#f5f0e8", headingFont: "Manrope", bodyFont: "Space Grotesk", radius: "none", headingScale: "lg", buttonStyle: "outline", contentWidth: "wide" },
+      sections: [sec("header", { tagline: "Architecture / Interiors" }), sec("hero", { heading: "Space for possibility.", body: "Architecture and design for people, place, and what’s next.", image: formHero.url, layout: "full", overlay: 55, focus: "right" }, { spacing: "compact" }),
+        sec("services", { heading: "Architecture. Interiors. Advisory.", items: [{ title: "Architecture", text: "Enduring spaces, from the first idea to a built reality." }, { title: "Interiors", text: "Materials, light and detail in thoughtful balance." }, { title: "Advisory", text: "Early-stage direction for your next project." }] }, { spacing: "compact" }),
+        sec("portfolio", { heading: "Selected work", images: [formPhoto1.url, formPhoto2.url], items: [{ title: "Ridge House", text: "Residential / Hillside" }, { title: "Canyon Retreat", text: "Hospitality / Desert" }] }, { spacing: "compact" }),
+        sec("contact", { heading: "Let’s build what’s possible.", body: "Have a project in mind? We’d love to hear about it.", email: "studio@form.example" }, { background: "inverse", spacing: "airy" }), sec("footer", { body: "FORM · Architecture / Interiors" })],
+      pages: [samplePage("studio", "Studio", "about", [sec("about", { heading: "A practice of possibility.", body: "A multidisciplinary studio creating considered places." })]), samplePage("contact", "Project inquiry", "contact", [sec("contact", { heading: "Tell us about your project", email: "studio@form.example" })])] }) },
+  { key: "gather", label: "Seasonal dining", storeName: "Gather", template: "food",
+    store: { monogram: "", hours: "Tue–Sun · 5:00 PM – 10:00 PM" },
+    products: [p("Wood-fired seasonal plate", "$32.00", gatherPhoto1.url), p("Seared scallops", "$28.00", gatherPhoto2.url), p("Seasonal dessert", "$14.00", gatherPhoto3.url)],
+    design: () => ({ version: SCHEMA_VERSION, template: "food", brand: { name: "Gather" },
+      theme: { layout: "editorial", background: "#202314", surface: "#303321", text: "#f5ead7", muted: "#c1b89e", accent: "#f5ead7", accentText: "#202314", headingFont: "Cormorant Garamond", bodyFont: "DM Sans", radius: "none", headingScale: "lg", buttonStyle: "outline", contentWidth: "wide" },
+      sections: [sec("header", { tagline: "Seasonal dining" }), sec("hero", { heading: "Good food. Good company.", body: "A modern gathering place for seasonal dining.", cta: "Explore the menu", image: gatherHero.url, layout: "full", overlay: 55 }, { spacing: "compact" }),
+        sec("products", { heading: "Seasonal plates for sharing.", linkLabel: "View the menu" }, { spacing: "compact" }), sec("about", { heading: "Save a seat at the table.", body: "For a relaxed dinner or a special occasion, contact us to request a table. Requests are confirmed by our team, subject to availability." }, { background: "surface", spacing: "airy" }),
+        sec("contact", { heading: "Plan your visit.", body: "Contact the restaurant for dining requests and private events.", email: "hello@gather.example" }, { spacing: "compact" }), sec("hours", { heading: "Opening hours", body: "Tue–Sun · 5:00 PM – 10:00 PM" }), sec("footer", { body: "Gather · Seasonal dining" }, { background: "inverse" })],
+      pages: [samplePage("our-story", "Our story", "about", [sec("about", { heading: "At our table.", body: "Seasonal ingredients, local makers and good company." })]), samplePage("contact", "Dining requests", "contact", [sec("contact", { heading: "Request a table", body: "Email us your date, time and party size. A request is not a confirmed booking.", email: "hello@gather.example" })])] }) },
+
 ];
 
 /** Starting point for the public "Make it yours" preview. */
@@ -241,14 +293,24 @@ export const PREVIEW_SITE = SHOWCASE[0];
 // ---------- Carry a preview design into the builder ----------
 
 export const PENDING_DESIGN_KEY = "orders.designDraft";
+const PENDING_TEMPLATE_KEY = "loumilab.orders.pendingTemplate";
+export const setPendingTemplate = (key: string) => { try { localStorage.setItem(PENDING_TEMPLATE_KEY, key); } catch { /* unavailable storage */ } };
+export const getPendingTemplate = () => { try { return localStorage.getItem(PENDING_TEMPLATE_KEY); } catch { return null; } };
+export const clearPendingTemplate = () => { try { localStorage.removeItem(PENDING_TEMPLATE_KEY); } catch { /* unavailable storage */ } };
+const validatePendingDesign = (d: unknown) => {
+  const base = validateDesign(d, { sells: false });
+  if (!base.success) return base;
+  // Non-selling starting designs need no cart; a present products block must remain visible.
+  return base.data.sections.some(s => s.type === "products") ? validateDesign(d) : base;
+};
 export const PENDING_DESIGN_TTL = 24 * 60 * 60 * 1000;
 
 /** Saves a look from the public preview on this device only (no personal details). */
 export const setPendingDesign = (d: Design) => {
-  if (!validateDesign(d).success) return false;
+  if (!validatePendingDesign(d).success) return false;
   try {
     localStorage.setItem(PENDING_DESIGN_KEY, JSON.stringify({ design: d, savedAt: Date.now() }));
-    localStorage.setItem("loumilab.orders.pendingTemplate", d.template); // same key TemplatePicker/builder read
+    localStorage.setItem(PENDING_TEMPLATE_KEY, d.template);
     return true;
   } catch { return false; }
 };
@@ -259,18 +321,19 @@ export const readPendingDesign = (now = Date.now()): Design | null => {
     const raw = localStorage.getItem(PENDING_DESIGN_KEY);
     if (!raw) return null;
     const v = JSON.parse(raw) as { design?: unknown; savedAt?: number };
-    const parsed = validateDesign(v.design);
+    const parsed = validatePendingDesign(v.design);
     if (!parsed.success || typeof v.savedAt !== "number" || now - v.savedAt > PENDING_DESIGN_TTL || v.savedAt > now + 60_000) {
       localStorage.removeItem(PENDING_DESIGN_KEY);
+      clearPendingTemplate();
       return null;
     }
     return parsed.data;
-  } catch { return null; }
+  } catch { try { localStorage.removeItem(PENDING_DESIGN_KEY); clearPendingTemplate(); } catch { /* unavailable storage */ } return null; }
 };
 
 export const takePendingDesign = () => {
   const d = readPendingDesign();
-  try { localStorage.removeItem(PENDING_DESIGN_KEY); } catch { /* ignore */ }
+  try { localStorage.removeItem(PENDING_DESIGN_KEY); clearPendingTemplate(); } catch { /* ignore */ }
   return d;
 };
 
@@ -282,6 +345,7 @@ export const applyStoreDetails = (look: Design, base: Design): Design => {
   const ownPhoto = baseHero?.props.image && baseHero.props.image !== tplImage ? baseHero.props.image : undefined;
   return {
     ...look,
+    ...(look.brand ? { brand: { ...look.brand, name: base.brand?.name ?? baseHero?.props.heading } } : {}),
     sections: look.sections.map((s) => {
       if (s.type === "hero" && baseHero) return { ...s, id: newSectionId("hero"), props: { ...s.props, heading: baseHero.props.heading, body: baseHero.props.body, image: ownPhoto ?? s.props.image } };
       if (s.type === "about" && baseAbout?.props.body) return { ...s, props: { ...s.props, body: baseAbout.props.body } };
@@ -304,6 +368,7 @@ export const withSetupDetails = (d: Design, details: { name: string; description
   const own = (v?: string) => (name ? (v ?? "").trim() : undefined);
   return {
     ...d,
+    ...(name && d.brand ? { brand: { ...d.brand, name } } : {}),
     sections: d.sections.map((s) => {
       if (s.type === "hero") return { ...s, props: { ...s.props, heading: name || s.props.heading, body: details.description.trim() || s.props.body, ...(name && "eyebrow" in s.props ? { eyebrow: own(details.location) } : {}), ...(name && "info" in s.props ? { info: undefined } : {}) } };
       if (s.type === "header" && name && "tagline" in s.props) return { ...s, props: { ...s.props, tagline: own(details.category) } };
