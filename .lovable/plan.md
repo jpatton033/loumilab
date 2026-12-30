@@ -1,6 +1,6 @@
 # Loumilab security assessment and remediation plan
 
-December 30, 2026. Read-only assessment: no application, data, policy, infrastructure or dependency changes; no findings fixed or ignored.
+December 30, 2026. Read-only: no app/data/policy/infrastructure/dependency changes; no findings fixed/ignored.
 
 ## Executive assessment
 
@@ -73,7 +73,7 @@ Impact: recipients may download changed content or dead links. Staff access is r
 
 Remediation: immutable objects referenced by sent mail; scope draft changes and approve retention exceptions.
 
-Tests: sent bytes cannot be overwritten/deleted; draft edits work; promised download lifetime preserved.
+Tests: sent bytes immutable; drafts editable; downloads valid.
 
 ### 5. Staff can rewrite submitted feature-request identity/content
 **Medium — Confirmed excessive write authority**
