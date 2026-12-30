@@ -23,11 +23,11 @@ Published headers checked on `/`, `/sites`, `/spaces`, `/login`. Unsigned media/
 
 Scan ID: `lov_finding_454d385db0d1f91e`.
 
-Evidence: live `merchant_quotes` owner policy and UPDATE grant permit edits. `guard_merchant_quote_response` blocks transitions into approved/declined and timestamp changes, not approved → sent/draft with timestamps unchanged. `respond_to_quote` then inserts another invoice. Its read lacks `FOR UPDATE`; invoice indexes lack quote/kind uniqueness.
+Evidence: live owner UPDATE access plus `guard_merchant_quote_response` allow approved → sent/draft without timestamp changes. `respond_to_quote` inserts another invoice, lacks `FOR UPDATE`; invoice indexes lack quote/kind uniqueness.
 
-Affected: `drizzle/migrations/0070_security_hardening_quotes_crm_spaces_marketing.sql`, those database functions, `merchant_quotes`, `merchant_invoices` and customer estimate flow.
+Affected: `drizzle/migrations/0070_security_hardening_quotes_crm_spaces_marketing.sql`, quote/response functions, quote/invoice tables.
 
-Impact: duplicate payment requests for one estimate; concerns the owner's business, not demonstrated access to another tenant. Concurrent approval is an additional untested risk.
+Impact: duplicate invoices in the owner's business, not cross-tenant access. Concurrent approval risk untested.
 
 Remediation: terminal customer responses, explicit revisions, serialized approval and intended invoice uniqueness. Check existing duplicates before constraints.
 
@@ -36,11 +36,11 @@ Tests: reopening refused; repeat/parallel approval produces one intended invoice
 ### 2. Failed Stripe events are skipped on retry
 **High — Confirmed code defect; actual missed payments unverified**
 
-Evidence: `supabase/functions/stripe-connect-webhook/index.ts` inserts an event claim before processing. Any duplicate-key error returns 200. A handler failure leaves the claimed row and returns 500; retry sees the row and skips processing. Live `stripe_event_id` is unique.
+Evidence: `supabase/functions/stripe-connect-webhook/index.ts` claims events before processing. Failure leaves the claim; retry returns 200 on the unique event key, skipping processing.
 
-Impact: payment/subscription/refund changes can remain unapplied after transient failure. Order reconciliation exists but does not establish recovery for every event type.
+Impact: payment/subscription/refund updates can remain unapplied. Order reconciliation does not cover proven recovery for every event.
 
-Remediation: distinguish processing/succeeded/retryable-failed events; atomic claim/lease with recovery; acknowledge only safely handled duplicates; check handler database errors.
+Remediation: recoverable atomic event claims; distinguish success/failure; check database errors.
 
 Tests: forced failure then successful retry, concurrent delivery, completed replay, and no duplicated emails/financial effects.
 
@@ -56,9 +56,9 @@ Lockfile scan: 50 packages checked, **6 High and 8 Moderate advisory rows**, not
 | `recharts` → `lodash` | Template code injection; prototype pollution |
 | `zod` | Memory exhaustion validating oversized collections |
 
-Affected: `package.json`, `package-lock.json`, dependent application paths. SSR/server-WebSocket advisories are not automatically reachable in browser use.
+Affected: package manifest/production lockfile and dependent paths. SSR/server-WebSocket reachability unverified.
 
-Remediation: update declaring packages and permitted transitives, verify reachability and re-scan. Router 7/Zod 4 suggestions require compatibility assessment, not blind upgrades. This scan excludes development packages and Deno/URL imports.
+Remediation: compatible upgrades and re-scan; assess Router/Zod major upgrades. Dev and Deno/URL imports need separate scans.
 
 Tests: sign-in/redirects, routing, checkout, forms, charts, editor, realtime and malformed inputs; inventory server imports separately.
 
@@ -67,7 +67,7 @@ Tests: sign-in/redirects, routing, checkout, forms, charts, editor, realtime and
 
 Scan ID: `lov_finding_24f1371ddeeb8a4a`.
 
-Evidence: live `storage.objects` policies permit any staff UPDATE/DELETE of `admin-email` files without message-state restrictions. `guard_admin_email_attachment` protects rows, not stored bytes. `supabase/functions/admin-email-send/index.ts` sends seven-day signed attachment links.
+Evidence: live storage policies permit staff UPDATE/DELETE of `admin-email` bytes. Attachment row guards do not protect bytes; `supabase/functions/admin-email-send/index.ts` sends seven-day signed links.
 
 Impact: recipients may download changed content or dead links. Staff access is required; not anonymous access.
 
@@ -80,7 +80,7 @@ Tests: sent bytes cannot be overwritten/deleted; draft edits work; promised down
 
 Scan ID: `lov_finding_e48cab3b062a0207`.
 
-Evidence: current staff UPDATE policy checks staff status only; table UPDATE is granted. `feature_request_prepare` runs before INSERT only; current trigger inventory has no update guard for original identity/content.
+Evidence: staff UPDATE grant/policy checks staff status only. `feature_request_prepare` is INSERT-only; no original-content update guard in live triggers.
 
 Affected: `drizzle/migrations/0051_custom_solutions_context.sql`, `feature_requests`, staff review flow.
 
@@ -110,19 +110,14 @@ Remediation: reserve/reuse sessions per invoice revision, expire superseded sess
 
 Tests: rapid/parallel checkout and old-session payments; one intended charge. Stripe test mode only.
 
-## Controls and areas requiring manual verification
+## Controls and manual verification
 
-| Area | Evidence / remaining checks |
-|---|---|
-| Sites | Reviewed customer/order/invoice/job/design/media policies bind merchant ownership; relationship/path guards exist. Test two merchants against all reads/writes/RPCs, parent moves, exports, versions and files. |
-| Auth/admin | Server `getUser` verification; selected staff handlers use `getClaims` plus role checks; role writes protected by RLS. MFA enforcement not found in searched code. Provider settings, recovery/session lifetimes and revocation unverified. |
-| Public APIs | Submissions, secret-link payments/documents, published media and Senti tokens are intentional sign-in exceptions. Disabled gateway JWT checks alone are not defects. Verify every authorization branch/service-role operation. |
-| Spaces | Signed expiring tokens, access epochs, view/manage checks, sandbox without `allow-same-origin`; secret-protected Worker deployment and path validation. Verify live bindings, hostile-app isolation and revocation propagation. |
-| Senti | Hashed random session tokens/expiration; researcher-gated Studio. Verify intended shared research access, source permissions and expired-data deletion. |
-| Storage | Eight private buckets; Sites signature/size/dimension checks, raster re-encoding and restrictive deletion guards. Some buckets lack MIME/size restrictions. Verify all upload paths, malware/active-content handling; signed-in image processing untested. |
-| Content/API safety | Article/newsletter sanitization, structured rich content, payment-origin allowlist and pinned scanner requests. Wildcard CORS is not by itself auth bypass. Test redirects, mutation/session behavior and CSRF. |
-| Secrets/history | 3,839 accessible text blobs scanned; private-key/Stripe matches were test fixtures, no confirmed live leak/service-role JWT. 7,965 nontext/large objects skipped; other credential patterns/remote history unchecked. |
-| Operations | Ops brief/retry/purge schedules and payment/Senti logs exist. Alert delivery/redaction/retention/incident ownership unverified. Cloud documents daily database snapshots, roughly 14-day retention, no point-in-time recovery or storage-file coverage. Verify actual backup timestamps/storage recovery. |
+- **Sites:** reviewed ownership policies and relationship/media-path guards support isolation. Test business A/B across reads/writes/RPCs, parent moves, exports, versions and files.
+- **Auth/admin/APIs:** server token/role checks exist; public submissions, secret links and media are intentional exceptions. Disabled gateway JWT checks alone are not defects. MFA not found in searched code; verify provider settings, sessions, recovery and every privileged branch.
+- **Spaces/Senti:** signed expiring Spaces tokens, access epochs, view/manage checks and sandbox without same-origin permission; secret-protected Worker deployment. Senti has hashed session tokens and researcher gating. Verify live isolation/revocation, research sharing/source permissions and expired-data deletion.
+- **Storage/content:** eight private buckets; Sites raster validation/re-encoding and restrictive deletion guards; article/newsletter sanitization, allowlisted payment origins and pinned scanner requests. Verify MIME/size gaps, malware/active content, redirects/CSRF and signed-in image processing. Wildcard CORS alone is not auth bypass.
+- **Secrets:** 3,839 accessible text blobs scanned; matches were test fixtures, no confirmed live leak/service-role JWT. 7,965 nontext/large objects skipped; remote history/other credential patterns unchecked.
+- **Operations:** ops brief/retry/purge schedules and payment/Senti logs exist. Verify alerts/redaction/retention/incident ownership. Cloud documents daily database snapshots, roughly 14-day retention, no point-in-time recovery/storage-file coverage; actual backup timestamps/storage recovery unverified.
 
 ## Resource limits and database flags
 
@@ -132,7 +127,7 @@ Linter: 231 flags—7 RLS tables without policies, 2 mutable search paths, 76 an
 
 ## OWASP coverage and approval-gated remediation order
 
-Top 10 mapping: A01 tenant/staff access; A02 headers/storage; A03 dependencies/history; A04 tokens/encryption; A05 content/inputs; A06 approval/checkout design; A07 sessions/MFA; A08 payment/file integrity; A09 logs/alerts; A10 retry/resource failures. ASVS requirement-by-requirement completion remains unverified.
+Top 10 mapping: A01 access; A02 configuration; A03 dependencies; A04 tokens; A05 injection; A06 business logic; A07 auth; A08 integrity; A09 alerts; A10 failures. ASVS requirement-level completion remains unverified.
 
 1. Payment integrity: fix 1–2, assess 7; add replay/concurrency/failure tests without live charges.
 2. Supply chain: remediate reachable advisories in 3; compatibility-check upgrades and re-scan.
