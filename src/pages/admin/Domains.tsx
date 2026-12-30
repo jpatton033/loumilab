@@ -22,7 +22,7 @@ export default function AdminDomains() {
   }, []);
   useEffect(() => { load(); }, [load]);
   const test = async () => { const { data, error } = await supabase.functions.invoke("domain-search", { body: { op: "status" } }); setConn(error ? { connected: false, error: error.message } : data); load(); };
-  const save = async () => { const { error } = await supabase.from("domain_settings").update({ ...s, updated_at: new Date().toISOString() }).eq("id", 1); error ? toast.error(error.message) : toast.success("Saved"); };
+  const save = async () => { const { data, error } = await supabase.from("domain_settings").update({ ...s, updated_at: new Date().toISOString() }).eq("id", 1).select("id"); error ? toast.error(error.message) : data?.length ? toast.success("Saved") : toast.error("Only full administrators can change these limits."); };
   const lastOk = events.find((e) => e.ok);
   const errors = events.filter((e) => !e.ok).slice(0, 10);
   const count = (op: string) => events.filter((e) => e.op === op).length;

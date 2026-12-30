@@ -3,6 +3,7 @@ import { z } from "npm:zod@3";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { logEvent, Mail, newToken, refreshBalance, sha256Hex } from "../_shared/emailSetup.ts";
 import { priceLine, proposeTotals } from "../_shared/emailSetupBalance.ts";
+import { escapeHtml } from "../_shared/notify.ts";
 import type { EmailPackage } from "../_shared/emailSetupPricing.ts";
 import { computeFunds, handoffMissing, HANDOFF_ITEMS, purchaseAllowed, quoteTotals, STAGES, type PurchaseMode } from "../_shared/emailSetupPurchasing.ts";
 
@@ -253,7 +254,7 @@ Deno.serve(async (req) => {
     if (b.status === "awaiting_customer") await Mail.action(next, b.message!);
     if (b.status === "completed") {
       const { data: ren } = await admin.from("email_setup_purchases").select("vendor,kind,renews_on,commitment").eq("request_id", r.id).in("kind", ["domain", "email_hosting"]);
-      next._renewals = (ren ?? []).map((x) => `${x.kind === "domain" ? "Domain" : "Email hosting"} (${x.vendor}): ${x.renews_on ?? "see provider"}${x.commitment ? ` · ${x.commitment}` : ""}`).join("<br/>");
+      next._renewals = (ren ?? []).map((x) => `${x.kind === "domain" ? "Domain" : "Email hosting"} (${escapeHtml(String(x.vendor ?? ""))}): ${escapeHtml(String(x.renews_on ?? "see provider"))}${x.commitment ? ` · ${escapeHtml(String(x.commitment))}` : ""}`).join("<br/>");
       await Mail.completed(next);
     }
     return json({ ok: true });

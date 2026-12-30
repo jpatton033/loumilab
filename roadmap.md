@@ -74,7 +74,8 @@
 # Security assessment Phase II — December 30
 - [x] Fresh advanced scan, all 234 database flags classified, visitor/no-role sweep of 187 tables, 97 privileged functions and 44 server functions, two-business isolation across 27 record types and file storage, staff-role check, server dependency audit, resource and rate-limit review; reports saved in Files. No fixes applied; test records removed.
 - [x] S1 document share path binding (Critical) fixed at the owner's request; rule, share function and 3 checks in place.
-- [ ] Waits on owner approval: S2 permanent opt-out, P2-2 server library pinning/upgrade, P2-3 to P2-6 limits and upload sizes, P2-1 with S4–S12 staff least-privilege, low items and optional permission tidy-ups.
+- [x] Eleven selected scan warnings (opt-out reset, staff-trust items, setup email escaping, stale receipt link) fixed at the owner's request; 8 checks in src/test/staffTrustRules.test.ts.
+- [ ] Waits on owner approval: P2-2 server library pinning/upgrade, P2-3 to P2-6 limits and upload sizes, P2-1 remaining staff least-privilege (other staff-editable settings, per-business fee discounts, authorship fields on other staff records), low items and optional permission tidy-ups.
 - [ ] Waits on owner: payment verification route (isolated test key set, owner-run sandbox walk-through, or supervised live payment); Stripe is live-only today.
 - [ ] Waits on owner: MFA, backup timestamp, stored-file copies, recovery test, alert ownership and retention periods (assessment section 7).
 - [ ] Waits on owner: Cloudflare proxy plan stages (hosting currently kept unchanged by owner decision).
