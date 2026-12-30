@@ -34,3 +34,8 @@
 # The Dot. website naming
 - [x] Shorten public references, invitations, navigation, search and metadata to The Dot.; keep the approved homepage logo.
 - [x] Verified homepage on desktop/phone, published issue, Knowledge Center invitation, footer/search and unsubscribe page; build check passed. No real subscriptions submitted. Existing homepage/search console warnings remain outside this copy-only request.
+
+# Sites cinematic opening refinement
+- [x] Review existing wide/portrait scenes and preserve original films and experiment wiring.
+- [x] Update opening copy/buttons, warm scoped composition, and inclusive industry-balanced scene sequence.
+- [x] Five-size browser checks, complete six-scene playback, pause/play, keyboard focus, both destinations, reduced-motion/data-saver/still/error fallbacks; build OK and 13 experiment tests passed.

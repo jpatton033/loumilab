@@ -95,17 +95,15 @@ const Orders = () => {
         jsonLd={ordersJsonLd}
       />
 
-      {/* 1 · Hero (owned by the hero test; unchanged) */}
+      {/* 1 · Cinematic opening; shared composition for both phone test variants. */}
       <CinematicOrdersHero videoMode={hero.videoMode} onMedia={hero.onMedia}>
-        <p className="mb-6 text-xs font-semibold uppercase tracking-[0.16em] text-inverse/75">Loumilab Sites</p>
-        <h1 className="font-hero text-5xl font-semibold leading-[1.02] tracking-tight text-inverse sm:text-6xl lg:text-7xl">Free to start. Built to grow.</h1>
-        <p className="mt-6 max-w-lg text-lg leading-relaxed text-inverse/85">Create a website. Open a store. Showcase your work. Build a business. Make it yours.</p>
+        <h1 className="font-hero text-[clamp(2.6rem,6vw,5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-atmo-obsidian">Your Business.<br />Beyond Boundaries.</h1>
+        <p className="mt-6 max-w-lg text-base leading-relaxed text-atmo-obsidian/80 sm:text-lg">Build your website, sell your products and manage your digital presence. All in one place.</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button size="lg" asChild className="bg-background text-foreground hover:bg-background/90"><Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("hero", ORDERS_CTA.variant)}>{ORDERS_CTA.label}</Link></Button>
-          <a href="#designs" onClick={() => trackCtaClick("hero-secondary", "explore-designs")} className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-inverse/85 underline-offset-4 hover:text-inverse hover:underline">Explore designs <ArrowRight className="h-4 w-4" aria-hidden /></a>
+          <Button size="lg" asChild className="rounded-full bg-atmo-obsidian text-atmo-ivory hover:bg-atmo-obsidian/90"><Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("hero", ORDERS_CTA.variant)}>Get Started <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
+          <a href="#designs" onClick={() => trackCtaClick("hero-secondary", "explore-designs")} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-atmo-obsidian/30 px-6 text-sm font-medium text-atmo-obsidian transition-colors hover:bg-atmo-obsidian/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dot">Explore Sites <ArrowRight className="h-4 w-4" aria-hidden /></a>
         </div>
-        <p className="mt-4 text-sm text-inverse/65">Free to start. No platform transaction fees.</p>
-        <p className="mt-8 font-hero text-base font-semibold text-inverse/90">Modular by design. Independent by nature.</p>
+        <p className="mt-4 text-xs text-atmo-obsidian/75">Free to start. No platform transaction fees.</p>
       </CinematicOrdersHero>
       <StickyCreateCta />
 

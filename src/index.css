@@ -800,3 +800,25 @@
 .site-l-expressive h1 { font-size: calc(clamp(2.8rem, 8vw, 6rem) * var(--site-hscale)) !important; }
 .site-l-expressive h2 { font-size: calc(clamp(2.2rem, 5.5vw, 3.8rem) * var(--site-hscale)) !important; }
 .site-l-expressive [data-section]:nth-of-type(even):not([data-section="footer"]):not([data-section="header"]) { background: var(--site-surface); }
+
+/* Warm Sites opening only; the rest of the site's atmosphere stays unchanged. */
+@layer components {
+  .sites-hero-readability {
+    background: linear-gradient(to top, hsl(var(--atmo-ivory)) 0%, hsl(var(--atmo-ivory)) 28%, hsl(var(--atmo-ivory) / .94) 42%, hsl(var(--atmo-ivory) / .05) 68%, transparent 82%);
+  }
+  .sites-scene-image { object-position: 62% 20%; }
+  .sites-scene-drift { animation: sites-scene-drift 12s linear infinite alternate; }
+  @media (min-width: 1024px) {
+    .sites-hero-readability {
+      background: linear-gradient(to right, hsl(var(--atmo-ivory)) 0%, hsl(var(--atmo-ivory) / .97) 25%, hsl(var(--atmo-ivory) / .90) 40%, hsl(var(--atmo-ivory) / .22) 61%, transparent 76%);
+    }
+    .sites-scene-image { object-position: 65% center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sites-scene-drift { animation: none; }
+  }
+}
+@keyframes sites-scene-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.035); }
+}
