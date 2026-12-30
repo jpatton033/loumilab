@@ -32,6 +32,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAdminCounts } from "@/lib/admin/queries";
 import { ChevronRight, ExternalLink, LogOut, RefreshCw, Search, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { installAdminMediaFallback } from "@/lib/kc/adminMediaFallback";
 
 const COLLAPSE_KEY = "loumilab.admin.nav.collapsed";
 const readCollapsed = (): Record<string, boolean> => {
@@ -218,6 +219,8 @@ interface AdminShellProps {
 }
 
 const AdminShell = ({ title, description, actions, children }: AdminShellProps) => {
+  // Lets signed-in admins see media that only drafts use; the public cannot.
+  useEffect(() => installAdminMediaFallback(), []);
   const [email, setEmail] = useState<string | null>(null);
   const qc = useQueryClient();
 

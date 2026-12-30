@@ -3,8 +3,9 @@ import { z } from "npm:zod@3";
 import { admin } from "../_shared/auth.ts";
 
 // Public delivery for Knowledge Center, homepage showcase and The Dot. media.
-// A file is served only while current content still uses it (or it was uploaded
-// in the last day and is waiting to be saved), through a link that lasts minutes.
+// A file is served only while published content still uses it, through a link
+// that lasts minutes. Drafts, templates and fresh uploads are never public;
+// signed-in admins read those straight from storage.
 const bucket = "kc-media";
 const Path = z.string().max(300).regex(/^[A-Za-z0-9_-]+(\/[A-Za-z0-9._-]+)+$/).refine((p) => !p.includes(".."));
 const notFound = () => new Response(JSON.stringify({ error: "File not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });

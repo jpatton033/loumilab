@@ -3086,6 +3086,49 @@ export type Database = {
           },
         ]
       }
+      merchant_document_shares: {
+        Row: {
+          created_at: string
+          document_id: string
+          expires_at: string
+          id: string
+          merchant_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_id: string
+          expires_at: string
+          id?: string
+          merchant_id: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          expires_at?: string
+          id?: string
+          merchant_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merchant_document_shares_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "merchant_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "merchant_document_shares_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       merchant_documents: {
         Row: {
           content_type: string | null

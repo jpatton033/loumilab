@@ -666,6 +666,13 @@
       "when": 1798603811383,
       "tag": "0094_restore_spaces_history_protection_after_test_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798640700454,
+      "tag": "0095_security_media_drafts_rules_document_links",
+      "breakpoints": true
     }
   ]
 }
