@@ -645,6 +645,27 @@
       "when": 1798601891060,
       "tag": "0091_booking_link_verified_and_kc_media_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1798603718663,
+      "tag": "0092_spaces_customers_existing_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1798603800102,
+      "tag": "0093_allow_selected_spaces_test_history_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798603811383,
+      "tag": "0094_restore_spaces_history_protection_after_test_cleanup",
+      "breakpoints": true
     }
   ]
 }

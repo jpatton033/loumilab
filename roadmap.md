@@ -17,6 +17,9 @@
 - [ ] Later: page and product limit prompts in the editor (editor page cap is not tied to plans).
 
 # Spaces remaining work
+- [x] Remove the three deleted validation accounts' nine workspaces and seven apps; count only distinct existing, non-deleted member accounts on Legal Agreements.
+- [x] Restore original history protection after the narrowly scoped test cleanup.
+- [x] Four customer-count regression tests passed; signed-in Legal Agreements screen shows 2 customers, and all 19 private test artifacts were removed. Verification used a temporary admin with no Spaces membership.
 - [x] Audit and incremental static lifecycle hardening; revocable previews, public configuration, documentation, routing and version comparison.
 - [x] Organization hierarchy, contributor approval/offboarding and workspace Library reuse exercised in temporary accounts.
 - [x] Real public hosting/update/rollback/retire/restore/private-removal and private export/recovery exercised.
