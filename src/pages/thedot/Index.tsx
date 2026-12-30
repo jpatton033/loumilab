@@ -11,15 +11,14 @@ import TheDotSignup from "@/components/thedot/TheDotSignup";
 import { issueMonthLabel, useLatestIssue, usePublishedIssues } from "@/lib/thedot/queries";
 import { ArrowRight } from "lucide-react";
 
-const TITLE = "The Dot. Newsletter | A Loumilab Brief";
+const TITLE = "The Dot. | A Loumilab Brief";
 const DESCRIPTION =
-  "The Dot. Newsletter is a brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses work, build, and grow. We focus on what matters, why it matters, and what's worth watching next.";
+  "The Dot. is a brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses work, build, and grow. We focus on what matters, why it matters, and what's worth watching next.";
 
 const theDotJsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "The Dot. Newsletter",
-  alternateName: "The Dot.",
+  name: "The Dot.",
   description: DESCRIPTION,
   url: "https://loumilab.com/the-dot",
   isPartOf: { "@type": "WebSite", name: "Loumilab", url: "https://loumilab.com" },
@@ -38,7 +37,7 @@ const TheDotIndex = () => {
         description={DESCRIPTION}
         path="/the-dot"
         jsonLd={theDotJsonLd}
-        breadcrumbs={[{ name: "Home", path: "/" }, { name: "The Dot. Newsletter", path: "/the-dot" }]}
+        breadcrumbs={[{ name: "Home", path: "/" }, { name: "The Dot.", path: "/the-dot" }]}
       />
 
       {/* Masthead */}
@@ -63,7 +62,7 @@ const TheDotIndex = () => {
         <div className="section-container pt-16 pb-20 lg:pt-20 lg:pb-24">
           <Reveal className="mx-auto max-w-3xl text-center">
             <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground lg:text-lg">
-              The Dot. Newsletter is a brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses
+              The Dot. is a brief from Loumilab exploring the ideas, technology, and shifts shaping how businesses
               work, build, and grow. We focus on what matters, why it matters, and what's worth watching next.
             </p>
           </Reveal>
@@ -72,7 +71,7 @@ const TheDotIndex = () => {
               source="the-dot"
               variant="panel"
               heading="Ideas worth staying curious about."
-              description="The Dot. Newsletter explores the intersection of technology, business, culture, and the changing digital world. Subscribe to receive new perspectives directly in your inbox."
+              description="The Dot. explores the intersection of technology, business, culture, and the changing digital world. Subscribe to receive new perspectives directly in your inbox."
             />
           </Reveal>
         </div>

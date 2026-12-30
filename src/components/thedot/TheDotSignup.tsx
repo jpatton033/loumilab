@@ -12,13 +12,13 @@ const emailOk = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) && v.
 
 export const DotMasthead = ({ className }: { className?: string }) => (
   <p
-    aria-label="The Dot. Newsletter"
+    aria-label="The Dot."
     className={cn(
       "font-display text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground",
       className,
     )}
   >
-    The Dot<span aria-hidden="true" className="text-dot">.</span> Newsletter
+    The Dot<span aria-hidden="true" className="text-dot">.</span>
   </p>
 );
 
@@ -35,7 +35,7 @@ const TheDotSignup = ({
   source,
   variant = "panel",
   heading = "Stay connected to what's next.",
-  description = "The Dot. Newsletter is a concise brief from Loumilab — ideas, technology, and shifts worth watching. Twice a month. No noise.",
+  description = "The Dot. is a concise brief from Loumilab — ideas, technology, and shifts worth watching. Twice a month. No noise.",
   className,
   onSubscribed,
 }: TheDotSignupProps) => {
@@ -111,12 +111,12 @@ const TheDotSignup = ({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
               maxLength={255}
-              aria-label="Email address for The Dot. Newsletter"
+              aria-label="Email address for The Dot."
               className="flex-1"
               required
             />
             <Button type="submit" disabled={state === "submitting"} className="dot-action shrink-0">
-              {state === "submitting" ? "Joining…" : "Join The Dot. Newsletter"}
+              {state === "submitting" ? "Joining…" : "Join The Dot."}
               <ArrowRight size={16} />
             </Button>
           </form>
@@ -125,7 +125,7 @@ const TheDotSignup = ({
       ) : (
         <>
           <h2 className="mt-3 font-display text-lg font-semibold lg:text-xl">
-            {already ? "You're already on The Dot. Newsletter." : "You're on The Dot. Newsletter."}
+            {already ? "You're already on The Dot." : "You're on The Dot."}
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground lg:text-base">
             {already

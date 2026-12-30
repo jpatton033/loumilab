@@ -82,7 +82,7 @@ const EngagementPrompt = () => {
 
   return (
     <aside
-      aria-label="The Dot. Newsletter prompt"
+      aria-label="The Dot. prompt"
       className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-lift)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 motion-safe:duration-500 lg:inset-x-auto lg:right-6"
     >
       <button
@@ -98,7 +98,7 @@ const EngagementPrompt = () => {
 
       {done ? (
         <>
-          <h2 className="mt-3 font-display text-lg font-semibold">You're on The Dot. Newsletter.</h2>
+          <h2 className="mt-3 font-display text-lg font-semibold">You're on The Dot.</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Look for the next issue in your inbox. Thanks for reading.
           </p>
@@ -116,12 +116,12 @@ const EngagementPrompt = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
               maxLength={255}
-              aria-label="Email address for The Dot. Newsletter"
+              aria-label="Email address for The Dot."
               className="flex-1"
               required
             />
             <Button type="submit" size="sm" disabled={submitting} className="dot-action shrink-0">
-              {submitting ? "Joining…" : "Join The Dot. Newsletter"}
+              {submitting ? "Joining…" : "Join The Dot."}
               <ArrowRight size={15} />
             </Button>
           </form>

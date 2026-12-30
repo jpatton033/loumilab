@@ -27,3 +27,7 @@
 - [ ] Later product work: broader admin resource/account controls, email/category notifications, measured metering and integration/entitlement controls.
 - [ ] Scale gate: hostname architecture before 100 custom domains per zone; request review before 60–70k daily account requests.
 - [ ] Optional external execution, repository providers, customer domains, SSO and billing await explicit activation authorization; not required for compiled static pilot.
+
+# The Dot. website naming
+- [x] Shorten public references, invitations, navigation, search and metadata to The Dot.; keep the approved homepage logo.
+- [x] Verified homepage on desktop/phone, published issue, Knowledge Center invitation, footer/search and unsubscribe page; build check passed. No real subscriptions submitted. Existing homepage/search console warnings remain outside this copy-only request.
