@@ -23,6 +23,10 @@ export default function StickyCreateCta() {
 
     const heroIo = new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; update(); });
     heroIo.observe(sentinel.current);
+    // A fast scroll or anchor jump can skip the one-pixel sentinel entirely.
+    const scroll = () => { pastHero = !!sentinel.current && sentinel.current.getBoundingClientRect().bottom < 0; update(); };
+    window.addEventListener("scroll", scroll, { passive: true });
+    scroll();
 
     const ctaIo = new IntersectionObserver((entries) => {
       entries.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
@@ -44,6 +48,7 @@ export default function StickyCreateCta() {
     window.addEventListener(COOKIE_BANNER_EVENT, update);
     return () => {
       heroIo.disconnect(); ctaIo.disconnect(); mo.disconnect(); window.clearTimeout(pending);
+      window.removeEventListener("scroll", scroll);
       document.removeEventListener("focusin", focusIn);
       document.removeEventListener("focusout", focusOut);
       window.removeEventListener(COOKIE_BANNER_EVENT, update);

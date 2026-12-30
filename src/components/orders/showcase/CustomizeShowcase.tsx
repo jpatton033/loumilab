@@ -64,7 +64,7 @@ export default function CustomizeShowcase() {
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); touch.current = null; }}>
       <div data-preview tabIndex={0} aria-label={`${i + 1} of ${SLIDES.length}: ${site.label}`}
-        className="h-[480px] overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-atmo-ivory sm:h-[580px]">
+        className="h-[480px] overflow-hidden rounded-3xl border border-atmo-ivory/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-atmo-ivory sm:h-[620px] lg:h-[720px]">
         <div key={`${site.key}-${viewport}`} className={cn(!reduced && "animate-in fade-in duration-700")}>
           <SitePreview design={design} storeName={site.storeName} store={site.store} products={site.products} viewport={viewport} />
         </div>
@@ -88,7 +88,7 @@ export default function CustomizeShowcase() {
         </div>
       </div>
 
-      <div className="mt-6 space-y-3 rounded-3xl border border-atmo-ivory/15 p-4 sm:p-5">
+      <div className="mt-6 space-y-4 border-y border-atmo-ivory/15 py-6">
         <Row label="Style">{STYLE_PRESETS.map((p) => <Chip key={p.key} on={t.headingFont === p.theme.headingFont && t.background === p.theme.background} onClick={() => edit((d) => applyStyle(d, p))}>{p.name}</Chip>)}</Row>
         <Row label="Colors">
           {PALETTES.map((p) => {

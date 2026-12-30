@@ -14,7 +14,7 @@ export default function SitesExperiences() {
   const site = exp.showcase as MarketingSiteKey;
   const sample = SITE_SCREENSHOTS[site];
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
       <div>
         <div role="tablist" aria-label="Website experiences" className="flex flex-col border-t border-atmo-ivory/15">
           {EXPERIENCES.map((e, i) => (
@@ -38,8 +38,8 @@ export default function SitesExperiences() {
         </div>
       </div>
       <div className="relative self-start">
-        <div className="overflow-hidden rounded-xl border border-atmo-ivory/15">
-          <MarketingSiteScreenshot key={site} site={site} eager />
+        <div className="overflow-hidden rounded-3xl border border-atmo-ivory/15">
+          <MarketingSiteScreenshot key={site} site={site} />
         </div>
         <p className="mt-3 text-xs text-atmo-ivory/55">Sample site: {sample.sample}. Every experience is a starting point — add tools as you grow.</p>
       </div>

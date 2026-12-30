@@ -44,3 +44,11 @@
 - [x] Five guiding frames and five 4-second 1080p clips filmed within the approved ~10 credits; no retries needed.
 - [x] Desktop and tall phone/tablet versions with first-frame posters; opening rebuilt as one cross-faded loop, still slides and image zoom removed, earlier media kept in storage.
 - [x] Full loop, pause/play, buttons, no overflow and reduced-motion still checked on desktop, tablet and phone; experiment tests pass.
+
+# Sites editorial refresh
+- [x] Confirm hero experiment is draft; preserve five-scene films and add the approved supporting line.
+- [x] Create original editorial portraits, optimize supplied inspiration, and separate concepts from real selectable Sites samples.
+- [x] Refine larger sample previews, creation demonstrations, business outcomes and closing presentation without changing prices or functionality.
+- [x] Five-size full-page layouts, loaded imagery, keyboard/anchor navigation, full film loop, pause/play, design handoff, customization and plan choices checked; 43 regression tests passed and build OK.
+- [x] Featured Avara preview and store handoff checked; corrected fast-scroll phone-action edge case, preserving consent, keyboard and visible-action suppression.
+- Verification limits: no real account, payment or customer draft changed; saved-draft precedence confirmed in the unchanged loader rather than exercised in a customer's account.

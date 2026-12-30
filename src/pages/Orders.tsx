@@ -10,6 +10,7 @@ const BusinessPaths = lazy(() => import("@/components/orders/home/ModuleEcosyste
 import { COMPARE, GROWTH_PATH, HOW_STEPS, INDEPENDENCE } from "@/data/orders/homepage";
 import { SITES_FAQ } from "@/data/orders/faq";
 import DesignGallery from "@/components/orders/home/DesignGallery";
+import SitesEditorial from "@/components/orders/home/SitesEditorial";
 import StickyCreateCta from "@/components/orders/home/StickyCreateCta";
 import { MODULE_PRICES } from "../../supabase/functions/_shared/sitesPlans";
 import CinematicOrdersHero from "@/components/orders/hero/CinematicOrdersHero";
@@ -65,7 +66,7 @@ const ordersJsonLd = [
 
 const SITES_NAV: [string, string][] = [["Designs", "#designs"], ["Create", "#create"], ["Features", "#features"], ["Pricing", "#pricing"], ["Questions", "#questions"], ["Business Tools", "/sites/tools"], ["Resources", "/resources"]];
 const dark = "relative overflow-hidden bg-atmo-obsidian text-atmo-ivory";
-const h2 = "font-hero text-4xl font-semibold leading-tight text-atmo-ivory lg:text-6xl";
+const h2 = "font-hero text-[clamp(2.25rem,4.6vw,4.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-atmo-ivory";
 const price = (key: string) => `$${(MODULE_PRICES.find((m) => m.key === key)?.monthlyPriceCents ?? 0) / 100}/mo`;
 
 /** The one main action below the hero, with the same reassurance line everywhere. */
@@ -98,8 +99,9 @@ const Orders = () => {
       {/* 1 · Cinematic opening; shared composition for both phone test variants. */}
       <CinematicOrdersHero videoMode={hero.videoMode} onMedia={hero.onMedia}>
         <h1 className="font-hero text-[clamp(2.6rem,6vw,5rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-atmo-obsidian">Your Business.<br />Beyond Boundaries.</h1>
-        <p className="mt-6 max-w-lg text-base leading-relaxed text-atmo-obsidian/80 sm:text-lg">Build your website, sell your products and manage your digital presence. All in one place.</p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <p className="mt-5 font-hero text-lg font-semibold text-atmo-obsidian sm:text-xl">Your vision deserves a website.</p>
+        <p className="mt-3 max-w-lg text-base leading-relaxed text-atmo-obsidian/80 sm:text-lg">Build your website, sell your products and manage your digital presence. All in one place.</p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
           <Button size="lg" asChild className="rounded-full bg-atmo-obsidian text-atmo-ivory hover:bg-atmo-obsidian/90"><Link to={ORDERS_CTA.href} onClick={() => trackCtaClick("hero", ORDERS_CTA.variant)}>Get Started <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
           <a href="#designs" onClick={() => trackCtaClick("hero-secondary", "explore-designs")} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-atmo-obsidian/30 px-6 text-sm font-medium text-atmo-obsidian transition-colors hover:bg-atmo-obsidian/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dot">Explore Sites <ArrowRight className="h-4 w-4" aria-hidden /></a>
         </div>
@@ -119,12 +121,15 @@ const Orders = () => {
         </div>
       </nav>
 
+      <SitesEditorial />
+
       {/* 2 · Sample websites: what you can build, first */}
       <section id="designs" aria-labelledby="designs-title" className={`${dark} scroll-mt-24 py-14 lg:py-24`}>
         <div className="section-container relative">
           <div className="max-w-2xl">
-            <h2 id="designs-title" className={h2}>Build a website that works for your business.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Showcase your work, sell products, accept inquiries, and manage your business from one place. Preview a sample, then make it yours.</p>
+            <p className="mb-5 text-xs uppercase tracking-[0.2em] text-atmo-ivory/60">Real websites. Ready to make yours.</p>
+            <h2 id="designs-title" className={h2}>The possibilities.<br />Made tangible.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Preview websites made with Sites. Find a direction for your business, then make it your own — no account needed to explore.</p>
           </div>
           <div className="mt-10"><DesignGallery /></div>
           <FreeCta at="designs" className="mt-10">
@@ -137,7 +142,7 @@ const Orders = () => {
       <section id="create" aria-labelledby="exp-title" className={`${dark} scroll-mt-24 pb-20 max-md:hidden lg:pb-28`}>
         <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
           <Reveal className="max-w-2xl">
-            <h2 id="exp-title" className={h2}>Different businesses. Different websites.</h2>
+            <h2 id="exp-title" className={h2}>Built around what you do.</h2>
             <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Start with an experience designed around what you do. Customize it into something entirely your own.</p>
           </Reveal>
           <div className="mt-14"><MountWhenNear minHeight={640}><Suspense fallback={null}><SitesExperiences /></Suspense></MountWhenNear></div>
@@ -149,7 +154,8 @@ const Orders = () => {
         <Glow tone="midnight" className="left-[-10%] top-[-10%] h-[34rem] w-[34rem] opacity-60" />
         <div className="section-container relative border-t border-atmo-ivory/10 pt-20 lg:pt-28">
           <Reveal className="max-w-2xl">
-            <h2 id="showcase-title" className={h2}>Make it yours.</h2>
+            <p className="mb-5 text-xs uppercase tracking-[0.2em] text-atmo-ivory/60">Try it here. Take it with you.</p>
+            <h2 id="showcase-title" className={h2}>Your eye. Your style.<br />Your website.</h2>
             <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75">Change the style, colors, type and layout right here. What you make opens in Site Studio when you start.</p>
           </Reveal>
           <div className="mt-10"><MountWhenNear minHeight={760}><Suspense fallback={null}><CustomizeShowcase /></Suspense></MountWhenNear></div>
@@ -164,9 +170,9 @@ const Orders = () => {
             <h2 id="eco-title" className={h2}>Start with what you need. Add more as you grow.</h2>
             <p className="mt-5 text-lg leading-relaxed text-atmo-ivory/75"><span className="max-md:hidden">Your website can evolve with your business. </span>Begin with a simple site, then turn on selling, bookings, invoicing and other tools only when you need them<span className="max-md:hidden">, without rebuilding anything</span>.</p>
           </Reveal>
-          <ol className="mt-10 grid gap-px max-md:mt-7 overflow-hidden rounded-xl border border-atmo-ivory/12 bg-atmo-ivory/12 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="mt-10 grid gap-x-8 gap-y-6 max-md:mt-7 sm:grid-cols-2 lg:grid-cols-5">
             {GROWTH_PATH.map((g, i) => (
-              <li key={g.t} className="flex flex-col bg-atmo-obsidian p-5 max-md:px-4 max-md:py-3">
+              <li key={g.t} className="flex flex-col border-t border-atmo-ivory/25 pt-5 max-md:pt-4">
                 <p className="text-xs text-atmo-ivory/50">{String(i + 1).padStart(2, "0")}</p>
                 <p className="mt-2 font-medium text-atmo-ivory max-md:mt-0.5">{g.t}</p>
                 <p className="mt-1 text-sm text-atmo-ivory/65">{g.d}</p>
@@ -235,7 +241,7 @@ const Orders = () => {
       <section id="how-it-works" aria-labelledby="hiw-title" className="relative scroll-mt-24 bg-background">
         <div className="section-container relative pb-16 pt-28 max-md:pb-12 max-md:pt-14 lg:pb-20 lg:pt-36">
           <Reveal className="max-w-2xl">
-            <h2 id="hiw-title" className="font-hero text-4xl font-semibold leading-tight lg:text-5xl">How Loumilab Sites works.</h2>
+            <h2 id="hiw-title" className="font-hero text-4xl font-semibold leading-tight tracking-tight lg:text-5xl">From possibility<br />to your first page.</h2>
             <p className="mt-4 text-muted-foreground">Design first. You only create an account when you're ready to publish.</p>
           </Reveal>
           <div className="mt-12 max-w-2xl max-md:mt-7">
@@ -298,7 +304,7 @@ const Orders = () => {
       <section className={dark}>
         <Glow tone="midnight" className="left-1/2 top-1/3 h-[30rem] w-[30rem] -translate-x-1/2 opacity-50" />
         <div className="section-container relative px-6 pb-20 pt-32 text-center max-md:pb-16 max-md:pt-20 sm:px-12 lg:pb-28 lg:pt-40">
-          <Reveal><h2 className="font-hero text-[clamp(2.25rem,7vw,5rem)] font-semibold leading-[1] tracking-[-0.03em] text-atmo-ivory">Start with what you need. Build what comes next.</h2></Reveal>
+          <Reveal><h2 className="font-hero text-[clamp(2.25rem,7vw,5rem)] font-semibold leading-[1] tracking-[-0.03em] text-atmo-ivory">Your next chapter.<br />Starts with your site.</h2></Reveal>
           <Reveal delay={140}><p className="mx-auto mt-8 max-w-md text-lg text-inverse-muted">Create your website today. Connect more possibilities tomorrow.</p></Reveal>
           <Reveal delay={260} className="mt-10 flex flex-col items-center gap-3">
             <Button size="lg" asChild className="rounded-full bg-atmo-ivory text-atmo-obsidian hover:bg-atmo-ivory/90">
