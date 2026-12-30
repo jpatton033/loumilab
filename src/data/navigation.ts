@@ -1,6 +1,6 @@
 import { productGroups } from "@/data/products";
 
-export interface NavLinkItem { label: string; to: string; desc?: string; external?: boolean }
+export interface NavLinkItem { label: string; menuLabel?: string; to: string; desc?: string; external?: boolean }
 export interface NavGroup { label: string; items: NavLinkItem[] }
 export interface NavMenu { id: string; label: string; match: string[]; groups: NavGroup[]; footer?: NavLinkItem }
 
@@ -60,7 +60,7 @@ export const navMenus: NavMenu[] = [
         items: [
           { label: "Knowledge Center", to: "/resources", desc: "Practical guides on technology and growth." },
           { label: "Free Business Tools", to: "/sites/tools", desc: "Pricing calculators and more. No sign-up." },
-          { label: "The Dot.", to: "/the-dot", desc: "Ideas, technology and what's next — twice a month by email." },
+          { label: "The Dot.", menuLabel: "The Dot. Newsletter", to: "/the-dot", desc: "Ideas, technology and what's next — twice a month by email." },
         ],
       },
     ],

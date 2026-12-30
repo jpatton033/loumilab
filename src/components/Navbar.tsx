@@ -13,7 +13,7 @@ const MenuLink = ({ item, compact }: { item: NavLinkItem; compact?: boolean }) =
   const body = (
     <>
       <span className={`flex items-center gap-1.5 font-display text-sm font-medium ${compact ? "text-inverse" : "text-foreground"}`}>
-        {item.label}
+        {item.menuLabel ?? item.label}
         {item.external ? <ArrowUpRight size={13} className={compact ? "text-inverse-muted" : "text-muted-foreground"} /> : null}
       </span>
       {!compact && item.desc && <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{item.desc}</span>}
@@ -56,7 +56,7 @@ const MegaPanel = ({ menuId, onEnter, onLeave }: { menuId: string | null; onEnte
                 <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-inverse-muted">{g.label}</p>
                 <ul className="mt-5 space-y-4">
                   {g.items.map((i) => {
-                    const body = (<><span className="flex items-center gap-1.5 font-hero text-xl font-semibold tracking-tight text-inverse transition-colors group-hover:text-inverse/75">{i.label}{i.external && <ArrowUpRight size={15} className="text-inverse-muted" />}</span>{i.desc && <span className="mt-1 block text-sm leading-relaxed text-inverse-muted">{i.desc}</span>}</>);
+                    const body = (<><span className="flex items-center gap-1.5 font-hero text-xl font-semibold tracking-tight text-inverse transition-colors group-hover:text-inverse/75">{i.menuLabel ?? i.label}{i.external && <ArrowUpRight size={15} className="text-inverse-muted" />}</span>{i.desc && <span className="mt-1 block text-sm leading-relaxed text-inverse-muted">{i.desc}</span>}</>);
                     const cls = "group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
                     return <li key={i.to}>{i.external ? <a href={i.to} target="_blank" rel="noopener noreferrer" role="menuitem" className={cls}>{body}</a> : <Link to={i.to} role="menuitem" className={cls}>{body}</Link>}</li>;
                   })}
