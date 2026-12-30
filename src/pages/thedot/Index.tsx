@@ -42,7 +42,23 @@ const TheDotIndex = () => {
       />
 
       {/* Masthead */}
-      <PageHero image={heroDot} imageAlt="A single circle of skylight falling on a plaster floor in a dark room" eyebrow="A Loumilab Brief" title={<>The Dot<span aria-hidden="true" className="text-dot">.</span> Newsletter</>} lede="Ideas, technology, and what's next." links={[{ label: "Subscribe", to: "#dot-signup" }, { label: "Latest issue", to: "#dot-latest" }]} />
+      <PageHero
+        image={heroDot}
+        imageAlt="A single circle of skylight falling on a plaster floor in a dark room"
+        eyebrow="A Loumilab Brief"
+        title={
+          <span className="inline-flex flex-col items-center">
+            <span className="whitespace-nowrap text-[clamp(3.5rem,10vw,9rem)] font-bold leading-[0.95] tracking-[-0.055em]">
+              The Dot<span className="text-dot">.</span>
+            </span>
+            <span className="mt-5 block font-display text-[clamp(0.875rem,2vw,1.5rem)] font-medium leading-relaxed tracking-[0.3em] sm:mt-6 lg:mt-8">
+              Newsletter
+            </span>
+          </span>
+        }
+        lede="Ideas, technology, and what's next."
+        links={[{ label: "Subscribe", to: "#dot-signup" }, { label: "Latest issue", to: "#dot-latest" }]}
+      />
       <section id="dot-signup" className="scroll-mt-24 border-b border-border">
         <div className="section-container pt-16 pb-20 lg:pt-20 lg:pb-24">
           <Reveal className="mx-auto max-w-3xl text-center">
