@@ -820,6 +820,25 @@
 
 /* The Dot. is a scoped publication identity, not a site-wide theme. */
 @layer components {
+  .dot-topic-choice {
+    --dot-topic-light: 40 37% 97%;
+    --dot-topic-dark: 0 0% 10%;
+    --dot-topic-selected: 157 29% 18%;
+    --dot-topic-hover: 108 19% 89%;
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 44px; max-width: 100%; padding: .625rem 1rem;
+    border: 1px solid hsl(var(--dot-topic-dark) / .35); border-radius: 9999px;
+    background: hsl(var(--dot-topic-light)); color: hsl(var(--dot-topic-dark));
+    font-size: .875rem; font-weight: 600; line-height: 1.5; text-align: left;
+    overflow-wrap: anywhere; transition: background-color 180ms ease, color 180ms ease;
+  }
+  .dot-topic-choice:hover { background: hsl(var(--dot-topic-hover)); }
+  .dot-topic-choice[aria-pressed="true"] {
+    background: hsl(var(--dot-topic-selected)); color: hsl(var(--dot-topic-light));
+    border-color: hsl(var(--dot-topic-light));
+  }
+  .dot-topic-choice[aria-pressed="true"]:hover { background: hsl(var(--dot-topic-dark)); }
+  .dot-topic-choice:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
   .dot-publication {
     --dot-ivory: 42 39% 94%; --dot-ink: 0 0% 10%; --dot-oxblood: 346 57% 23%;
     --dot-pearl: 40 37% 97%; --dot-blush: 8 33% 91%; --dot-sage: 108 19% 89%;

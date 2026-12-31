@@ -103,3 +103,7 @@
 # Homepage refreshed website slideshow
 - [x] Replace older examples with Avara, Atelier, Bloom, FORM and Gather from the shared Sites catalog.
 - [x] All five images, captions, clean frames and existing links checked at 393/768/1280px; arrows, keyboard, swipe, pause/play, automatic advance and reduced motion passed. Shared design tests: 11 passed; build clean.
+
+# The Dot. subject-choice readability
+- [x] Explicit paired colors, larger semibold labels, 44px tap areas, wrapping, checkmarks and keyboard focus in the shared signup.
+- [x] Four viewport widths (320/393/778/1280px), dark and light signup surfaces, all five topics, selection/deselection saves, keyboard focus, 44px targets and text contrast passed with mocked subscription/preferences. No real subscription or email sent; 25 relevant regression checks passed and build clean.

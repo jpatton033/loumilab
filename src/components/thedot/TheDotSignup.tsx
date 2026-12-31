@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { markSubscribed } from "@/lib/thedot/readAllowance";
 import { trackDot } from "@/lib/tracking";
@@ -133,7 +133,7 @@ const TheDotSignup = ({
               : "Look for the next issue in your inbox. In the meantime, everything we publish lives on the web."}
           </p>
           {prefsToken && (<>
-          <p className="mt-6 font-display text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="mt-6 font-display text-base font-semibold leading-relaxed text-foreground">
             What should we focus on? (optional)
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -145,12 +145,10 @@ const TheDotSignup = ({
                   type="button"
                   onClick={() => toggleInterest(topic)}
                   aria-pressed={active}
-                  className={cn(
-                    "rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
-                    active ? "bg-accent text-accent-foreground" : "bg-secondary text-muted-foreground hover:text-foreground",
-                  )}
+                  className="dot-topic-choice"
                 >
-                  {topic}
+                  <Check size={16} aria-hidden="true" className={cn("shrink-0", !active && "invisible")} />
+                  <span>{topic}</span>
                 </button>
               );
             })}
