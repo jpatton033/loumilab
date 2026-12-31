@@ -128,10 +128,10 @@ const IssuePage = () => {
               </span>
             )}
 
-            <p className="mt-8 font-display text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+            <p className="dot-kicker mt-8 text-muted-foreground">
               Issue {pad(issue.issue_number)} · {issueMonthLabel(issue.issue_month, issue.published_at)}
             </p>
-            <h1 className="dot-serif mt-4 text-4xl leading-[1.05] text-foreground lg:text-6xl">
+            <h1 className="dot-serif mt-4 text-4xl leading-[1.08] text-foreground lg:text-6xl">
               {issue.title}
             </h1>
             {issue.subtitle && (
@@ -144,7 +144,7 @@ const IssuePage = () => {
           {issue.editors_note && (
             <Reveal delay={60}>
               <div className="mt-10 border-l-2 border-accent/40 pl-6">
-                <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <p className="dot-kicker text-muted-foreground">
                   Editor's note
                 </p>
                 {rich ? <IssueRichContent body={issue.editors_note} className="mt-3 leading-relaxed text-foreground/80" /> : paragraphs(issue.editors_note).map((p, i) => (
@@ -161,7 +161,7 @@ const IssuePage = () => {
           {issue.story_title && storyParas.length > 0 && (
             <Reveal className="mt-12">
               <h2 className="dot-serif text-3xl leading-snug lg:text-4xl">{issue.story_title}</h2>
-              <div className="mt-6 space-y-5 text-lg leading-relaxed text-foreground/90">
+              <div className="mt-6 space-y-5 text-lg leading-[1.75] text-foreground/90">
                 {rich ? <IssueRichContent body={richIntro} /> : introParas.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}
@@ -171,7 +171,7 @@ const IssuePage = () => {
 
           <DotSoftGate gated={gated} slug={issue.slug}>
           {(rich ? richRest : restParas.length > 0) && (
-            <div className="mt-5 space-y-5 text-lg leading-relaxed text-foreground/90">
+            <div className="mt-5 space-y-5 text-lg leading-[1.75] text-foreground/90">
               {rich ? <IssueRichContent body={richRest} /> : restParas.map((p, i) => <p key={i}>{p}</p>)}
             </div>
           )}
@@ -183,7 +183,7 @@ const IssuePage = () => {
               {(issue.short_stories as DotShortStory[]).map((story, i) => (
                 <Reveal key={i}>
                   <div className="rounded-3xl border border-border bg-card p-7">
-                    <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    <p className="dot-kicker text-muted-foreground">
                       {String(i + 1).padStart(2, "0")} · Also in this issue
                     </p>
                     <h3 className="mt-3 font-display text-xl font-semibold">{story.title}</h3>
@@ -234,7 +234,7 @@ const IssuePage = () => {
           {issue.product_update && paragraphs(issue.product_update).length > 0 && (
             <Reveal className="mt-16">
               <div className="rounded-3xl border border-border bg-card p-7">
-                <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <p className="dot-kicker text-muted-foreground">
                   From Loumilab
                 </p>
                 {rich ? <IssueRichContent body={issue.product_update} className="mt-3 leading-relaxed text-muted-foreground" /> : paragraphs(issue.product_update).map((p, i) => (

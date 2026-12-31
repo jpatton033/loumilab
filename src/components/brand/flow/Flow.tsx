@@ -101,7 +101,7 @@ export const PageHero = ({
     <section data-page-hero="editorial" aria-label="Introduction" className="dot-cover dot-wrap">
       <h1 className="dot-cover-title dot-serif">{title}</h1>
       <img src={image} alt={imageAlt} width={1536} height={1024} {...{ fetchpriority: "high" }} className="dot-cover-image h-auto" />
-      <div className="dot-cover-copy">{eyebrow && <p className="dot-kicker mb-4">{eyebrow}</p>}{lede && <p className="text-sm leading-relaxed">{lede}</p>}{cta && <Link to={cta.to} className="mt-5 inline-flex items-center gap-2 border-b border-current pb-2 text-sm font-medium">{cta.label}<ArrowRight size={16} /></Link>}</div>
+      <div className="dot-cover-copy">{eyebrow && <p className="dot-kicker mb-4">{eyebrow}</p>}{lede && <p className="text-base leading-relaxed">{lede}</p>}{cta && <Link to={cta.to} className="mt-5 inline-flex items-center gap-2 border-b border-current pb-2 text-sm font-medium">{cta.label}<ArrowRight size={16} /></Link>}</div>
     </section>
   );
   return (

@@ -87,3 +87,9 @@
 - [x] Issue presentations, editor controls and reusable templates.
 - [x] 552 regression checks, database validation/privacy checks, four screen sizes, keyboard reflection, real latest-issue navigation and all 12 layout/theme renderings.
 - Verification limit: signed-in editor save/reload and template actions remain unexercised in the browser; the owner has no matching app account available to the sandbox. Presentation/template serialization is regression-tested. No real subscription, published issue or email send was changed.
+
+# The Dot. editorial typography readability
+- [x] Bodoni Moda 500 with optical sizing, moderated tracking, more open line heights and a 15–20% smaller phone opening headline.
+- [x] Clear sans-serif body/control text, improved article spacing, theme contrast and a restrained photo-overlap text treatment.
+- [x] 552 regression checks, five viewport widths, reflection/subscription controls, a published issue and all four theme contrast checks passed.
+- Verification limit: no signed-in editor save, real subscription or email send was exercised; layouts, photography, palette, logos and publishing behavior were preserved.

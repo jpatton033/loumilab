@@ -832,12 +832,12 @@
     --surface-subtle: 42 23% 90%;
     color: hsl(var(--foreground)); background: hsl(var(--background));
   }
-  .dot-serif { font-family: 'Bodoni Moda', Georgia, serif; font-weight: 400; letter-spacing: -.055em; }
-  .dot-kicker { font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .2em; }
+  .dot-serif { font-family: 'Bodoni Moda', Georgia, serif; font-weight: 500; font-optical-sizing: auto; letter-spacing: -.03em; }
+  .dot-kicker { font-size: .7rem; font-weight: 600; line-height: 1.5; text-transform: uppercase; letter-spacing: .16em; }
   .dot-wrap { width: min(1200px, calc(100% - 4rem)); margin-inline: auto; }
   .dot-cover { position: relative; padding-block: 3.5rem 5rem; }
   .dot-cover-image { width: 73%; margin-left: auto; }
-  .dot-cover-title { position: absolute; left: 0; top: 4rem; width: 62%; font-size: clamp(4rem, 8.4vw, 8rem); line-height: .91; z-index: 1; }
+  .dot-cover-title { position: absolute; left: 0; top: 4rem; width: 62%; font-size: clamp(4rem, 8.4vw, 8rem); line-height: .96; text-wrap: balance; z-index: 1; }
   .dot-cover-copy { width: 25%; position: absolute; left: 0; bottom: 5rem; }
   .dot-feature-tone { --background: var(--dot-forest); --foreground: var(--dot-ivory); --muted-foreground: 42 20% 77%; --border: 156 15% 40%; --primary: var(--dot-ivory); --primary-foreground: var(--dot-ink); --accent: var(--dot-ivory); --accent-foreground: var(--dot-ink); --input: 156 15% 40%; background: hsl(var(--background)); color: hsl(var(--foreground)); }
   .dot-reflection { padding: clamp(2rem, 5vw, 5rem); border: 1px solid hsl(var(--border)); }
@@ -845,15 +845,22 @@
   .dot-theme-forest { --dot-feature: var(--dot-forest); }
   .dot-theme-monochrome { --dot-feature: var(--dot-ink); }
   .dot-theme-ivory { --dot-feature: var(--dot-ivory); }
-  .dot-issue-cover { background: hsl(var(--dot-feature)); padding: clamp(2rem, 5vw, 5rem); }
+  .dot-issue-cover { background-color: hsl(var(--dot-ivory)); padding: clamp(2rem, 5vw, 5rem); }
+  .dot-theme-burgundy .dot-issue-cover { background-color: hsl(var(--dot-oxblood)); }
+  .dot-theme-forest .dot-issue-cover { background-color: hsl(var(--dot-forest)); }
+  .dot-theme-monochrome .dot-issue-cover { background-color: hsl(var(--dot-ink)); }
   .dot-theme-burgundy .dot-issue-cover, .dot-theme-forest .dot-issue-cover, .dot-theme-monochrome .dot-issue-cover { --foreground: var(--dot-ivory); --muted-foreground: 42 20% 78%; color: hsl(var(--foreground)); }
   .dot-photo-essay img { height: auto !important; max-width: 100%; margin-block: 2rem; }
   .dot-photo-essay .issue-rich-content { overflow-wrap: anywhere; }
   .dot-publication summary::marker { font-size: .75em; }
+  @media (min-width: 768px) {
+    .dot-cover-title { text-shadow: 0 2px 26px hsl(var(--dot-ivory) / .85); }
+  }
   @media (max-width: 767px) {
     .dot-wrap { width: calc(100% - 2.5rem); }
     .dot-cover { padding-block: 2rem 3rem; }
-    .dot-cover-title { position: relative; top: auto; width: 100%; font-size: clamp(3.65rem, 14vw, 6rem); margin-bottom: 1.5rem; }
+    .dot-cover-title { position: relative; top: auto; width: 100%; font-size: clamp(3rem, 11.5vw, 5rem); line-height: .98; margin-bottom: 1.5rem; }
+    .dot-cover-title br { display: none; }
     .dot-cover-image { width: 100%; }
     .dot-cover-copy { position: static; width: 100%; margin-top: 1.5rem; }
   }
