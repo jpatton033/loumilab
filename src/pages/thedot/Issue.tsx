@@ -131,7 +131,7 @@ const IssuePage = () => {
             <p className="dot-kicker mt-8 text-muted-foreground">
               Issue {pad(issue.issue_number)} · {issueMonthLabel(issue.issue_month, issue.published_at)}
             </p>
-            <h1 className="dot-serif mt-4 text-4xl leading-[1.08] text-foreground lg:text-6xl">
+            <h1 className="dot-serif mt-4 text-3xl leading-[1.25] text-foreground lg:text-5xl">
               {issue.title}
             </h1>
             {issue.subtitle && (
@@ -160,7 +160,7 @@ const IssuePage = () => {
 
           {issue.story_title && storyParas.length > 0 && (
             <Reveal className="mt-12">
-              <h2 className="dot-serif text-3xl leading-snug lg:text-4xl">{issue.story_title}</h2>
+              <h2 className="dot-serif text-2xl leading-[1.35] lg:text-3xl">{issue.story_title}</h2>
               <div className="mt-6 space-y-5 text-lg leading-[1.75] text-foreground/90">
                 {rich ? <IssueRichContent body={richIntro} /> : introParas.map((p, i) => (
                   <p key={i}>{p}</p>
@@ -176,7 +176,7 @@ const IssuePage = () => {
             </div>
           )}
 
-          {presentation.pull_quote && <blockquote className="my-14 border-y border-border py-10"><p className="dot-serif text-3xl leading-tight sm:text-5xl">“{presentation.pull_quote}”</p>{presentation.attribution && <footer className="dot-kicker mt-5">{presentation.attribution}</footer>}</blockquote>}
+          {presentation.pull_quote && <blockquote className="my-14 border-y border-border py-10"><p className="dot-serif dot-statement text-3xl leading-[1.3] sm:text-4xl">“{presentation.pull_quote}”</p>{presentation.attribution && <footer className="dot-kicker mt-5">{presentation.attribution}</footer>}</blockquote>}
 
           {(issue.short_stories ?? []).length > 0 && (
             <div className="mt-16 space-y-10">

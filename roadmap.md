@@ -93,3 +93,9 @@
 - [x] Clear sans-serif body/control text, improved article spacing, theme contrast and a restrained photo-overlap text treatment.
 - [x] 552 regression checks, five viewport widths, reflection/subscription controls, a published issue and all four theme contrast checks passed.
 - Verification limit: no signed-in editor save, real subscription or email send was exercised; layouts, photography, palette, logos and publishing behavior were preserved.
+
+# The Dot. richer contrast and clearer typography
+- [x] Replace delicate display type with Libre Baskerville and retune headline/archive wrapping.
+- [x] Add scoped pearl, blush and sage surfaces, retaining forest/burgundy and the approved imagery.
+- [x] Four-size font-loaded homepage/archive/article checks, all four issue theme contrast checks, reflection reveal and subscription validation passed; 555 regression checks passed.
+- Verification limit: no real subscription, signed-in editor save or email send was performed; no published issue data changed.
