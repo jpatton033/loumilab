@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { MarketingSiteScreenshot, type MarketingSiteKey } from "@/components/orders/showcase/MarketingSiteScreenshot";
+import type { DESIGN_GALLERY } from "@/data/orders/designs";
 import { cn } from "@/lib/utils";
 
-export type SampleSlide = { name: string; site: MarketingSiteKey; sample: string };
+export type SampleSlide = Pick<(typeof DESIGN_GALLERY)[number], "key" | "name" | "kind" | "thumb">;
 
 const INTERVAL = 6000;
 
@@ -58,7 +58,7 @@ export function SitesSampleSlideshow({ slides }: { slides: SampleSlide[] }) {
       >
         {slides.map((s, k) => (
           <Link
-            key={s.site}
+            key={s.key}
             to="/sites#create"
             role="group"
             aria-roledescription="slide"
@@ -67,20 +67,20 @@ export function SitesSampleSlideshow({ slides }: { slides: SampleSlide[] }) {
             tabIndex={k === i ? 0 : -1}
             className={cn("absolute inset-0 block", !reduced && "transition-opacity duration-700 ease-out", k === i ? "opacity-100" : "pointer-events-none opacity-0")}
           >
-            <MarketingSiteScreenshot site={s.site} eager={k === 0} className="h-full w-full object-cover object-top" />
+            <img src={s.thumb} alt={`${s.name}, a sample ${s.kind.toLowerCase()} made with Loumilab Sites`} loading={k === 0 ? "eager" : "lazy"} decoding="async" className="block h-full w-full object-cover object-top" />
           </Link>
         ))}
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
         <div aria-live={running ? "off" : "polite"}>
-          <p className="font-semibold text-atmo-ivory">{cur.name}</p>
-          <p className="text-xs text-atmo-ivory-muted">Sample site: {cur.sample}</p>
+          <p className="font-semibold text-atmo-ivory">{cur.kind}</p>
+          <p className="text-xs text-atmo-ivory-muted">Sample site: {cur.name}</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="mr-2 hidden gap-1 sm:flex">
             {slides.map((s, k) => (
-              <button key={s.site} type="button" onClick={() => setI(k)} aria-label={`Show ${s.name}`} aria-current={k === i}
+              <button key={s.key} type="button" onClick={() => setI(k)} aria-label={`Show ${s.name}`} aria-current={k === i}
                 className="flex h-11 items-center px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span className={cn("block h-1.5 rounded-full transition-all", k === i ? "w-6 bg-atmo-ivory" : "w-1.5 bg-atmo-ivory/35")} />
               </button>

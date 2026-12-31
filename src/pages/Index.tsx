@@ -34,7 +34,7 @@ import storeBuilder from "@/assets/orders/screens/store-builder.jpg";
 import merchantDash from "@/assets/orders/screens/merchant-dashboard.jpg";
 import market from "@/assets/people/local/market.jpg";
 import scLocal from "@/assets/story/screens/local.jpg";
-import { type MarketingSiteKey } from "@/components/orders/showcase/MarketingSiteScreenshot";
+import { EDITORIAL_DESIGN_KEYS, findGalleryDesign } from "@/data/orders/designs";
 import { SitesSampleSlideshow } from "@/components/home/SitesSampleSlideshow";
 import { HOME_HIGHLIGHTS, customHref } from "@/data/customSolutions";
 import { trackCustom } from "@/lib/tracking";
@@ -112,10 +112,7 @@ const family: { name: string; kind: string; title: string; line: string; tone: s
   { name: "Senti", kind: "Research", title: "Explore how we understand.", line: "Research into language, information, historical context and human understanding.", tone: "copper", to: "/senti" },
 ];
 
-const siteExperiences: { name: string; site: MarketingSiteKey; sample: string }[] = [
-  { name: "Online Store", site: "streetwear", sample: "Veridian" }, { name: "Creative Website", site: "creative", sample: "Elara Hayes" },
-  { name: "Food & Ordering", site: "catering", sample: "Hearth & Grain" }, { name: "Business Website", site: "home", sample: "Northline Studio" },
-];
+const siteExperiences = ["fashion", ...EDITORIAL_DESIGN_KEYS].map((key) => findGalleryDesign(key)!);
 
 const workflow = ["Find workflows that waste time", "Cut software you don't need", "Improve the systems you have", "Automate repetitive steps", "Use AI only where it pays off", "Reduce AI and API spend"];
 

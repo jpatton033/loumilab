@@ -99,3 +99,7 @@
 - [x] Add scoped pearl, blush and sage surfaces, retaining forest/burgundy and the approved imagery.
 - [x] Four-size font-loaded homepage/archive/article checks, all four issue theme contrast checks, reflection reveal and subscription validation passed; 555 regression checks passed.
 - Verification limit: no real subscription, signed-in editor save or email send was performed; no published issue data changed.
+
+# Homepage refreshed website slideshow
+- [x] Replace older examples with Avara, Atelier, Bloom, FORM and Gather from the shared Sites catalog.
+- [x] All five images, captions, clean frames and existing links checked at 393/768/1280px; arrows, keyboard, swipe, pause/play, automatic advance and reduced motion passed. Shared design tests: 11 passed; build clean.
