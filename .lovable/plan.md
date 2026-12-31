@@ -17,7 +17,7 @@ The supplied phone screenshot shows the archive’s delicate serif letterforms. 
 
 ## Richer light contrast
 
-The specific lighter palette is awaiting your choice. The recommended direction is pearl-white, pale blush and soft sage, with existing ivory, ink, burgundy and forest retained as anchors.
+The confirmed direction is pearl-white, pale blush and soft sage, with existing ivory, ink, burgundy and forest retained as anchors. Use pearl #FAF8F4, blush #EFE1DF and sage #E1E9DF as the light surface references, translated into scoped semantic HSL tokens.
 
 - Introduce publication-only light surface tokens, with ink text on pale surfaces.
 - Give the latest-issue area a pearl reading surface, the reflection area a subtle complementary light tint, and archive rows gentle separation rather than one uninterrupted cream field.
