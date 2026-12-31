@@ -82,6 +82,24 @@ const DEFAULTS: Record<string, string> = {
 
 const STYLE_ATTR = /\sstyle\s*=\s*("([^"]*)"|'([^']*)')/i;
 
+const LOUMILAB_HTTP_HREF = /(href\s*=\s*["'])http:\/\/((?:www\.)?loumilab\.com)(?=[/"'?#])/gi;
+
+/** Loumilab links always use the secure address; applied on paste, in the editor and again at send. */
+export const secureLoumilabLinks = (html: string): string => html.replace(LOUMILAB_HTTP_HREF, "$1https://$2");
+
+/** The same rule for one address typed into the link box. */
+export const secureLoumilabUrl = (url: string): string =>
+  url.trim().replace(/^http:\/\/((?:www\.)?loumilab\.com)(?=$|[/?#])/i, "https://$1");
+
+/** Links that would still leave as plain http: every http link that is not Loumilab's own. */
+export const insecureLinks = (html: string): string[] => {
+  const found = [...secureLoumilabLinks(html).matchAll(/href\s*=\s*["'](http:\/\/[^"']+)["']/gi)].map((m) => m[1]);
+  return [...new Set(found)];
+};
+
+/** Switches every plain-http link to https, for the composer's "Fix links" action. */
+export const secureAllLinks = (html: string): string => html.replace(/(href\s*=\s*["'])http:\/\//gi, "$1https://");
+
 /**
  * Makes editor HTML safe to hand to mail apps: removes invisible characters
  * and device-only formatting, writes spacing and brand styling onto every
@@ -91,8 +109,7 @@ export const prepareEmailBody = (html: string): string => {
   if (!html) return "";
   let out = html.replace(INVISIBLE, "");
 
-  // Loumilab links always use the secure address.
-  out = out.replace(/(href\s*=\s*["'])http:\/\/((?:www\.)?loumilab\.com)(?=[/"'?#])/gi, "$1https://$2");
+  out = secureLoumilabLinks(out);
 
   // Every element: tidy its own styling, then put the defaults in front so chosen formatting still wins.
   out = out.replace(/<([a-z][a-z0-9]*)(?=[\s>/])([^>]*)>/gi, (whole, rawTag: string, attrs: string) => {
@@ -133,7 +150,7 @@ export const cleanPastedHtml = (html: string): string => {
   // Content copied from this editor keeps the formatting chosen in it.
   if (/data-pm-slice/i.test(html)) return html;
   const KEEP = new Set(["font-weight", "font-style", "text-decoration", "text-decoration-line", "text-align"]);
-  return html
+  return secureLoumilabLinks(html)
     .replace(INVISIBLE, "")
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<\/?(font|o:p|meta|style|xml)[^>]*>/gi, "")

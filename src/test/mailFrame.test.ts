@@ -5,6 +5,8 @@ import {
   cleanPastedHtml,
   emailPreheader,
   prepareEmailBody,
+  secureAllLinks,
+  secureLoumilabUrl,
 } from "@/lib/admin/mailFrame";
 import * as serverFrame from "../../supabase/functions/_shared/admin-mail-frame";
 import { junkRiskSignals } from "@/lib/admin/spamRisk";
@@ -95,12 +97,31 @@ describe("Loumilab Mail frame and text version", () => {
 
 describe("pre-send check", () => {
   const body = `<p>${"A real sentence with enough words to pass the length check. ".repeat(5)}</p>`;
-  it("flags insecure links, pasted formatting, oversized type and an off-brand sender name", () => {
+  it("flags pasted formatting, oversized type and an off-brand sender name", () => {
     const signals = junkRiskSignals("A New Year, Together | Loumilab", SAMPLE + body.replace("<p>", '<p><span style="font-size: 20px">').replace("</p>", "</span></p>"), "James");
-    expect(signals.some((s) => s.includes("http://"))).toBe(true);
+    expect(signals.some((s) => s.includes("http://"))).toBe(false);
     expect(signals.some((s) => s.includes("Clear formatting"))).toBe(true);
     expect(signals.some((s) => s.includes("large type"))).toBe(true);
     expect(signals.some((s) => s.includes('"James"'))).toBe(true);
+  });
+  it("ignores a Loumilab http link, since sending switches it to https", () => {
+    const withLink = body + '<p><a href="http://loumilab.com">loumilab.com</a> <a href="http://www.loumilab.com/sites">Sites</a></p>';
+    expect(junkRiskSignals("A New Year, Together", withLink, "Loumilab")).toEqual([]);
+    expect(prepareEmailBody(withLink)).not.toContain("http://");
+  });
+  it("names another site's http link and can switch it to https", () => {
+    const withLink = body + '<p><a href="http://example.org/page">a page</a> <a href="http://loumilab.com.evil.test">x</a></p>';
+    const signals = junkRiskSignals("A New Year, Together", withLink, "Loumilab");
+    expect(signals).toHaveLength(1);
+    expect(signals[0]).toContain("http://example.org/page");
+    expect(signals[0]).toContain("http://loumilab.com.evil.test");
+    expect(junkRiskSignals("A New Year, Together", secureAllLinks(withLink), "Loumilab")).toEqual([]);
+  });
+  it("saves a typed Loumilab link as https and leaves other addresses alone", () => {
+    expect(secureLoumilabUrl("http://loumilab.com")).toBe("https://loumilab.com");
+    expect(secureLoumilabUrl("http://Loumilab.com/orders")).toBe("https://Loumilab.com/orders");
+    expect(secureLoumilabUrl("http://example.org")).toBe("http://example.org");
+    expect(cleanPastedHtml('<a href="http://loumilab.com">x</a>')).toContain('href="https://loumilab.com"');
   });
   it("stays quiet for a clean message from Loumilab", () => {
     expect(junkRiskSignals("A New Year, Together", body, "James at Loumilab")).toEqual([]);

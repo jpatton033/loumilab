@@ -5,6 +5,8 @@
  * "Test!!! Test!!!" message never gets silently binned by iCloud or Gmail.
  */
 
+import { insecureLinks } from "./mailFrame";
+
 const stripTags = (html: string) =>
   html
     .replace(/<[^>]*>/g, " ")
@@ -50,8 +52,11 @@ export function junkRiskSignals(subject: string, bodyHtml: string, senderName = 
     signals.push("The subject is very short.");
   }
 
-  if (/href\s*=\s*["']http:\/\//i.test(bodyHtml)) {
-    signals.push("A link uses http:// instead of https:// — use the secure address.");
+  // Loumilab's own links are switched to https automatically at send, so only other sites count.
+  const insecure = insecureLinks(bodyHtml);
+  if (insecure.length) {
+    const shown = insecure.slice(0, 3).join(", ") + (insecure.length > 3 ? ` and ${insecure.length - 3} more` : "");
+    signals.push(`${insecure.length === 1 ? "A link uses" : "Some links use"} http:// instead of https:// — ${shown}.`);
   }
   if (/[\u200B\u200C\u200D\u2060\uFEFF]/.test(bodyHtml) || /font-family:[^;"']*(PS|MT)\b|line-height:\s*normal|rgb\(0, 0, 238\)/i.test(bodyHtml)) {
     signals.push("Some text still carries formatting pasted from another program — select it and use Clear formatting.");

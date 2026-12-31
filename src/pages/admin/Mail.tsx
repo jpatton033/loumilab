@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { buildBrandedEmail } from "@/lib/admin/mailFrame";
+import { buildBrandedEmail, insecureLinks, secureAllLinks } from "@/lib/admin/mailFrame";
 import {
   formatBytes,
   MAX_ATTACHMENT_TOTAL,
@@ -38,6 +38,7 @@ import {
   Send,
   Trash2,
   X,
+  Link2,
 } from "lucide-react";
 import { junkRiskSignals } from "@/lib/admin/spamRisk";
 import { cn } from "@/lib/utils";
@@ -170,7 +171,7 @@ const Mail = () => {
     await deliver();
   };
 
-  const deliver = async () => {
+  const deliver = async (body: string = bodyHtml) => {
     setRiskSignals(null);
     try {
       const result = await send.mutateAsync({
@@ -179,7 +180,7 @@ const Mail = () => {
         cc,
         bcc,
         subject,
-        bodyHtml,
+        bodyHtml: body,
         displayName,
         templateId,
         attachments,
@@ -394,7 +395,23 @@ const Mail = () => {
                 <Button onClick={() => setRiskSignals(null)} className="gap-1.5">
                   <PenLine className="h-4 w-4" /> Let me edit it
                 </Button>
-                <Button variant="outline" onClick={deliver} disabled={send.isPending} className="gap-1.5">
+                {insecureLinks(bodyHtml).length > 0 && (
+                  <Button
+                    variant="outline"
+                    disabled={send.isPending}
+                    className="gap-1.5"
+                    onClick={() => {
+                      const fixed = secureAllLinks(bodyHtml);
+                      setBodyHtml(fixed);
+                      const remaining = junkRiskSignals(subject, fixed, displayName);
+                      if (remaining.length) setRiskSignals(remaining);
+                      else void deliver(fixed);
+                    }}
+                  >
+                    <Link2 className="h-4 w-4" /> Fix links and send
+                  </Button>
+                )}
+                <Button variant="outline" onClick={() => deliver()} disabled={send.isPending} className="gap-1.5">
                   <Send className="h-4 w-4" /> Send anyway
                 </Button>
               </div>

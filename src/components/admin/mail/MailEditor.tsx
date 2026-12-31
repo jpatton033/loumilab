@@ -6,7 +6,7 @@ import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
-import { cleanPastedHtml } from "@/lib/admin/mailFrame";
+import { cleanPastedHtml, secureLoumilabUrl } from "@/lib/admin/mailFrame";
 import FontFamily from "@tiptap/extension-font-family";
 import TextAlign from "@tiptap/extension-text-align";
 import Link from "@tiptap/extension-link";
@@ -311,7 +311,7 @@ function Toolbar({
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
       return;
     }
-    editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
+    editor.chain().focus().extendMarkRange("link").setLink({ href: secureLoumilabUrl(href) }).run();
   };
 
   return (
