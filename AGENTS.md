@@ -44,4 +44,3 @@
 - Admin sidebar: pages only in the adminNav.ts registry (stable ids); saved layouts never grant access.
 - KC rich articles: body_format rich_v1 + body_doc JSON, rendered by RichDocRenderer without HTML injection; legacy Markdown untouched.
 - Page-version tests: only src/lib/experiments + sites_experiment_* RPCs; conversions from real records.
-- Automatic Loumilab emails are framed only by brandShell/brandButton in supabase/functions/_shared/brand-email.ts (React templates reuse email-templates/brand.tsx); Loumilab Mail uses _shared/admin-mail-frame.ts, re-exported by src/lib/admin/mailFrame.ts — one look, and preview equals send.
