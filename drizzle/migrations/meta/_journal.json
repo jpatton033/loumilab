@@ -708,6 +708,13 @@
       "when": 1798661435233,
       "tag": "0100_staff_trust_and_record_integrity",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1798739245176,
+      "tag": "0101_dot_editorial_presentation",
+      "breakpoints": true
     }
   ]
 }

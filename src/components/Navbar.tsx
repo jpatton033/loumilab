@@ -81,7 +81,7 @@ const Navbar = () => {
   const [overHero, setOverHero] = useState(false);
   const heroPath = useLocation().pathname;
   useEffect(() => {
-    const check = () => setOverHero(!!document.querySelector("[data-page-hero]"));
+    const check = () => setOverHero(!!document.querySelector('[data-page-hero]:not([data-page-hero="editorial"])'));
     check();
     const t = window.setTimeout(check, 300);
     const obs = new MutationObserver(check);
@@ -134,7 +134,7 @@ const Navbar = () => {
   };
 
   useEffect(() => {
-    const onScroll = () => { setScrolled(window.scrollY > 8); setOverHero(!!document.querySelector("[data-page-hero]")); };
+    const onScroll = () => { setScrolled(window.scrollY > 8); setOverHero(!!document.querySelector('[data-page-hero]:not([data-page-hero="editorial"])')); };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

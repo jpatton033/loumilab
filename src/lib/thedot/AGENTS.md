@@ -1,1 +1,2 @@
 - dot_issues is readable by column grant only (no emailed_at/emailed_count); admins read delivery details via the `dot_issue_delivery` RPC, and a new public column needs its own GRANT SELECT — keeps send data private.
+- Website issue presentation uses the strict presentation.ts contract and database validation; email rendering/delivery are independent — layouts cannot change send state or accept executable styling.

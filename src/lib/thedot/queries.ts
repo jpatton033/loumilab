@@ -1,3 +1,4 @@
+import { normalizePresentation, type DotPresentation } from "./presentation";
 import { track } from "@/lib/tracking";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,6 +36,7 @@ export interface DotIssue {
   product_update: string | null;
   closing_thought: string | null;
   cover_image_url: string | null;
+  presentation?: DotPresentation;
   content_format?: "plain" | "html";
   status: "draft" | "published";
   published_at: string | null;
@@ -44,12 +46,13 @@ export interface DotIssue {
 }
 
 const ISSUE_SELECT =
-  "id, issue_number, slug, title, subtitle, issue_month, editors_note, story_title, story_body, short_stories, resource_links, product_update, closing_thought, cover_image_url, content_format, status, published_at, updated_at";
+  "id, issue_number, slug, title, subtitle, issue_month, editors_note, story_title, story_body, short_stories, resource_links, product_update, closing_thought, cover_image_url, content_format, presentation, status, published_at, updated_at";
 
 const asIssues = (data: unknown) => {
   const rows = (data ?? []) as DotIssue[];
   return rows.map((r) => ({
     ...r,
+    presentation: normalizePresentation(r.presentation),
     short_stories: Array.isArray(r.short_stories) ? r.short_stories : [],
     resource_links: Array.isArray(r.resource_links) ? r.resource_links : [],
   }));

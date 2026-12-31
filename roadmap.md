@@ -79,3 +79,11 @@
 - [ ] Waits on owner: payment verification route (isolated test key set, owner-run sandbox walk-through, or supervised live payment); Stripe is live-only today.
 - [ ] Waits on owner: MFA, backup timestamp, stored-file copies, recovery test, alert ownership and retention periods (assessment section 7).
 - [ ] Waits on owner: Cloudflare proxy plan stages (hosting currently kept unchanged by owner decision).
+
+# The Dot. artistic editorial refinement
+- [x] Confirm still photography, inspiration-only references and reflection/reveal.
+- [x] Create three original photographs and validated issue presentation storage.
+- [x] Magazine homepage and scoped identity.
+- [x] Issue presentations, editor controls and reusable templates.
+- [x] 552 regression checks, database validation/privacy checks, four screen sizes, keyboard reflection, real latest-issue navigation and all 12 layout/theme renderings.
+- Verification limit: signed-in editor save/reload and template actions remain unexercised in the browser; the owner has no matching app account available to the sandbox. Presentation/template serialization is regression-tested. No real subscription, published issue or email send was changed.

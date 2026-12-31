@@ -1,3 +1,5 @@
+import PresentationFields from "@/components/thedot/PresentationFields";
+import { defaultPresentation, normalizePresentation, presentationSchema, type DotPresentation } from "@/lib/thedot/presentation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AdminShell from "@/components/admin/AdminShell";
@@ -25,6 +27,7 @@ type LinkRow = { label: string; href: string };
 const richValue = (issue: DotIssue, text: string | null | undefined) => issue.content_format === "html" ? text ?? "" : plainToHtml(text);
 
 interface IssueForm {
+  presentation: DotPresentation;
   issue_number: string;
   slug: string;
   title: string;
@@ -42,6 +45,7 @@ interface IssueForm {
 }
 
 const blankForm = (nextNumber: number): IssueForm => ({
+  presentation: defaultPresentation(),
   issue_number: String(nextNumber),
   slug: "",
   title: "",
@@ -59,6 +63,7 @@ const blankForm = (nextNumber: number): IssueForm => ({
 });
 
 const toForm = (issue: DotIssue): IssueForm => ({
+  presentation: normalizePresentation(issue.presentation),
   issue_number: String(issue.issue_number),
   slug: issue.slug,
   title: issue.title,
@@ -105,12 +110,12 @@ const TheDotEditor = () => {
       const template = [...builtInTemplates, ...templates].find((t) => t.id === templateId);
       if (templateId && !template && templatesLoading) return;
       const nextForm = { ...blankForm(next), ...(template?.content ?? {}), status: "draft" as const };
-      setForm(nextForm);
-      setSavedSnapshot(JSON.stringify(nextForm));
+      setForm({ ...nextForm, presentation: normalizePresentation(nextForm.presentation) });
+      setSavedSnapshot(JSON.stringify({ ...nextForm, presentation: normalizePresentation(nextForm.presentation) }));
     } else if (existing) {
       const nextForm = toForm(existing);
-      setForm(nextForm);
-      setSavedSnapshot(JSON.stringify(nextForm));
+      setForm({ ...nextForm, presentation: normalizePresentation(nextForm.presentation) });
+      setSavedSnapshot(JSON.stringify({ ...nextForm, presentation: normalizePresentation(nextForm.presentation) }));
     } else return;
     initialized.current = id;
     setReady(true);
@@ -135,12 +140,12 @@ const TheDotEditor = () => {
     story_title: form.story_title, story_body: form.story_body,
     short_stories: form.short_stories, resource_links: form.resource_links,
     product_update: form.product_update, closing_thought: form.closing_thought,
-    cover_image_url: form.cover_image_url,
+    cover_image_url: form.cover_image_url, presentation: form.presentation,
   });
   const applyTemplate = () => {
     const template = [...builtInTemplates, ...templates].find((t) => t.id === selectedTemplate);
     if (!template || !window.confirm("Replace this issue’s writing with the selected template?")) return;
-    setForm((current) => ({ ...blankForm(Number(current.issue_number)), ...template.content, issue_number: current.issue_number, slug: current.slug, issue_month: current.issue_month, status: current.status }));
+    setForm((current) => ({ ...blankForm(Number(current.issue_number)), ...template.content, issue_number: current.issue_number, slug: current.slug, issue_month: current.issue_month, status: current.status, presentation: normalizePresentation(template.content.presentation) }));
   };
   const saveTemplate = async () => {
     const name = window.prompt("Template name:");
@@ -172,6 +177,8 @@ const TheDotEditor = () => {
   const set = <K extends keyof IssueForm>(key: K, value: IssueForm[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   const save = async (statusOverride?: "draft" | "published", publish = false) => {
+    const settings = presentationSchema.safeParse(form.presentation);
+    if (!settings.success) { toast({ title: "Check presentation settings", description: "Use the available layouts and themes, and plain text within the stated limits.", variant: "destructive" }); return; }
     const status = statusOverride ?? form.status;
     if (!form.title.trim()) {
       toast({ title: "Title is required", variant: "destructive" });
@@ -203,6 +210,7 @@ const TheDotEditor = () => {
       .map((l) => ({ label: l.label.trim(), href: l.href.trim() }));
 
     const payload = {
+      presentation: settings.data,
       issue_number: number,
       slug,
       title: form.title.trim(),
@@ -329,6 +337,7 @@ const TheDotEditor = () => {
 
       <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0 space-y-6">
+          <PresentationFields value={normalizePresentation(form.presentation)} onChange={v => set("presentation", v)} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="issue_number">Issue number</Label>

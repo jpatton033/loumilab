@@ -825,6 +825,7 @@ export type Database = {
           id: string
           issue_month: string | null
           issue_number: number
+          presentation: NonNullable<Json>
           product_update: string | null
           published_at: string | null
           resource_links: NonNullable<Json>
@@ -849,6 +850,7 @@ export type Database = {
           id?: string
           issue_month?: string | null
           issue_number: number
+          presentation?: NonNullable<Json>
           product_update?: string | null
           published_at?: string | null
           resource_links?: NonNullable<Json>
@@ -872,6 +874,7 @@ export type Database = {
           id?: string
           issue_month?: string | null
           issue_number?: number
+          presentation?: NonNullable<Json>
           product_update?: string | null
           published_at?: string | null
           resource_links?: NonNullable<Json>
@@ -9342,6 +9345,7 @@ export type Database = {
           id: string
         }[]
       }
+      dot_presentation_valid: { Args: { p: Json }; Returns: boolean }
       email_setup_status: { Args: { _token: string }; Returns: Json }
       ensure_order_conversation: {
         Args: { _order_id: string }

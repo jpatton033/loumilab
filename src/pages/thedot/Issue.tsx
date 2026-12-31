@@ -1,3 +1,5 @@
+import Reflection from "@/components/thedot/Reflection";
+import { normalizePresentation } from "@/lib/thedot/presentation";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import DotSoftGate from "@/components/thedot/DotSoftGate";
@@ -71,6 +73,7 @@ const IssuePage = () => {
     );
   }
 
+  const presentation = normalizePresentation(issue.presentation);
   const published = issue.status === "published";
   const title = published
     ? `${issue.title} — The Dot. | Loumilab`
@@ -108,9 +111,10 @@ const IssuePage = () => {
         ]}
       />
 
+      <div className={`dot-publication dot-theme-${presentation.theme} ${presentation.layout === "photo" ? "dot-photo-essay" : ""}`}>
       <article className="section-padding pt-8 lg:pt-12">
         <div className="mx-auto max-w-3xl px-4 lg:px-0">
-          <Reveal>
+          <Reveal className="dot-issue-cover">
             <Link
               to="/the-dot"
               className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-accent"
@@ -127,13 +131,15 @@ const IssuePage = () => {
             <p className="mt-8 font-display text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
               Issue {pad(issue.issue_number)} · {issueMonthLabel(issue.issue_month, issue.published_at)}
             </p>
-            <h1 className="mt-4 font-hero text-4xl font-semibold leading-[1.05] tracking-[-0.02em] text-foreground lg:text-6xl">
+            <h1 className="dot-serif mt-4 text-4xl leading-[1.05] text-foreground lg:text-6xl">
               {issue.title}
             </h1>
             {issue.subtitle && (
               <p className="mt-5 text-lg leading-relaxed text-muted-foreground lg:text-xl">{issue.subtitle}</p>
             )}
           </Reveal>
+
+          {presentation.layout !== "classic" && issue.cover_image_url && <figure className="mt-8"><img src={issue.cover_image_url} alt={issue.title} className="h-auto w-full" /></figure>}
 
           {issue.editors_note && (
             <Reveal delay={60}>
@@ -154,7 +160,7 @@ const IssuePage = () => {
 
           {issue.story_title && storyParas.length > 0 && (
             <Reveal className="mt-12">
-              <h2 className="text-2xl font-semibold leading-snug lg:text-3xl">{issue.story_title}</h2>
+              <h2 className="dot-serif text-3xl leading-snug lg:text-4xl">{issue.story_title}</h2>
               <div className="mt-6 space-y-5 text-lg leading-relaxed text-foreground/90">
                 {rich ? <IssueRichContent body={richIntro} /> : introParas.map((p, i) => (
                   <p key={i}>{p}</p>
@@ -169,6 +175,8 @@ const IssuePage = () => {
               {rich ? <IssueRichContent body={richRest} /> : restParas.map((p, i) => <p key={i}>{p}</p>)}
             </div>
           )}
+
+          {presentation.pull_quote && <blockquote className="my-14 border-y border-border py-10"><p className="dot-serif text-3xl leading-tight sm:text-5xl">“{presentation.pull_quote}”</p>{presentation.attribution && <footer className="dot-kicker mt-5">{presentation.attribution}</footer>}</blockquote>}
 
           {(issue.short_stories ?? []).length > 0 && (
             <div className="mt-16 space-y-10">
@@ -244,6 +252,7 @@ const IssuePage = () => {
             </Reveal>
           )}
 
+          <div className="mt-14"><Reflection question={presentation.question} perspective={presentation.perspective} /></div>
           </DotSoftGate>
 
           <div className="mt-16">
@@ -251,6 +260,7 @@ const IssuePage = () => {
           </div>
         </div>
       </article>
+      </div>
     </Layout>
   );
 };

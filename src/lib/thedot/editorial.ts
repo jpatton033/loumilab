@@ -1,3 +1,4 @@
+import type { DotPresentation } from "./presentation";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -11,6 +12,7 @@ export const plainToHtml = (text: string | null | undefined) => {
 export const nonEmptyHtml = (html: string) => /<img\b|<hr\b/i.test(html) || html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim() ? html.trim() : "";
 
 export interface TemplateContent {
+  presentation?: DotPresentation;
   title?: string;
   subtitle?: string;
   editors_note?: string;

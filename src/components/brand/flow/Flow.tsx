@@ -94,9 +94,16 @@ export const ScreenFrame = ({ src, alt, label, className = "" }: { src: string; 
 
 /** Full-bleed photo hero that opens every public page: centered headline over a soft dark veil, one button, optional quick links. */
 export const PageHero = ({
-  image, imageAlt = "", title, lede, cta, links, eyebrow, actions,
-}: { image: string; imageAlt?: string; title: ReactNode; lede?: ReactNode; cta?: Cta; links?: { label: string; to: string }[]; eyebrow?: ReactNode; actions?: ReactNode }) => {
+  image, imageAlt = "", title, lede, cta, links, eyebrow, actions, variant = "cinematic",
+}: { image: string; imageAlt?: string; title: ReactNode; lede?: ReactNode; cta?: Cta; links?: { label: string; to: string }[]; eyebrow?: ReactNode; actions?: ReactNode; variant?: "cinematic" | "editorial" }) => {
   const ref = useSceneProgress<HTMLElement>("exit");
+  if (variant === "editorial") return (
+    <section data-page-hero="editorial" aria-label="Introduction" className="dot-cover dot-wrap">
+      <h1 className="dot-cover-title dot-serif">{title}</h1>
+      <img src={image} alt={imageAlt} width={1536} height={1024} {...{ fetchpriority: "high" }} className="dot-cover-image h-auto" />
+      <div className="dot-cover-copy">{eyebrow && <p className="dot-kicker mb-4">{eyebrow}</p>}{lede && <p className="text-sm leading-relaxed">{lede}</p>}{cta && <Link to={cta.to} className="mt-5 inline-flex items-center gap-2 border-b border-current pb-2 text-sm font-medium">{cta.label}<ArrowRight size={16} /></Link>}</div>
+    </section>
+  );
   return (
   <section ref={ref} data-page-hero className="scene-hero relative isolate -mt-16 overflow-hidden bg-ink text-inverse lg:-mt-20" aria-label="Introduction">
     <img src={image} alt={imageAlt} width={1920} height={1080} {...{ fetchpriority: "high" }} decoding="async" className="scene-hero-media absolute inset-0 -z-10 h-full w-full object-cover" />
