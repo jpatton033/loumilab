@@ -1,3 +1,4 @@
+import { brandShell } from "./brand-email.ts";
 import { sendManagedEmail } from "./managed-email.ts";
 
 const escapeHtml = (str: string) =>
@@ -6,19 +7,9 @@ const escapeHtml = (str: string) =>
 export const money = (cents: number, currency = "usd") =>
   (cents / 100).toLocaleString("en-US", { style: "currency", currency: currency.toUpperCase() });
 
-/** Branded Loumilab email shell — charcoal header, light footer. */
+/** Branded Loumilab email shell for Sites notifications. */
 export function shell(title: string, bodyHtml: string) {
-  return `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f4f5;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#18181b">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e4e4e7">
-    <tr><td style="background:#18181b;padding:22px 28px;color:#ffffff;font-size:14px;letter-spacing:.14em;text-transform:uppercase">LOUMILAB ORDERS</td></tr>
-    <tr><td style="padding:28px">
-      <h1 style="margin:0 0 14px;font-size:20px;font-weight:600">${escapeHtml(title)}</h1>
-      ${bodyHtml}
-    </td></tr>
-    <tr><td style="background:#fafafa;padding:18px 28px;font-size:12px;color:#71717a;border-top:1px solid #e4e4e7">
-      Payments securely powered by Stripe · loumilab.com
-    </td></tr>
-  </table></body></html>`;
+  return brandShell({ heading: title, body: bodyHtml, label: "Sites", footer: "Payments securely powered by Stripe." });
 }
 
 /** Best-effort send: a failed notification must never fail a payment webhook. */

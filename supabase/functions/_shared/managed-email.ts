@@ -1,4 +1,7 @@
 import { EmailAPIError, sendLovableEmail } from "npm:@lovable.dev/email-js@0.1.0";
+import { htmlToText } from "./brand-email.ts";
+
+export { htmlToText };
 
 /**
  * Single outbound path for every Loumilab app email.
@@ -34,26 +37,6 @@ export interface ManagedEmailResult {
   error?: string;
   /** true when a retry could plausibly succeed (rate limit / transport). */
   retryable?: boolean;
-}
-
-/** Readable plain-text fallback so filters never see an HTML-only message. */
-export function htmlToText(html: string): string {
-  return html
-    .replace(/<style[\s\S]*?<\/style>/gi, "")
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|tr|h1|h2|h3|li|table)>/gi, "\n")
-    .replace(/<li[^>]*>/gi, "- ")
-    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, "$2 ($1)")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
 }
 
 /** Sends one email through Lovable's managed delivery. Never throws. */

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { brandShell } from "../_shared/brand-email.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendManagedEmail } from "../_shared/managed-email.ts";
 
@@ -77,37 +78,15 @@ serve(async (req) => {
       charcoal: "#18181b",
       text: "#1c1c20",
       muted: "#63636e",
-      accent: "#0d7ff2",
+      accent: "#0b72f3",
       border: "#e6e7eb",
       soft: "#f6f7f9",
       bg: "#ffffff",
       font: "Arial, Helvetica, sans-serif",
     };
 
-    const renderShell = ({ preview, heading, body }: { preview: string; heading: string; body: string }) => `
-      <!DOCTYPE html>
-      <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
-      <body style="margin:0;padding:40px 0;background-color:${t.bg};font-family:${t.font};">
-        <div style="display:none;font-size:1px;color:${t.bg};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${escapeHtml(preview)}</div>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
-          <tr><td align="center">
-            <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;border-collapse:separate;background-color:${t.bg};border:1px solid ${t.border};border-radius:14px;overflow:hidden;">
-              <tr><td style="background-color:${t.charcoal};padding:28px 32px;text-align:center;">
-                <p style="margin:0;color:#ffffff;font-size:18px;font-weight:700;letter-spacing:0.24em;font-family:${t.font};">LOUMILAB<span style="color:${t.accent};">.</span></p>
-                <p style="margin:8px 0 0;color:rgba(255,255,255,0.6);font-size:10px;letter-spacing:0.2em;text-transform:uppercase;">Design. Build. Innovate. Secure.</p>
-              </td></tr>
-              <tr><td style="padding:36px 32px;">
-                <h1 style="margin:0 0 18px;font-size:22px;font-weight:600;color:${t.text};">${heading}</h1>
-                ${body}
-              </td></tr>
-              <tr><td style="padding:20px 32px;background-color:${t.soft};border-top:1px solid ${t.border};text-align:center;">
-                <p style="margin:0;font-size:11px;color:${t.muted};letter-spacing:0.04em;">&copy; Loumilab &middot; <a href="https://loumilab.com" style="color:${t.muted};text-decoration:none;">loumilab.com</a></p>
-              </td></tr>
-            </table>
-          </td></tr>
-        </table>
-      </body></html>
-    `;
+    const renderShell = ({ preview, heading, body }: { preview: string; heading: string; body: string }) =>
+      brandShell({ preview, heading, body });
 
     const p = `margin:0 0 20px;font-size:15px;line-height:1.6;color:${t.muted};`;
     const detailRow = (label: string, value?: string | null) =>
@@ -122,7 +101,7 @@ serve(async (req) => {
            </div>`
         : "";
     const button = (href: string, label: string) =>
-      `<a href="${href}" style="display:inline-block;background-color:${t.charcoal};color:#ffffff;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">${label}</a>`;
+      `<a href="${href}" style="display:inline-block;background-color:${t.charcoal};color:#ffffff;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;">${label}</a>`;
 
     const safeEmail = escapeHtml(lead.email as string);
     const safeContact = escapeHtml(lead.contact_name as string);

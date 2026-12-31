@@ -192,7 +192,7 @@ export const buildBrandedEmailText = ({ bodyHtml, signatureHtml, attachments }: 
     parts.push(["Files", ...files.map((f) => `- ${f.name} (${formatBytes(f.size)}): ${f.url}`), "Secure download links, valid for 7 days."].join("\n"));
   }
   parts.push("--\nLoumilab · Design. Build. Innovate. Secure.\nReply to this email or write to hello@loumilab.com.");
-  parts.push("The Dot. — A Loumilab Brief\nIdeas, technology, and what's next.\nSubscribe to The Dot.: https://loumilab.com/the-dot");
+  parts.push("The Dot. Newsletter — A Loumilab Brief\nIdeas, technology, and what's next.\nSubscribe: https://loumilab.com/the-dot");
   return parts.filter(Boolean).join("\n\n");
 };
 
@@ -256,9 +256,9 @@ export const buildBrandedEmail = ({ bodyHtml, signatureHtml, attachments }: Fram
                 Reply to this email or write to <a href="mailto:hello@loumilab.com" style="color:${BLUE};text-decoration:none">hello@loumilab.com</a>.
               </td></tr>
               <tr><td style="${cell};padding:18px 0 0;font-size:13px;line-height:1.6;color:${MUTED}">
-                <strong style="color:${CHARCOAL}">The Dot<span style="color:${BLUE}">.</span> — A Loumilab Brief</strong><br />
+                <strong style="color:${CHARCOAL}">The Dot<span style="color:${BLUE}">.</span> Newsletter — A Loumilab Brief</strong><br />
                 Ideas, technology, and what's next.<br />
-                <a href="https://loumilab.com/the-dot" style="color:${BLUE};text-decoration:none">Subscribe to The Dot.</a>
+                <a href="https://loumilab.com/the-dot" style="color:${BLUE};text-decoration:none">Subscribe to The Dot. Newsletter</a>
               </td></tr></table>
             </td></tr>
           </table>

@@ -1,4 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { brandShell } from "../_shared/brand-email.ts";
 import { z } from "npm:zod@3";
 import { admin, requireUser } from "../_shared/auth.ts";
 import { sendManagedEmail } from "../_shared/managed-email.ts";
@@ -38,6 +39,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const line = (label: string, value: string) =>
   `<tr><td style="padding:6px 12px 6px 0;color:#71717a;font-size:14px;vertical-align:top;white-space:nowrap">${esc(label)}</td><td style="padding:6px 0;font-size:14px;white-space:pre-wrap">${esc(value)}</td></tr>`;
 const shell = (heading: string, title: string, body: string, foot: string) =>
+  heading === "Loumilab Sites" ? brandShell({ heading: title, body, label: "Sites", footer: foot }) :
   `<!doctype html><html><body style="margin:0;padding:24px;background:#ffffff;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#18181b">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;border:1px solid #e4e4e7;border-radius:18px;overflow:hidden">
   <tr><td style="background:#18181b;padding:20px 28px;color:#ffffff;font-size:14px;font-weight:600">${esc(heading)}</td></tr>

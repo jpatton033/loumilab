@@ -75,11 +75,11 @@ export const small = {
 export const link = { color: BLUE, textDecoration: 'none' }
 
 export const button = {
-  backgroundColor: BLUE,
+  backgroundColor: CHARCOAL,
   color: '#ffffff',
   fontSize: '15px',
   fontWeight: 'bold' as const,
-  border: `1px solid ${BLUE}`,
+  border: `1px solid ${CHARCOAL}`,
   borderRadius: '999px',
   padding: '14px 28px',
   textDecoration: 'none',
@@ -112,10 +112,10 @@ export const fallback = {
 // Rendered as a text child, which React may HTML-escape: keep this CSS free of >, &, and quotes.
 export const darkModeCss = `
   @media (prefers-color-scheme: dark) {
-    .dm-btn { background-color: #0b72f3 !important; color: #ffffff !important; }
+    .dm-btn { background-color: #18181b !important; color: #ffffff !important; }
   }
-  [data-ogsc] .dm-btn { background-color: #0b72f3 !important; color: #ffffff !important; }
-  [data-ogsb] .dm-btn { background-color: #0b72f3 !important; color: #ffffff !important; }
+  [data-ogsc] .dm-btn { background-color: #18181b !important; color: #ffffff !important; }
+  [data-ogsb] .dm-btn { background-color: #18181b !important; color: #ffffff !important; }
 `
 
 interface LayoutProps {

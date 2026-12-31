@@ -1,4 +1,5 @@
 import { admin } from "./auth.ts";
+import { brandShell } from "./brand-email.ts";
 import { escapeHtml, money } from "./notify.ts";
 import { sendManagedEmail } from "./managed-email.ts";
 import { computeBalance, type LedgerChange, type LedgerPayment } from "./emailSetupBalance.ts";
@@ -34,17 +35,12 @@ export async function logEvent(requestId: string, kind: string, detail: string |
 }
 
 function frame(title: string, body: string) {
-  return `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f4f5;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#18181b">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #e4e4e7">
-  <tr><td style="background:#18181b;padding:22px 28px;color:#fff;font-size:14px;letter-spacing:.14em">LOUMILAB</td></tr>
-  <tr><td style="padding:28px;font-size:15px;line-height:1.6"><h1 style="margin:0 0 14px;font-size:20px;font-weight:600">${escapeHtml(title)}</h1>${body}</td></tr>
-  <tr><td style="background:#fafafa;padding:18px 28px;font-size:12px;color:#71717a;border-top:1px solid #e4e4e7">Business Email &amp; Domain Setup · loumilab.com · hello@loumilab.com</td></tr>
-  </table></body></html>`;
+  return brandShell({ heading: title, body, footer: "Business Email & Domain Setup" });
 }
 
 const p = (t: string) => `<p style="margin:0 0 12px">${t}</p>`;
 const btn = (href: string, label: string) =>
-  `<p style="margin:20px 0"><a href="${href}" style="background:#18181b;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">${escapeHtml(label)}</a></p>`;
+  `<p style="margin:20px 0"><a href="${href}" style="background:#18181b;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600;display:inline-block">${escapeHtml(label)}</a></p>`;
 
 function lines(r: Req) {
   const rows = ((r.price_lines ?? []) as { label: string; cents: number }[])

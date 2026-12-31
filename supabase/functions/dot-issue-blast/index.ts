@@ -20,16 +20,17 @@ const esc = (s: string) =>
 // deno-lint-ignore no-explicit-any
 const buildHtml = (issue: any, unsubUrl: string) => {
   const url = `${SITE}/the-dot/issue/${issue.slug}`;
-  return `<!doctype html><html><body style="margin:0;background:#f7f7f8;font-family:'Space Grotesk',Helvetica,Arial,sans-serif">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f8;padding:32px 12px"><tr><td align="center">
-<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e4e4e7;border-radius:24px;padding:40px">
+  return `<!doctype html><html><body style="margin:0;background:#ffffff;font-family:'Space Grotesk',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;padding:32px 12px"><tr><td align="center">
+<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e6e7ea;border-radius:20px;padding:40px">
 <tr><td>
-<p style="margin:0 0 4px;font-size:22px;font-weight:700;color:#18181b">The Dot<span style="color:#1d6ff2">.</span></p>
-<p style="margin:0 0 28px;font-size:13px;color:#71717a">A Loumilab Brief · Issue ${String(issue.issue_number).padStart(3, "0")}${issue.issue_month ? ` · ${esc(issue.issue_month)}` : ""}</p>
+<p style="margin:0 0 4px;font-size:22px;font-weight:700;color:#18181b">The Dot<span style="color:#0b72f3">.</span></p>
+<p style="margin:0 0 10px;font-size:11px;letter-spacing:0.22em;color:#6b6f76">NEWSLETTER</p>
+<p style="margin:0 0 28px;font-size:13px;color:#6b6f76">A Loumilab Brief · Issue ${String(issue.issue_number).padStart(3, "0")}${issue.issue_month ? ` · ${esc(issue.issue_month)}` : ""}</p>
 ${issue.cover_image_url ? `<img src="${esc(issue.cover_image_url)}" alt="" width="520" style="width:100%;border-radius:16px;margin:0 0 24px">` : ""}
 <h1 style="margin:0 0 12px;font-size:28px;line-height:1.2;color:#18181b">${esc(issue.title)}</h1>
 ${issue.subtitle ? `<p style="margin:0 0 24px;font-size:18px;line-height:1.5;color:#52525b">${esc(issue.subtitle)}</p>` : ""}
-<p style="margin:28px 0"><a href="${url}" style="display:inline-block;background:#1d6ff2;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px">Read the full issue</a></p>
+<p style="margin:28px 0"><a href="${url}" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px">Read the full issue</a></p>
 </td></tr></table>
 <p style="max-width:600px;margin:20px auto 0;font-size:12px;line-height:1.6;color:#a1a1aa">You're receiving this because you subscribed to The Dot. at loumilab.com.<br>
 Loumilab · hello@loumilab.com · <a href="${unsubUrl}" style="color:#71717a">Unsubscribe</a></p>

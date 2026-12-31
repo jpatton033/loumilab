@@ -9,7 +9,7 @@ const t = {
   text: "#1c1c20",
   muted: "#63636e",
   faint: "#8a8a95",
-  accent: "#0d7ff2",
+  accent: "#0b72f3",
   border: "#e6e7eb",
   soft: "#f6f7f9",
   bg: "#ffffff",
@@ -17,7 +17,7 @@ const t = {
   important: "#d97706",
   review: "#b8860b",
   ok: "#15803d",
-  font: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+  font: "'Space Grotesk',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif",
 };
 
 const SEVERITY_COLOR: Record<Severity, string> = {
@@ -251,15 +251,15 @@ export function renderBriefHtml(snapshot: BriefSnapshot, timezone: string): stri
 
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Loumilab Daily Brief</title></head>
-<body style="margin:0;padding:32px 0;background-color:${t.soft};font-family:${t.font};-webkit-text-size-adjust:100%;">
-  <div style="display:none;font-size:1px;color:${t.soft};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${escapeHtml(snapshot.executive.summary.slice(0, 140))}</div>
+<body style="margin:0;padding:32px 0;background-color:${t.bg};font-family:${t.font};-webkit-text-size-adjust:100%;">
+  <div style="display:none;font-size:1px;color:${t.bg};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${escapeHtml(snapshot.executive.summary.slice(0, 140))}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
     <tr><td align="center" style="padding:0 12px;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;border-collapse:separate;background-color:${t.bg};border:1px solid ${t.border};border-radius:16px;overflow:hidden;">
-        <tr><td style="background-color:${t.charcoal};padding:30px 28px;">
-          <p style="margin:0;color:#ffffff;font-size:17px;font-weight:700;letter-spacing:0.24em;">LOUMILAB<span style="color:${t.accent};">.</span></p>
-          <p style="margin:12px 0 0;color:#ffffff;font-size:22px;font-weight:600;letter-spacing:-0.01em;">Daily Brief</p>
-          <p style="margin:5px 0 0;color:rgba(255,255,255,0.62);font-size:12px;">${escapeHtml(snapshot.reportDateLabel)}</p>
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;border-collapse:separate;background-color:${t.bg};border:1px solid ${t.border};border-radius:20px;overflow:hidden;">
+        <tr><td style="padding:30px 28px 0;">
+          <p style="margin:0;color:${t.charcoal};font-size:15px;font-weight:700;letter-spacing:0.18em;">LOUMILAB<span style="color:${t.accent};">.</span></p>
+          <p style="margin:18px 0 0;color:${t.charcoal};font-size:22px;font-weight:700;letter-spacing:-0.01em;">Daily Brief</p>
+          <p style="margin:5px 0 0;color:${t.muted};font-size:12px;">${escapeHtml(snapshot.reportDateLabel)}</p>
         </td></tr>
         <tr><td style="padding:30px 28px 34px;">
           <p style="margin:0 0 18px;font-size:19px;font-weight:600;color:${t.text};">Good morning — here's your Loumilab brief</p>
