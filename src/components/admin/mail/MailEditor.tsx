@@ -6,6 +6,7 @@ import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
+import { cleanPastedHtml } from "@/lib/admin/mailFrame";
 import FontFamily from "@tiptap/extension-font-family";
 import TextAlign from "@tiptap/extension-text-align";
 import Link from "@tiptap/extension-link";
@@ -193,6 +194,8 @@ export function MailEditor({ value, onChange, onUploadImage, placeholder }: Mail
     ],
     content: value || "",
     editorProps: {
+      // Text pasted from other programs arrives without their fonts, sizes and hidden characters.
+      transformPastedHTML: cleanPastedHtml,
       attributes: {
         class: "mail-content prose prose-slate max-w-none focus:outline-none min-h-[320px]",
         spellcheck: "true",

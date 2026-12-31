@@ -26,7 +26,7 @@ const hasRepeatedWord = (text: string) => {
   return words.some((w, i) => i > 0 && words[i - 1] === w);
 };
 
-export function junkRiskSignals(subject: string, bodyHtml: string): string[] {
+export function junkRiskSignals(subject: string, bodyHtml: string, senderName = "Loumilab"): string[] {
   const subj = subject.trim();
   const body = stripTags(bodyHtml);
   const signals: string[] = [];
@@ -48,6 +48,20 @@ export function junkRiskSignals(subject: string, bodyHtml: string): string[] {
   }
   if (subj.length < 10) {
     signals.push("The subject is very short.");
+  }
+
+  if (/href\s*=\s*["']http:\/\//i.test(bodyHtml)) {
+    signals.push("A link uses http:// instead of https:// — use the secure address.");
+  }
+  if (/[\u200B\u200C\u200D\u2060\uFEFF]/.test(bodyHtml) || /font-family:[^;"']*(PS|MT)\b|line-height:\s*normal|rgb\(0, 0, 238\)/i.test(bodyHtml)) {
+    signals.push("Some text still carries formatting pasted from another program — select it and use Clear formatting.");
+  }
+  const sizes = [...bodyHtml.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/gi)].map((m) => Number(m[1]));
+  if (sizes.length && sizes.filter((n) => n >= 19).length / sizes.length >= 0.8 && body.length > 200) {
+    signals.push("Most of the message is set in very large type — normal size reads as a personal email.");
+  }
+  if (senderName.trim() && !/loumilab/i.test(senderName)) {
+    signals.push(`The sender name "${senderName.trim()}" doesn't mention Loumilab — recipients and filters trust a name that matches the address.`);
   }
 
   return signals;

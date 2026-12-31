@@ -1,7 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { buildBrandedEmail, sanitizeEmailHtml } from "../_shared/admin-mail-frame.ts";
-import { htmlToText, sendManagedEmail } from "../_shared/managed-email.ts";
+import { buildBrandedEmail, buildBrandedEmailText, sanitizeEmailHtml } from "../_shared/admin-mail-frame.ts";
+import { sendManagedEmail } from "../_shared/managed-email.ts";
 import { SIGNED_URL_TTL, isMailAttachmentPath } from "./attachments.ts";
 
 /**
@@ -166,12 +166,9 @@ Deno.serve(async (req) => {
 
   for (const recipient of to) {
     const facts = merchantFacts.get(recipient);
-    const html = buildBrandedEmail({
-      bodyHtml: personalise(safeBody, recipient, facts),
-      signatureHtml,
-      attachments,
-    });
-    const text = htmlToText(html);
+    const frame = { bodyHtml: personalise(safeBody, recipient, facts), signatureHtml, attachments };
+    const html = buildBrandedEmail(frame);
+    const text = buildBrandedEmailText(frame);
 
     const result = await sendManagedEmail({
       to: recipient,

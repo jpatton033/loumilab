@@ -162,7 +162,7 @@ const Mail = () => {
     if (!subject.trim()) return toast({ title: "Add a subject", variant: "destructive" });
     if (!hasContent) return toast({ title: "Write a message first", variant: "destructive" });
 
-    const signals = junkRiskSignals(subject, bodyHtml);
+    const signals = junkRiskSignals(subject, bodyHtml, displayName);
     if (signals.length) {
       setRiskSignals(signals);
       return;
