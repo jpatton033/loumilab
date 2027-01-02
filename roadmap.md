@@ -107,3 +107,7 @@
 # The Dot. subject-choice readability
 - [x] Explicit paired colors, larger semibold labels, 44px tap areas, wrapping, checkmarks and keyboard focus in the shared signup.
 - [x] Four viewport widths (320/393/778/1280px), dark and light signup surfaces, all five topics, selection/deselection saves, keyboard focus, 44px targets and text contrast passed with mocked subscription/preferences. No real subscription or email sent; 25 relevant regression checks passed and build clean.
+
+# Sites website example fitting
+- [x] Measure all ten images and replace forced cropping with proportional, complete previews and image-fitted borders in Sites and Themes.
+- [x] All ten slideshow and four Themes images retain their proportions at 320/393/768/1280px; image borders fit, links/arrows/swipe pass. All ten full previews have no page overflow at 393/1280px, and Use this design reaches the correct setup. Eleven regression checks, including automatic rotation and pause, pass; build clean.

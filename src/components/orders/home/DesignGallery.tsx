@@ -66,8 +66,8 @@ export default function DesignGallery() {
           <Link to={preview} aria-label={`Preview ${entry.name}, a sample ${entry.kind.toLowerCase()}`} onClick={() => trackSites("design_previewed", { design: entry.key, from: "gallery-image" })}
             onTouchStart={e => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
             onTouchEnd={e => { if (!touch.current) return; const dx = e.changedTouches[0].clientX - touch.current.x; const dy = e.changedTouches[0].clientY - touch.current.y; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); manual(dx < 0 ? 1 : -1); } touch.current = null; }}
-            className="block h-[430px] overflow-hidden rounded-3xl border border-atmo-ivory/15 sm:h-[580px] lg:h-[650px]">
-            {entry.thumb ? <img key={entry.key} src={entry.thumb} alt={`${entry.name} website preview`} className="h-full w-full object-cover object-top motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500" /> : <SitePreview key={entry.key} design={design} storeName={sample.storeName} store={sample.store} products={sample.products} viewport="desktop" chrome={false} />}
+            className="flex h-[430px] items-center justify-center sm:h-[580px] lg:h-[650px]">
+            {entry.thumb ? <img key={entry.key} src={entry.thumb} alt={`${entry.name} website preview`} className="block h-auto w-auto max-h-full max-w-full rounded-3xl border border-atmo-ivory/15 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500" /> : <SitePreview key={entry.key} design={design} storeName={sample.storeName} store={sample.store} products={sample.products} viewport="desktop" chrome={false} />}
           </Link>
           <div className="mt-4 flex items-center justify-between gap-3">
             <p className="text-sm text-atmo-ivory/60">{i + 1} / {DESIGN_GALLERY.length} · {entry.name}</p>
